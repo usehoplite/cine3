@@ -1,0 +1,66 @@
+name: Bootstrap and render
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  grade:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install npm 12
+        shell: bash
+        run: |
+          npm install --global npm@12.2.3
+          prefix="$(npm prefix --global)"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            echo "$prefix" >> "$GITHUB_PATH"
+          else
+            echo "$prefix/bin" >> "$GITHUB_PATH"
+          fi
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==12.0.0
+      - name: Install the Linux display and OpenGL runtime
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglu1-mesa
+      - name: Fetch the NASA portrait from scikit-image
+        shell: bash
+        run: curl --fail --silent --show-error --location --retry 3 --output test/portrait.png https://raw.githubusercontent.com/scikit-image/scikit-image/e8a42ba85aaf5fd9322ef9ca51bc21063b22fcae/skimage/data/astronaut.png
+      - name: Initialize a fresh project and render the grading example
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          PACKAGE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          [[ "$(npx --version)" == "12.2.3" ]]
+          gh auth setup-git --hostname github.com
+          python test/smoke.py
+      - name: Save the native panel captures
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: natron-panels
+          path: ${{ runner.temp }}/cine3-capture
+          retention-days: 7

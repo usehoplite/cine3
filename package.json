@@ -1,0 +1,18 @@
+{
+  "name": "cine3-init",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Install native Natron and project-local skills for color grading",
+  "type": "module",
+  "bin": {
+    "cine3-init": "bin/init.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin",
+    "lib",
+    ".agents/skills/natron-*"
+  ]
+}
