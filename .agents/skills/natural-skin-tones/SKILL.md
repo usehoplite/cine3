@@ -1,6 +1,6 @@
 ---
 name: natural-skin-tones
-description: Universal skin-tone skill for color grading and compositing, in the truthful, film-like spirit of Christopher Nolan's photochemically timed films. Follow this skill whenever a clip contains people, including when applying a creative look. Works in DaVinci Resolve, Natron or any grading/compositing tool. Covers where skin work sits in the pipeline, how to measure skin with and without scopes, how to correct every complexion without making it fake, how to respect each look's intent, and a danger-zone checklist.
+description: Universal skin-tone skill for color grading and compositing, in the truthful, film-like spirit of Christopher Nolan's photochemically timed films. Follow this skill whenever a clip contains people, including when applying a creative look. Works in Blender’s compositor. Covers where skin work sits in the pipeline, how to measure skin with and without scopes, how to correct every complexion without making it fake, how to respect each look's intent, and a danger-zone checklist.
 ---
 
 # Natural Skin Tones (Nolan-style truth)
@@ -38,8 +38,9 @@ CAMERA INPUT
   -> SHOT MATCH
   -> spill / cast fixes        <- Skin Pass 2: minimal isolated correction (this skill)
   -> [LOOK SKILL NODES]        <- the look (artificial, joker, etc.)
-  -> OUTPUT TRANSFORM
-  -> grain
+  -> print shoulder / framing
+  -> delivery-resolution grain
+  -> Blender output view
   => SKIN CHECK after the full look  <- Skin Pass 3: verify, then adjust the LOOK, not skin
 ```
 
@@ -49,10 +50,11 @@ intent; only stop skin from looking wrong.
 
 | Look skill | What "correct" skin means there |
 |---|---|
-| [Artificial](../artificial-look-natron/SKILL.md) | Warm, healthy, natural; not orange; never pink-beauty |
+| [Artificial](../artificial-look-blender/SKILL.md) | Warm, healthy, natural; not orange; never pink-beauty |
+| [Marty Supreme](../marty-supreme-look-blender/SKILL.md) | Painterly warmth under interior practicals, distinct from cool windows, with texture under the push |
 | joker-look | Muted, slightly sallow warm island in a cold frame; not healthy-rosy, not green-dead |
 | blade-runner-2049-look | Skin takes the world's color (orange in Vegas, grey in L.A.); only remove blotchiness, clipping, or ugly casts that the world doesn't explain |
-| [You Can See Everything](../you-can-see-everything-look-natron/SKILL.md) | Real and unflattering-in-a-good-way; true to the source light |
+| [You Can See Everything](../you-can-see-everything-look-blender/SKILL.md) | Real and unflattering-in-a-good-way; true to the source light |
 | No look / other | Truthful skin under the scene's actual light |
 
 If skin looks wrong after a look, **reduce the look's strength or fix the balance underneath it**;
@@ -60,7 +62,7 @@ don't add a skin secondary after the look that fights it.
 
 ## Step 1: Measure skin
 
-### With scopes (Resolve or similar)
+### With scopes
 - **Vectorscope:** skin of every complexion sits close to the skin-tone indicator line
   (roughly between red and yellow, about the 11 o'clock direction). Darker and lighter skin
   differ mainly in **brightness and saturation, not hue**. Zoom the vectorscope and isolate the
@@ -73,8 +75,8 @@ don't add a skin secondary after the look that fights it.
 - **Waveform:** check the face isn't clipped on the lit side and isn't buried in noise on the
   shadow side.
 
-### Without scopes (Natron or any tool with a color picker)
-Sample the lit side of the cheek or forehead (avoid lips, makeup, specular highlights and beard
+### Without scopes (the Blender image editor)
+Use the [Blender inspection tools](../blender-inspection/SKILL.md) for repeatable readings. Sample the lit side of the cheek or forehead (avoid lips, makeup, specular highlights and beard
 shadow) in display-referred Rec.709:
 - **R > G > B** for virtually all complexions under neutral light.
 - **G roughly in the middle between R and B.** If G creeps up toward R, skin goes yellow/green;
@@ -111,10 +113,7 @@ Isolate only for problems the global balance can't solve:
 - **Blotchy redness** from heat, crying, shaving, if it distracts (keep some; real faces have it).
 
 How:
-- **Resolve:** HSL qualifier on skin with soft, generous edges plus a tracked window around the
-  face; small Hue vs Hue / Hue vs Sat moves; or a gentle hue-curve move toward the skin line.
-- **Natron:** Keyer (or Roto, tracked) mask on the face, then ColorCorrect / HueCorrect with
-  small adjustments; soften and blur the mask edges.
+- **Blender:** track a feathered mask in the Movie Clip Editor. Use its Mask node as the Mix factor between the balanced plate and a Hue Correct or Color Balance branch. Put the mix upstream of the look and verify it throughout the shot.
 - Adjust **direction, not uniformity:** move the cast back toward the skin line; do NOT squeeze
   all skin hues into one tight color.
 - Keep corrections small. If you're making large moves, go back to Step 2.

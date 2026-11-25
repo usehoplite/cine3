@@ -5,7 +5,7 @@ description: Use Blender's full native CLI, Python API and interface for scene c
 
 # Blender
 
-Cine3 installs the full 4.5 LTS distribution or discovers an existing Blender. Use the real executable from `.cine3/tools.json`. The examples use the Unix project launcher. On Windows, run `. .\.cine3\activate.ps1` in PowerShell and invoke `blender` with the native arguments. Inspect `--version` when working with a pre-existing installation, and choose the API documentation for that version. [Blender 4.5 LTS](https://www.blender.org/releases/4-5/)
+Cine3 installs the full 4.5 LTS distribution or discovers a compatible 4.5 LTS installation. Use the real executable from `.cine3/tools.json`. The examples use the Unix project launcher. On Windows, run `. .\.cine3\activate.ps1` in PowerShell and invoke `blender` with the native arguments. Inspect `--version` when working with a pre-existing installation, and choose the API documentation for that version. [Blender 4.5 LTS](https://www.blender.org/releases/4-5/)
 
 ```sh
 ./.cine3/bin/blender --version
@@ -38,4 +38,4 @@ For camera renders and passes, enable the required passes on the active view lay
 
 - For direct image grading, scene-linear output, source color space and numeric pixel access, use [compositor and pixels](references/compositor.md).
 - For assembling timelines, managing sound, checking cuts and using Blender's built-in scopes, use [sequencer and scopes](references/sequencer.md).
-- For returning to Natron, exchange numbered EXRs and keep frame numbers, pixel aspect, working primaries and alpha semantics with the shot. Name display-rendered previews separately from the EXR master and account for any baked view transform on import. Use Natron or Blender for grading. FFmpeg can inspect and package the rendered media.
+- For camera inputs, an editable shot checkpoint and scene-linear or display output, use [Blender grading](../blender-grading/SKILL.md). Inspect taps and pixel measurements with [Blender inspection](../blender-inspection/SKILL.md).

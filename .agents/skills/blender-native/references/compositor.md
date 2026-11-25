@@ -1,6 +1,6 @@
 # Compositor, color and pixels
 
-The following is a Blender 4.5 native script for a fresh scene. Use a directory containing `plate.png`; it writes `exposure.blend` and a scene-linear floating-point EXR. It relies on the startup scene's camera. In an existing project, connect to its active compositor output and keep the other branches. On machines with Blender 5.x, inspect the scene's compositor-group API for the installed version. [Blender 4.5 scene](https://docs.blender.org/api/4.5/bpy.types.Scene.html) · [Compositor system](https://docs.blender.org/manual/en/4.5/compositing/compositor_system.html)
+The following is a Blender 4.5 native script for a fresh scene. Use a directory containing `plate.png`; it writes `exposure.blend` and a scene-linear floating-point EXR. It relies on the startup scene's camera. In an existing project, connect to its active compositor output and keep the other branches. [Blender 4.5 scene](https://docs.blender.org/api/4.5/bpy.types.Scene.html) · [Compositor system](https://docs.blender.org/manual/en/4.5/compositing/compositor_system.html)
 
 ```python
 from pathlib import Path

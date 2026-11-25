@@ -1,11 +1,8 @@
 .cine3/
-.claude/skills/natron-*/
+.claude/skills/blender-*/
 .claude/skills/ffmpeg-media/
-.claude/skills/blender-native/
 .claude/skills/colour/
-.claude/skills/artificial-look-natron/
-.claude/skills/marty-supreme-look-natron/
-.claude/skills/you-can-see-everything-look-natron/
+.claude/skills/*-look-blender/
 .claude/skills/natural-skin-tones/
 .claude/skills/fx3-chroma-noise/
 node_modules/

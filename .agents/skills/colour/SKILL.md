@@ -1,6 +1,6 @@
 ---
 name: colour
-description: Use when the opening frames of a clip show a Calibrite ColorChecker Passport Video or Video 2, or when asked to calibrate against one. Set white balance and check colour accuracy in linear light in Natron before applying a look.
+description: Use when the opening frames of a clip show a Calibrite ColorChecker Passport Video or Video 2, or when asked to calibrate against one. Set white balance and check colour accuracy in linear light in Blender before applying a look.
 ---
 
 # Colour (white balance + colour accuracy, realism first)
@@ -63,23 +63,17 @@ about a third of a UHD frame's width gives patches well over 100 px.
 ## How this skill sits with the others
 
 ```
-Read (untouched S-Log3)
-  -> fx3-chroma-noise   denoise sub-graph (camera-native data)
-  -> OCIO input         S-Log3 / S-Gamut3.Cine -> ACEScg (linear)
-  -> THIS SKILL         Grade "WB_Card"        (white balance gains)
-                        ColorMatrix "Colour_Matrix" (optional, from the Classic 24)
-                        Grade "Adaptation"     (optional, realism of perception)
-  -> OCIO               ACEScg -> ACEScct
-  -> natural-skin-tones Pass 1 (exposure + tiny residuals), Pass 2 (minimal fixes)
-  -> LOOK SKILL         the style
-  -> natural-skin-tones Pass 3 (verify)
-  -> output, crop, grain (fx3-chroma-noise texture stage), Write
+Camera input and optional chroma cleanup
+  → camera transform to Linear Rec.709
+  → Convert Color Space (Linear Rec.709 to ACEScg)
+  → WB_Card, optional Colour_Matrix, optional Adaptation
+  → Convert Color Space (ACEScg to Linear Rec.709)
+  → exposure, shot match, minimal isolated corrections
+  → look, framing and grain
+  → view and final skin check
 ```
 
-Use the input transform that matches the recording. When Natron's Read already outputs
-ACEScg, sample that output for white balance. If denoising requires camera-native data,
-keep the Read in camera space and apply the input transform once after denoising.
-[Cine3 colour management](../natron-grading/references/color-management.md)
+The chart scripts calculate gains and matrix coefficients in ACEScg. Bracket the calibration group with Blender's Convert Color Space nodes when the compositor works in Linear Rec.709. Measure raw pixel values at the output of the first conversion. For a numeric probe use a float EXR that stores the ACEScg channel values directly. Use Blender's stock OCIO to convert the resulting calibrated RGB back to the shot's working space. [Camera inputs and working space](../blender-grading/SKILL.md)
 
 **Precedence and cooperation**
 - This skill owns physical neutrality and colour accuracy of the baseline, in linear light.
@@ -93,9 +87,9 @@ keep the Read in camera space and apply the input transform once after denoising
 
 | Look skill | Baseline this skill hands over |
 |---|---|
-| artificial-look-natron | Neutral, accurate key; look adds warmth |
-| marty-supreme-look-natron | Neutral on the tungsten key; windows stay blue; look adds pushed-film colour |
-| you-can-see-everything-look-natron | Neutral or partially adapted; look stays minimal |
+| artificial-look-blender | Neutral, accurate key; look adds warmth |
+| marty-supreme-look-blender | Neutral on the tungsten key; windows stay blue; look adds pushed-film colour |
+| you-can-see-everything-look-blender | Neutral or partially adapted; look stays minimal |
 | joker-look | Neutral key; look re-adds the off-colour fluorescent cast |
 | blade-runner-2049-look | Neutral baseline; look pushes the world hue |
 | none | Neutral, accurate, adaptation as judged |
@@ -138,25 +132,25 @@ python .agents/skills/colour/scripts/wb_card_probe.py measure wb_frames/*.tif --
 ```
 This cross-check assumes Sony S-Log3 / S-Gamut3.Cine. Pass `--legal` only when the stored
 samples compress the log signal into nominal video range (10-bit codes 64–940). For other camera
-encodings, use the matching input transform and measure the ACEScg output in Natron.
+encodings, use the matching input transform and measure the ACEScg output in Blender.
 The probe reports gains and warns about clipping, uneven light or glare (>5%), drift across
 frames and very dark patches. Also inspect the original recording for a flat-topped patch:
 a sensor channel can clip below the file's maximum code value.
 
-**Measure and apply in Natron (linear ACEScg):**
+**Measure and apply in Blender (linear ACEScg):**
 1. View the OCIO input output (ACEScg) on a WB frame, before WB_Card.
 2. Sample an area of the grey patch (area sampling if your build supports it; otherwise
    several points averaged) on several frames; average.
 3. Gains: gR = G/R, gG = 1, gB = G/B. Keep brightness with ACEScg luminance weights
    (0.2722, 0.6741, 0.0537):
    k = (0.2722R + 0.6741G + 0.0537B) / (0.2722R·gR + 0.6741G + 0.0537B·gB)
-   Final gains = (gR·k, k, gB·k) -> enter in Grade "WB_Card" multiply/gain.
+   Final gains = (gR·k, k, gB·k) → set these RGB multipliers on a Mix Color node in Multiply mode, factor 1, named WB_Card.
 4. Re-sample after the node: R, G, B within ~1%.
 
 ## Step 3: Colour accuracy (from the colour moment)
 
 ### Option A: Classic 24 matrix (Passport Video 2)
-1. Render the colour frames from Natron **after WB_Card**, still in linear ACEScg, as float EXR
+1. Render the colour frames from Blender **after WB_Card**, still in linear ACEScg, as float EXR
    or 32-bit float TIFF (no look, no output transform).
 2. Get the official Classic 24 reference file for your chart's formulation. Export its
    D50 CIELAB values to a CSV with the header `patch,L,a,b` and patch numbers 1–24
@@ -175,10 +169,7 @@ a sensor channel can clip below the file's maximum code value.
    scale is for comparing chart readings with the reference.
 4. **Accept the matrix only if** the report sets `accepted` to true, mean dE2000 clearly drops, the neutrals stay low, the skin patches
    improve or hold, and no warnings fire. Otherwise don't apply it.
-5. Apply in a ColorMatrix node ("Colour_Matrix", directly after WB_Card, in ACEScg). Verify the
-   node name in your Natron build; if it differs, use any node that applies a 3x3 RGB matrix.
-   To evaluate a partial correction, rerun the fit with `--strength` between 0.5 and 0.8,
-   check the reported errors and apply the returned matrix at full node mix.
+5. In a Blender node group named Colour_Matrix, use Separate Color (RGB), three Math Multiply operations per output row and Math Add to sum each row. Feed the three results and the input alpha into Combine Color. Place the group after WB_Card while the RGB values are ACEScg. To evaluate partial strength, rerun the fit with `--strength` between 0.5 and 0.8 and apply the reported matrix once. Compare the resulting patch EXR with the predicted values.
 
 Guidance for dE2000: under about 2 is very close; 2-4 is good for video; consistently above 4
 after fitting means a light-quality, glare or reading problem. Flag it rather than forcing it.
@@ -196,13 +187,13 @@ The neutral card is the physical truth of the light, but perception doesn't alwa
 a very warm candle-lit room still feels warm; deep dusk still feels blue.
 - **Default: full neutral** (100%) for daylight, overcast and normal interiors.
 - **Partial** (e.g. 70-90%) only for extreme sources (firelight, sunset, deep dusk) when the
-  user wants it to feel as it did in the room. Build as Grade "Adaptation" after the matrix with
+  user wants it to feel as it did in the room. Build as a Mix Color node in Multiply mode named Adaptation after the matrix with
   multiply = (1/gain)^(1 - a) per channel, where a is the adaptation amount.
 - Record the amount. When unsure, use full neutral and let the look decide warmth.
 
 ## Step 5: Apply across the scene
 
-- Share WB_Card, Colour_Matrix and Adaptation (or a small per-setup PyPlug) across every clip in
+- Share WB_Card, Colour_Matrix and Adaptation (or a shared per-setup node group) across every clip in
   the same lighting setup.
 - Multi-camera: separate readings per camera; never reuse one camera's gains or matrix on
   another.

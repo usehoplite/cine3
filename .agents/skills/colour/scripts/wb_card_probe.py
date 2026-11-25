@@ -5,13 +5,17 @@ import math
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 import numpy as np
 import OpenImageIO as oiio
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "blender-grading/scripts"))
+from camera import CAMERAS
+
+
 LUMA = np.array([0.272229, 0.674082, 0.053689])
-CONFIG = Path(__file__).resolve().parents[2] / "natron-grading/ocio/config.ocio"
 CELL_WIDTH, CELL_HEIGHT = 192, 108
 
 
@@ -97,6 +101,8 @@ def read_log_patch(filename, rect, legal):
 def measure(args):
     means = []
     warnings = set()
+    camera = CAMERAS["sony-slog3-cine"]
+    camera_to_ap1 = np.linalg.solve(CAMERAS["ACEScct"].to_ap0, camera.to_ap0)
     for pattern in args.frames:
         filenames = [pattern] if Path(pattern).is_file() else sorted(glob.glob(pattern))
         if not filenames:
@@ -105,15 +111,7 @@ def measure(args):
             log = read_log_patch(filename, args.rect, args.legal)
             if np.any((log <= 1 / 1023) | (log >= 1022 / 1023)):
                 warnings.add("The patch reaches the signal floor or ceiling; check for clipping")
-            source = oiio.ImageBuf(oiio.ImageSpec(log.shape[1], log.shape[0], 3, oiio.FLOAT))
-            source.set_pixels(source.roi, np.ascontiguousarray(log))
-            linear = oiio.ImageBufAlgo.colorconvert(
-                source, "Input - Sony - S-Log3 - S-Gamut3.Cine", "ACES - ACEScg", False,
-                colorconfig=str(CONFIG),
-            )
-            if linear.has_error:
-                raise ValueError(linear.geterror())
-            pixels = linear.get_pixels(oiio.FLOAT)
+            pixels = camera.decode(log) @ camera_to_ap1.T
             mean = pixels.mean(axis=(0, 1), dtype=np.float64)
             if not np.isfinite(mean).all() or np.any(mean <= 0):
                 raise ValueError(f"{filename}: patch has no positive, finite neutral reading")
