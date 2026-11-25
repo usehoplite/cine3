@@ -98,67 +98,35 @@ def check_encode_preflight(project, native):
         assert all(info.get(key) == value for key, value in tags.items()), info
 
 
-def capture_panels(project, native, saved, natron_env):
-    capture_dir = Path(os.environ["RUNNER_TEMP"]) / "cine3-capture"
-    capture_dir.mkdir()
-    capture_script = project / ".agents/skills/natron-inspection/scripts/capture_panels.py"
-    config = project / "test-config/INRIA/Natron.conf"
-    config.parent.mkdir(parents=True)
-    config.write_text(
-        "[General]\ncheckForUpdates=false\nappearanceVersion=1\n"
-        "NATRON_SHORTCUTS_DEFAULT_VERSION=8\nstartupCheckOCIO=false\n"
-    )
-    env = {
-        **natron_env,
-        "CINE3_CAPTURE_DIR": str(capture_dir),
-        "CINE3_CAPTURE_NODE": "Balance",
-        "CINE3_CAPTURE_FRAME": "1",
-        "CINE3_CAPTURE_QUIT": "1",
-        "LIBGL_ALWAYS_SOFTWARE": "1",
-        "XDG_CONFIG_HOME": str(config.parents[1]),
-    }
-    manifest = capture_dir / "capture.json"
-    try:
-        run(
-            "xvfb-run", "-a", "-s", "-screen 0 1600x1000x24 +extension GLX",
-            native["Natron"], "--onload", capture_script, saved,
-            cwd=project, env=env, timeout=120,
-        )
-    finally:
-        if manifest.exists():
-            print(manifest.read_text(encoding="utf-8"), flush=True)
-    report = json.loads(manifest.read_text(encoding="utf-8"))
-    assert report["status"] == "ok", report
-    panels = {}
-    for name in ("node-graph", "viewer", "histogram"):
-        with Image.open(capture_dir / f"{name}.png") as image:
-            assert min(image.size) >= 64, (name, image.size)
-            image = image.convert("RGB")
-            if name == "node-graph":
-                previous_right = 0
-                for node in ("Plate", "Balance", "Delivery"):
-                    x, y, width, height = report["graph_bounds"][node]
-                    assert width >= 35 and height >= 12, (node, width, height)
-                    assert x > previous_right and y >= 0, (node, x, y, previous_right)
-                    assert x + width <= image.width and y + height <= image.height, (node, report)
-                    box = image.crop((round(x), round(y), round(x + width), round(y + height)))
-                    assert box.convert("L").entropy() > 1.0, (node, box.getextrema())
-                    previous_right = x + width
-            image.thumbnail((256, 256))
-            colors = image.getcolors(65536)
-            assert len(colors) > 24, (name, len(colors))
-            panels[name] = image
-    viewer = panels["viewer"]
-    orange_suit = sum(
-        count for count, (r, g, b) in viewer.getcolors(65536)
-        if r > 110 and r > 1.45 * g and g > 1.1 * b
-    )
-    assert orange_suit > viewer.width * viewer.height * 0.003, orange_suit
-    traces = sum(
-        count for count, rgb in panels["histogram"].getcolors(65536)
-        if max(rgb) - min(rgb) > 25
-    )
-    assert traces > 20, traces
+def save_inspection(project, native, fixture):
+    directory = Path(os.environ["RUNNER_TEMP"]) / "cine3-inspection"
+    directory.mkdir()
+    frame = directory / "graded-portrait.png"
+    shutil.copyfile(project / "grade.0001.png", frame)
+    shutil.copyfile(project / "progress/grade.svg", directory / "graph.svg")
+    shutil.copyfile(project / "progress/balance-f1/comparison.json", directory / "balance.json")
+    parade = directory / "rgb-parade.png"
+    run(native["ffmpeg"], "-v", "error", "-i", frame, "-vf", "format=gbrp,waveform=display=parade:components=7",
+        "-frames:v", "1", "-threads", "1", parade, cwd=project)
+    with Image.open(parade) as image:
+        assert image.convert("L").entropy() > 0.1
+
+    demo = directory / "portrait"
+    demo.mkdir()
+    source = demo / "portrait.png"
+    shutil.copyfile(fixture, source)
+    grading = project / ".agents/skills/blender-grading"
+    baseline = project / "progress/portrait-v001.blend"
+    run(native["blender"], "-b", "--factory-startup", "--python-exit-code", "1",
+        "-P", grading / "scripts/grade.py", "--", source, baseline, "--input-space", "sRGB",
+        "--display", "sRGB", "--format", "PNG", "--output", project / "progress/portrait.####", cwd=project)
+    run(native["blender"], "-b", baseline, "--python-exit-code", "1",
+        "-P", grading / "examples/portrait.py", "--", demo, cwd=project)
+    assert (demo / "portrait-v002.blend").stat().st_size > 1024
+    with Image.open(source) as image, Image.open(demo / "balanced.png") as balanced, Image.open(demo / "graded.png") as graded:
+        assert image.size == balanced.size == graded.size
+        assert balanced.convert("L").entropy() > 1 and graded.convert("L").entropy() > 1
+        assert balanced.convert("RGB").tobytes() != graded.convert("RGB").tobytes()
 
 
 def smoke(project):
@@ -188,13 +156,10 @@ def smoke(project):
 
     manifest = project / ".cine3/tools.json"
     native = json.loads(manifest.read_text(encoding="utf-8"))
-    for name in ("Natron", "NatronRenderer", "blender", "ffmpeg", "ffprobe", "ffplay", "python", "oiiotool", "dot"):
+    assert set(native) == {"blender", "ffmpeg", "ffprobe", "ffplay", "python", "oiiotool", "dot"}, native
+    for name in native:
         path = Path(native[name])
         assert path.is_absolute() and path.is_file(), (name, path)
-    settings = json.loads((project / ".cine3/natron-env.json").read_text(encoding="utf-8"))
-    assert Path(settings["OCIO"]).is_file()
-    assert Path(settings["NATRON_PLUGIN_PATH"]).is_dir()
-    natron_env = {**os.environ, **settings}
     if os.name == "nt":
         run(
             "pwsh", "-NoProfile", "-Command",
@@ -231,9 +196,9 @@ def smoke(project):
     with progress.open("a", encoding="utf-8") as stream:
         stream.write("\nShot 1 grade approved for review.\n")
     saved_progress = progress.read_bytes()
-    native_help = subprocess.run([native["NatronRenderer"], "--help"], cwd=project, capture_output=True, timeout=60)
+    native_help = subprocess.run([native["blender"], "--help"], cwd=project, capture_output=True, timeout=60)
     forwarded_help = subprocess.run([*bootstrap, "--help"], cwd=project, capture_output=True, timeout=120)
-    assert "--writer" in native_help.stdout.decode(errors="replace"), native_help
+    assert "--background" in native_help.stdout.decode(errors="replace"), native_help
     assert native_help.returncode == forwarded_help.returncode, forwarded_help
     assert native_help.stdout.strip() in forwarded_help.stdout, forwarded_help
     assert json.loads(manifest.read_text(encoding="utf-8")) == native
@@ -241,23 +206,28 @@ def smoke(project):
     assert guide.read_bytes() == initialized_guide
     assert progress.read_bytes() == saved_progress
     check_skills(project, "repeat init")
-    recipe = project / ".agents/skills/natron-grading/scripts/balance.py"
-    renderer = project / ".cine3/bin" / ("NatronRenderer.cmd" if os.name == "nt" else "NatronRenderer")
+    renderer = native["blender"] if os.name == "nt" else project / ".cine3/bin/blender"
+    recipe = project / ".agents/skills/blender-grading/scripts/grade.py"
     fixture = Path(__file__).with_name("portrait.png")
     assert hashlib.sha256(fixture.read_bytes()).hexdigest() == "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5"
     with Image.open(fixture) as portrait:
         plate = portrait.convert("RGB")
     plate.paste((128, 128, 128), (0, 0, 24, 24))
-    plate.save(project / "plate.png")
-    run(renderer, recipe, "1-1", cwd=project)
-    saved = project / "balance.ntp"
+    plate_path = project / "plate.png"
+    plate.save(plate_path)
+    saved = project / "progress/balance-v001.blend"
+    run(renderer, "-b", "--factory-startup", "--python-exit-code", "1", "-P", recipe, "--",
+        plate_path, saved, "--input-space", "sRGB", "--gains", "1.15", "1.0", "0.85",
+        "--frames", "2", "--format", "PNG", "--output", project / "grade.####", cwd=project)
     assert saved.is_file(), saved
+    run(*bootstrap, "-b", saved.relative_to(project), "-f", "1", cwd=project,
+        env={**os.environ, "PWD": str(Path(__file__).resolve().parent)})
     with Image.open(project / "grade.0001.png") as image:
         assert image.size == plate.size, image.size
         rgb = image.convert("RGB")
         red, green, blue = rgb.getpixel((12, 12))
         assert red > green > blue, (red, green, blue)
-    probe = project / ".agents/skills/natron-inspection/scripts/compare_node.py"
+    probe = project / ".agents/skills/blender-inspection/scripts/compare_node.py"
     comparison = project / "progress/balance-f1"
     run(native["python"], probe, saved, "Balance", "1", comparison, "--crop", "0", "0", "24", "24", cwd=project)
     channels = json.loads((comparison / "comparison.json").read_text())["channels"]
@@ -267,27 +237,21 @@ def smoke(project):
     colour_check = Path(__file__).with_name("colour.py").resolve()
     run(native["python"], colour_check, cwd=project)
     color_check = Path(__file__).with_name("color_input_check.py").resolve()
-    run(native["python"], color_check, cwd=project, env=natron_env)
-    override = project / "alternate frame ####.png"
+    run(native["python"], color_check, cwd=project)
     analysis = Path(__file__).with_name("image_statistics.py").resolve()
-    run(native["NatronRenderer"], "-l", analysis, "-w", "Delivery", override, "1-1", saved, cwd=project, env=natron_env)
-    statistics = json.loads((project / "image-statistics.json").read_text(encoding="utf-8"))
-    for low, mean, high in zip(statistics["statMin"][:3], statistics["statMean"][:3], statistics["statMax"][:3], strict=True):
-        assert low < mean < high and mean > 0.0, statistics
-    with Image.open(project / "alternate frame 0001.png") as image:
-        assert image.convert("RGB").tobytes() == rgb.tobytes()
+    run(native["python"], analysis, saved, cwd=project)
     if sys.platform == "linux":
+        save_inspection(project, native, fixture)
         check_encode_preflight(project, native)
-        capture_panels(project, native, saved, natron_env)
     media_tools(project, native)
     check_look(project, renderer)
     nested = project / "progress/stock-f1"
-    run(native["python"], probe, project / "look-preset.ntp", "ArtificialStock.Warmth85", "1", nested,
-        "--tap", "ArtificialStock.FromCineon", cwd=project)
+    run(native["python"], probe, project / "look-preset.blend", "Look/Halation", "1", nested,
+        "--tap", "Look", cwd=project)
     residual = json.loads((nested / "comparison.json").read_text())["channels"]
-    assert residual["B"]["rms_delta"] > 0, residual
+    assert residual["R"]["rms_delta"] > 0, residual
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="cine3 project ", dir=os.environ["RUNNER_TEMP"]) as directory:
-        smoke(Path(directory))
+        smoke(Path(directory).resolve())

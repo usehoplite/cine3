@@ -1,94 +1,52 @@
 # Cine3
 
-Give Codex an isolated workspace for a media project with native Natron, FFmpeg and Blender. Natron provides the grading graph, GUI, Python interpreter and OpenFX host. FFmpeg, FFprobe and FFplay handle media inspection, playback, audio and delivery. Blender provides its GUI, Python API, scene tools, compositor, sequencer and render engines.
+Cine3 initializes a media project for Codex with Blender 4.5 LTS, FFmpeg and Python measurement tools. Give the agent source media, a reference or description of the picture, and the delivery you want. It can work in Blender’s GUI, author a graph with Python, edit an existing scene, or adapt the packaged examples. The saved `.blend` keeps the creative choices editable.
 
-## Start one project
+## Start a project
 
-1. Create a **fresh directory for this project** and open a terminal there.
-2. Run this command **once**. It requires Node.js 22+ and Git credentials for this private GitHub repository.
+1. Create a directory for the project and open a terminal there. Install Node.js 22 or later and configure Git credentials for this private repository.
+2. Initialize it from the default branch. To pin a version, substitute a full commit SHA for `main`.
 
    ```sh
    npx --yes --allow-git=root "git+https://github.com/odinglyn0/cine3.git#main"
    ```
 
-3. Open **that directory** in Codex. Tell it where the media is and what to do. For example, “Match the interview shots to the reference still, save an editable grade, and show me a frame, waveform and node graph before rendering the sequence.”
+3. Open the directory in Codex and describe the grade. For example, “Apply the Artificial look to this Sony clip, keep skin natural, and show me the editable Blender checkpoint, a face patch and a waveform before rendering.”
 
-**Use a new directory for every different project.** Media, skills, instructions, checkpoints and outputs belong to the individual project. The installed applications are shared across projects on the same machine. A repeat initialization in the *same* directory can repair the tool paths or restore bundled skills while retaining existing progress.
+Use a fresh directory for each different project. Rerun the initializer to upgrade an existing project. It replaces stock skills, instructions and launchers, preserves progress and local edits, and moves customized retired skills to `progress/retired-skills-*/` outside agent discovery. Existing `.ntp` checkpoints remain on disk. To continue an old grade in Blender, rebuild it from the source media, reference frames and measurements, then save a numbered `.blend` checkpoint.
 
-The command fetches the package directly from the private repository. Nothing is published to npm. To pin a revision, replace `main` with a full commit SHA. If you use GitHub CLI for authentication, run `gh auth login` and `gh auth setup-git` once for the account. [npm exec](https://docs.npmjs.com/cli/v11/commands/npm-exec/)
+## Project files
 
-## What Codex gets
-
-| Project path | Purpose |
+| Path | Purpose |
 | --- | --- |
-| `AGENTS.md` | Project workflow and [skill index](AGENTS.md#cine3-skill-index), including guidance for clips with people or substantial noise. The initializer carries existing instructions forward. |
-| `progress/status.md` | The current checkpoint, decisions and next action. Codex saves editable `.ntp` / `.blend` files, review frames and scope captures under `progress/` as work proceeds. |
-| `.cine3/tools.json` | Absolute paths to the actual installed executables for direct subprocess use. |
-| `.cine3/natron-env.json` | Project-local PyPlug search directory and default OCIO config for native Natron subprocesses. |
-| `.cine3/activate` or `.cine3/activate.ps1` | Make the native programs available by name in the current shell. |
-| `.agents/skills/` and `.claude/skills/` | Native tool workflows, Calibrite Passport calibration, skin tones, chroma noise reduction and three Natron look recipes. Local edits to installed skill files survive reinitialization. |
+| `AGENTS.md` | Project workflow, skill index and render preflight |
+| `progress/status.md` | Current checkpoint, source paths, color settings, measurements and next action |
+| `progress/` | Editable Blender scenes, review frames, node comparisons and scopes |
+| `.cine3/tools.json` | Absolute native executable paths for subprocesses |
+| `.cine3/activate` or `.cine3/activate.ps1` | Add the project toolchain to the current shell |
+| `.agents/skills/` and `.claude/skills/` | Installed workflows and scripts for both agents |
 
-The [Natron scripting skill](.agents/skills/natron-cli/SKILL.md) covers live API and plug-in discovery, expressions, OpenFX and render arguments. The [grading skill](.agents/skills/natron-grading/SKILL.md) includes an editable example, OCIO/LUT workflows, curves, selective corrections and animation. The [inspection skill](.agents/skills/natron-inspection/SKILL.md) shows how to export arbitrary frames, inspect float pixels, measure scopes and capture the actual Natron Viewer, Histogram and node graph.
+## Grade and inspect
 
-The [FFmpeg skill](.agents/skills/ffmpeg-media/SKILL.md) covers media inspection, diagnostic waveforms and spectrograms, playback, audio and final packaging. The [Blender skill](.agents/skills/blender-native/SKILL.md) covers scene access, `bpy`, scripting and rendering with the installed release.
-
-## Native commands
-
-In a POSIX shell:
+Activate the project shell with `. ./.cine3/activate` on POSIX or `. .\.cine3\activate.ps1` in Windows PowerShell. Arguments after the initializer’s Git URL also go directly to Blender. This example starts from an sRGB still and saves an editable checkpoint with a linear EXR output. Choose the actual input space and shot balance for your source.
 
 ```sh
-. ./.cine3/activate
-NatronRenderer -t
-ffprobe -v error -show_format -show_streams -of json source.mov
-blender --background --factory-startup --python-expr "import bpy; print(bpy.app.version_string)"
+blender -b --factory-startup --python-exit-code 1 -P .agents/skills/blender-grading/scripts/grade.py -- plate.png progress/balance-v001.blend --input-space sRGB --output "progress/linear/plate.####"
+blender -b progress/balance-v001.blend -f 1
 ```
 
-In PowerShell on Windows:
+The grading examples show how to wire a compositor graph, assign an input transform and save the shot’s timeline and delivery settings. Blender’s stock color management supplies its scene-linear workspace and display views. Camera inputs such as Sony S-Log3 / S-Gamut3.Cine use editable transforms in the checkpoint. For Y′CbCr material, establish the decode matrix and range before measuring log RGB. [Blender grading](.agents/skills/blender-grading/SKILL.md) · [FFmpeg media](.agents/skills/ffmpeg-media/SKILL.md)
 
-```powershell
-. .\.cine3\activate.ps1
-NatronRenderer -t
-ffprobe -v error -show_format -show_streams -of json source.mov
-blender --background --factory-startup --python-expr "import bpy; print(bpy.app.version_string)"
-```
+For a worked creative decision, the portrait example reduces the light and saturation around an astronaut while preserving the face. It shows how to branch from an existing grade, feather a mask, pack the source into a new checkpoint and render a side-by-side comparison pair. The Linux PR artifact includes the before and after frames and the editable scene. [Portrait example](.agents/skills/blender-grading/examples/portrait.py)
 
-For direct Natron subprocesses, load the project environment alongside the executable paths. The POSIX Natron launchers, PowerShell activation and initializer-forwarded commands already set these values.
+The Artificial examples show how to build print response, cream whites, halation and animated grain around the measured shot. Balance the shot and skin before applying the look. The Marty Supreme and You Can See Everything recipes cover pushed period film and observational documentary grades. [Artificial look](.agents/skills/artificial-look-blender/SKILL.md) · [Marty Supreme](.agents/skills/marty-supreme-look-blender/SKILL.md) · [You Can See Everything](.agents/skills/you-can-see-everything-look-blender/SKILL.md) · [Natural skin tones](.agents/skills/natural-skin-tones/SKILL.md)
 
-```python
-import json
-import os
-import subprocess
-from pathlib import Path
+Compare compositor stages against their bypass and measure representative skin, neutral and highlight patches before committing to a full render. The inspection tools export float EXRs, RGB/HSV and vectorscope measurements, graph diagrams and bounded parallel frame ranges. The FFmpeg workflow checks ten frames of the actual encode before final delivery. [Blender inspection](.agents/skills/blender-inspection/SKILL.md) · [Delivery preflight](.agents/skills/ffmpeg-media/SKILL.md#preflight-the-requested-delivery)
 
-project = Path.cwd()
-runtime = project / ".cine3"
-tools = json.loads((runtime / "tools.json").read_text(encoding="utf-8"))
-settings = json.loads((runtime / "natron-env.json").read_text(encoding="utf-8"))
-env = os.environ.copy()
-if settings.get("OCIO") and not env.get("OCIO"):
-    env["OCIO"] = settings["OCIO"]
-env["NATRON_PLUGIN_PATH"] = ";".join(filter(None, (settings["NATRON_PLUGIN_PATH"], env.get("NATRON_PLUGIN_PATH"))))
-subprocess.run([tools["NatronRenderer"], "-t"], env=env, cwd=project, check=True)
-```
+## Tool installation
 
-On POSIX, project-local `.cine3/bin/<name>` launchers also forward the argument vector unchanged. Arguments following the initializer's Git URL go to the native NatronRenderer. For ongoing work, invoke the installed programs directly. The executables retain upstream flags, scripts, plug-ins, streams and file formats.
+Cine3 discovers Blender 4.5 LTS or provisions the pinned 4.5.17 distribution on macOS Intel and Apple silicon, Windows x64 and ARM64, or Linux x64. Set `CINE3_BLENDER_DIR` to select your own installed Blender, including on Linux ARM64. The worked examples and CI use the 4.5 compositor API. For a different release, inspect its node sockets and Python API when adapting examples. [Blender downloads](https://download.blender.org/release/Blender4.5/)
 
-## Grading and delivery
+FFmpeg discovery requires `ffmpeg`, `ffprobe` and `ffplay`. Managed distributions cover macOS Intel and Apple silicon, Linux x64 and ARM64, and Windows x64 and ARM64. Set `CINE3_FFMPEG_DIR` to select an installation. Managed Linux installation uses curl, tar with XZ support and unzip. [FFmpeg downloads](https://ffmpeg.org/download.html)
 
-Fresh projects load a camera-aware OCIO config. The Sony S-Log3 / S-Gamut3.Cine input applies both the transfer function and the primaries conversion. Select it on the reader for matching footage. Cine3 honors an explicit `OCIO` setting. Projects initialized with an older Cine3 keep their previous Natron config on upgrade. To opt into the new one, set `OCIO` to the installed `.agents/skills/natron-grading/ocio/config.ocio` before launching Natron.
-
-The [Artificial 35 look](.agents/skills/artificial-look-natron/SKILL.md) supplies an editable Natron PyPlug for print emulation, halation, output tone mapping and shadow-weighted grain. The [inspection skill](.agents/skills/natron-inspection/SKILL.md) compares enabled and bypassed nodes numerically on one frame, including nodes inside groups. The [FFmpeg skill](.agents/skills/ffmpeg-media/SKILL.md) walks through a ten-frame encode and decoded color-tag check before delivery.
-
-## Installation
-
-Cine3 reuses complete tool installations on the machine or acquires pinned distributions in user storage. Set `CINE3_NATRON_DIR`, `CINE3_FFMPEG_DIR` or `CINE3_BLENDER_DIR` to use a particular installation. FFmpeg discovery requires the three programs `ffmpeg`, `ffprobe` and `ffplay`. An existing installation can supply tools on architectures without a managed download. The paths in `.cine3/` are machine-specific and ignored by Git.
-
-Natron's managed builds use upstream 2.5.0 on Linux x86-64, Intel macOS and Windows x64, including x64 emulation on Windows 11 ARM64. Apple silicon macOS 12+ uses upstream's native 2.6.0-alpha1 build. A machine using the GUI needs a display with OpenGL; the Linux GUI example includes Xvfb and Mesa for unattended capture. [Natron downloads](https://natrongithub.github.io/#download)
-
-Cine3 also provisions Python with NumPy and OpenImageIO, the OpenImageIO command-line tool `oiiotool`, and Graphviz `dot`. Access them through `.cine3/bin`, the activated project shell or `.cine3/tools.json`. Set `CINE3_MEASUREMENT_DIR` to use a compatible installation.
-
-The standard Natron GUI includes a histogram. Installed OpenFX effects can provide additional measurements and renderable scope images. The inspection skill also uses the bundled FFmpeg tools to generate luma waveforms, RGB parades, vectorscopes and audio spectrograms. [Natron scope discussion](https://github.com/NatronGitHub/Natron/issues/79) · [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html)
-
-Blender's managed distribution is 4.5.17 LTS for macOS Intel and Apple silicon, Windows x64 and ARM64, and Linux x64. Downloads use Blender's published checksums. [Blender release directory](https://download.blender.org/release/Blender4.5/)
-
-FFmpeg's managed distributions include all three native tools. macOS 12+ (Intel and Apple silicon) and Linux x64 use Martin Riedl's 9.1 builds, Windows x64 uses Gyan's 9.1 build, and Windows/Linux ARM64 use a pinned 9.0-series GPL build. Managed Linux installation uses curl, tar with XZ support and unzip. Natron or Blender on Linux ARM64 requires a separately available installation. [FFmpeg binary downloads](https://ffmpeg.org/download.html) · [Martin Riedl builds](https://ffmpeg.martin-riedl.de/) · [Gyan builds](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) · [ARM64 builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-10-31-12-59)
+Cine3 provisions Python with NumPy and OpenImageIO, `oiiotool` and Graphviz `dot` for patch measurements, scopes and graph export. Set `CINE3_MEASUREMENT_DIR` to select an existing compatible toolchain. Shared application downloads live in user storage. Project-local executable paths under `.cine3/` are ignored by Git.
