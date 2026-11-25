@@ -8,6 +8,12 @@ Natron's native graph and Python API are the default grading workspace. **Do not
 
 Read `.cine3/tools.json` for absolute native executable paths. For a shell with the tools on PATH, run `. ./.cine3/activate` on POSIX or `. .\.cine3\activate.ps1` in PowerShell on Windows. Run their native commands and pass arbitrary arguments or scripts directly.
 
+## Cine3 render preflight
+
+Keep the initialized project as the working directory for every tool call. Pass its absolute path as the subprocess working directory and pass paths to scripts, media and checkpoints as arguments. Render only the requested resolutions, formats and versions. Offer additional deliveries before starting them.
+
+Before a full render, read the help for each control you set. Measure a representative frame with each new or changed node enabled and bypassed, including group branches and the combined output curve. Record the checkpoint, frame, patch and expected versus measured change in `progress/status.md`. Before encoding the full delivery, encode ten frames with its actual settings and inspect the decoded stream and frames with FFprobe.
+
 ## Cine3 skill index
 
 Every agent working with a clip that contains people must follow the natural skin tones skill, including when applying a look. Agents may use the FX3 chroma noise skill when a clip has substantial unwanted noise. Preserve noise or grain that belongs to the intended look.

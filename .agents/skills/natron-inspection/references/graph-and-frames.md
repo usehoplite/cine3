@@ -58,7 +58,7 @@ app.render(preview, frame, frame)
 
 ## Read pixels and metadata
 
-`oiiotool` is a separate OpenImageIO executable. Use the path to it if available on the host. The first command inspects resolution, channel names and types, windows, parts and available metadata. The second reads per-channel statistics over one pixel at file coordinates (320, 180). The third measures a whole patch. Choose coordinates within the data window, and select the appropriate EXR part when writing multi-part files. File row coordinates can differ from the Natron Viewer's coordinate system. [OpenImageIO command reference](https://openimageio.readthedocs.io/en/stable/oiiotool.html)
+Activate the Cine3 project or use its recorded `oiiotool` executable. The first command inspects resolution, channel names and types, windows, parts and available metadata. The second reads per-channel statistics over one pixel at file coordinates (320, 180). The third measures a whole patch. Choose coordinates within the data window, and select the appropriate EXR part when writing multi-part files. File row coordinates can differ from the Natron Viewer's coordinate system. [OpenImageIO command reference](https://openimageio.readthedocs.io/en/stable/oiiotool.html)
 
 ```sh
 oiiotool --info -v -a sample.0001.exr
