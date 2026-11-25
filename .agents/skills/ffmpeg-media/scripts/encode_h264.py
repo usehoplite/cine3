@@ -17,7 +17,7 @@ def encode(args):
     duration = f"{float(count / args.fps):.9f}"
     range_tag = "tv" if args.range == "limited" else "pc"
     command = [
-        tools["ffmpeg"], "-nostdin", "-n", "-v", "error", "-framerate", str(args.fps),
+        tools["ffmpeg"], "-nostdin", "-n", "-xerror", "-v", "error", "-framerate", str(args.fps),
         "-start_number", str(args.start), "-start_number_range", "1", "-i", args.sequence,
     ]
     if args.audio:
@@ -26,11 +26,12 @@ def encode(args):
     if args.audio:
         command.extend(["-map", "1:a:0", "-c:a", "aac"])
     filtergraph = (
-        f"scale=in_range=full:out_range={range_tag}:out_color_matrix=bt709:sws_dither={args.dither},"
-        f"format=yuv420p,setparams=range={args.range}:color_primaries=bt709:color_trc={args.transfer}:colorspace=bt709"
+        "scale=in_range=full:out_range=full:out_color_matrix=bt709,format=yuv444p12le,"
+        f"colorspace=iall=bt709:all=bt709:itrc={args.transfer}:trc={args.transfer}:"
+        f"irange=pc:range={range_tag}:format=yuv420p:dither={args.dither}"
     )
     command.extend([
-        "-vf", filtergraph, "-t", duration, "-c:v", "libx264", "-crf", str(args.crf),
+        "-vf", filtergraph, "-fps_mode:v", "passthrough", "-t", duration, "-c:v", "libx264", "-crf", str(args.crf),
         "-maxrate", args.maxrate, "-bufsize", args.bufsize, "-color_range", range_tag,
         "-color_primaries", "bt709", "-color_trc", args.transfer, "-colorspace", "bt709",
         "-movflags", "+faststart+write_colr",
@@ -77,7 +78,8 @@ def main():
     parser.add_argument("--bufsize", default="200M")
     parser.add_argument("--range", choices=("limited", "full"), default="limited")
     parser.add_argument("--transfer", choices=("bt709", "iec61966-2-1"), default="bt709")
-    parser.add_argument("--dither", choices=("auto", "none", "bayer", "ed", "a_dither", "x_dither"), default="ed")
+    parser.add_argument("--dither", choices=("fsb", "none"), default="fsb",
+                        help="Floyd–Steinberg error diffusion or rounding when quantizing to 8-bit YUV")
     args = parser.parse_args()
     if args.start < 0 or args.end < args.start or args.fps <= 0:
         parser.error("Use an inclusive nonnegative image2 frame range and a positive frame rate")

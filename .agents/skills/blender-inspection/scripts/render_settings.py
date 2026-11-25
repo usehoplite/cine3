@@ -2,6 +2,7 @@ import argparse
 import json
 import math
 import sys
+from functools import cache
 
 
 def add_render_options(parser):
@@ -15,6 +16,20 @@ def render_options(args):
     return {key: getattr(args, key) for key in ("display", "sequencer_space", "fps", "fps_base")}
 
 
+@cache
+def scene_linear_space():
+    import bpy
+
+    temporary = bpy.data.scenes.new("Cine3 OCIO role lookup")
+    try:
+        settings = temporary.render.image_settings
+        settings.file_format = "OPEN_EXR"
+        settings.color_management = "OVERRIDE"
+        return settings.linear_colorspace_settings.name
+    finally:
+        bpy.data.scenes.remove(temporary)
+
+
 def require_render_settings(scene, display="Rec.1886", sequencer_space="sRGB", fps=24, fps_base=1.001):
     checks = {
         "sequencer_colorspace_settings.name": (scene.sequencer_colorspace_settings.name, sequencer_space),
@@ -25,6 +40,10 @@ def require_render_settings(scene, display="Rec.1886", sequencer_space="sRGB", f
     output = scene.render.image_settings
     if output.color_management == "OVERRIDE":
         sources.append(("render.image_settings.", output))
+        if output.file_format in {"OPEN_EXR", "OPEN_EXR_MULTILAYER"}:
+            checks["render.image_settings.linear_colorspace_settings.name"] = (
+                output.linear_colorspace_settings.name, scene_linear_space(),
+            )
     for prefix, settings in sources:
         checks[prefix + "display_settings.display_device"] = (settings.display_settings.display_device, display)
         for key, expected in (

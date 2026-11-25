@@ -38,7 +38,7 @@ Choose a textured feature moving with the face, such as the outer corner of an e
 blender -b progress/grade-v002.blend --python-exit-code 1 -P .agents/skills/natural-skin-tones/scripts/track_face.py -- C0091.MP4 81 144 progress/grade-v003.blend --seed 986 415 --box 902 360 170 213 --feather 10
 ```
 
-The range is inclusive in scene frames. Movie frame 1 aligns to the scene start by default. Use `--clip-start` for a different alignment. The helper runs Blender’s point tracker forward and checks every requested frame for an enabled marker before saving. A lost track reports the first missing scene frame.
+The range is inclusive in scene frames. Movie frame 1 aligns to the scene start by default. Use `--clip-start` for a different alignment. The helper runs Blender’s point tracker forward and checks every requested frame for an enabled marker before saving. A lost track reports the first missing scene frame. Apply the matte at the source framing. If the plate is fitted, cropped or repositioned for delivery, carry the matte through the same transform.
 
 The saved checkpoint contains an editable feathered ellipse parented to the point track and a Mask node with the same name. Connect its output to the factor of the skin correction. To attach the points of a hand-drawn mask, use `--mask "Cheek"` in place of `--box`. Parenting to a single point follows translation. Keyframe the mask shape across head turns and scale changes and check the matte around occlusions. The tap meter can render the Mask node at first, last and intermediate frames. [Blender tracking API](https://docs.blender.org/api/4.5/bpy.ops.clip.html#bpy.ops.clip.track_markers)
 

@@ -18,13 +18,17 @@ def check_face_tracking(checkpoint, scripts, tools):
     tracker = scripts.parents[1] / "natural-skin-tones/scripts/track_face.py"
     subprocess.run([tools["blender"], "-b", checkpoint, "--python-exit-code", "1", "-P", tracker, "--",
                     clip, "1", "2", tracked, "--seed", "128", "128", "--box", "108", "98", "40", "60",
-                    "--feather", "0"], check=True)
+                    "--feather", "6"], check=True)
     centers = []
     for frame in (1, 2):
         probe = Path(f"progress/tracked-matte-{frame}")
         subprocess.run([sys.executable, scripts / "inspect_node.py", tracked, "Tracked skin", str(frame),
                         probe, "--space", "encoded-rec709"], check=True)
         rendered = oiio.ImageBuf(str(probe / "tap.exr")).get_pixels(oiio.FLOAT)[:, :, 0]
+        edge = 148 + 3 * (frame - 1)
+        row = rendered[rendered.shape[0] // 2]
+        inner, feather, outer = [row[x * rendered.shape[1] // 256] for x in (edge - 3, edge + 3, edge + 8)]
+        assert inner > 0.99 and 0.15 < feather < 0.85 and outer < 0.01, (frame, inner, feather, outer)
         ys, xs = np.nonzero(rendered > 0.5)
         centers.append([xs.mean() / rendered.shape[1], ys.mean() / rendered.shape[0]])
     np.testing.assert_allclose(centers[0], [0.5, 0.5], atol=1 / 256)
@@ -102,6 +106,21 @@ scene.render.image_settings.view_settings.exposure = 1
         "render.image_settings.view_settings.exposure",
     )), errors
 
+    exr_override = """
+import bpy
+settings = bpy.context.scene.render.image_settings
+settings.file_format = 'OPEN_EXR'
+settings.color_management = 'OVERRIDE'
+"""
+    subprocess.run([*checked, "--python-expr", exr_override, "-P", scripts / "render_settings.py"],
+                   check=True, timeout=60)
+    wrong_gamut = subprocess.run([
+        *checked, "--python-expr", exr_override + "settings.linear_colorspace_settings.name = 'ACEScg'",
+        "-P", scripts / "render_settings.py",
+    ], capture_output=True, text=True, timeout=60)
+    errors = wrong_gamut.stdout + wrong_gamut.stderr
+    assert wrong_gamut.returncode and "linear_colorspace_settings.name" in errors and "ACEScg" in errors, errors
+
     invalid = Path("progress/animated-view.blend").resolve()
     subprocess.run([*checked, "--python-expr", """
 import bpy
@@ -127,5 +146,6 @@ bpy.ops.wm.save_as_mainfile(filepath=sys.argv[-1])
     assert "movie_read" in runs and "grade_cpu" in runs
     if sys.platform == "linux":
         assert runs["grade_gpu"]["compositor_device"] == "GPU", runs
+        assert runs["grade_gpu"]["gpu_execution"] in {"hardware", "software", "unknown"}, runs
     for run in runs.values():
         assert run["status"] == "completed" and run["frames"] == 2 and run["frames_per_second"] > 0, run

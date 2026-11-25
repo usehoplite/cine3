@@ -139,8 +139,10 @@ for frame_info in frames:
     assert frame_info.get("color_transfer") in (None, "unknown", "unspecified"), frame_info
     assert frame_info.get("color_primaries") in (None, "unknown", "unspecified"), frame_info
 decode = [tools["ffmpeg"], "-v", "error", "-i"]
-for stream, codec, fmt in [("v:0", "rawvideo", "rawvideo"), ("a:0", "copy", "adts")]:
-    args = ["-map", "0:" + stream, "-c", codec, "-f", fmt, "-"]
+for args in [
+    ["-map", "0:v:0", "-c:v", "copy", "-bsf:v", "h264_mp4toannexb,filter_units=pass_types=1-5", "-f", "h264", "-"],
+    ["-map", "0:a:0", "-c:a", "copy", "-f", "adts", "-"],
+]:
     assert subprocess.check_output([*decode, str(avc_source), *args]) == subprocess.check_output([
         *decode, str(repaired), *args])
 rgb_bytes = subprocess.check_output([*decode, str(avc_source), "-map", "0:v:0", "-frames:v", "1",

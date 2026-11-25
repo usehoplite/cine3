@@ -48,6 +48,8 @@ dot -Tsvg progress/look-v001.dot -o progress/look-v001.svg
 
 For a grade with its own display curve, the checked renderer requires Standard, Look None, zero exposure, gamma one and disabled view curves on each requested frame. It also checks the display, sequencer colour space, frame rate and primary output's colour-management override. The default SDR delivery uses Rec.1886, an sRGB sequencer and 24 fps with fps_base 1.001. For an sRGB preview or another editorial rate, pass the agreed values explicitly, for example `--display sRGB --sequencer-space sRGB --fps 25 --fps-base 1`. Use the same options on the checker, chunk renderer and benchmark.
 
+EXR delivery uses the active OCIO config’s scene-linear colour space. An EXR output override must select that space. Blender’s stock and Cine3 merged configs use Linear Rec.709.
+
 ```sh
 blender -b progress/look-v004.blend --python-exit-code 1 -P .agents/skills/blender-inspection/scripts/render_settings.py -- --frame 1001
 python .agents/skills/blender-inspection/scripts/render_chunks.py progress/look-v004.blend 1001 1001 progress/preview-v004
@@ -64,6 +66,8 @@ Give an inclusive scene range and a fresh directory. The command writes `frame.#
 ## Benchmark movie reading and compositing
 
 Choose a representative interval within the movie Image node's active range. Each measurement opens the checkpoint in a separate Blender process. The movie-read baseline connects the source directly to Composite on CPU, including Blender's native decode, input transform and render overhead. The CPU and GPU runs use the saved grade. The JSON records elapsed time, throughput and dimensions. The GPU run also queries the backend and renderer when the host exposes them. Timings include the first frame's setup and exclude process startup, still-file compression and disk writes. Record the interval and GPU identity alongside the result.
+
+The GPU compositor run reports `gpu_execution` as `hardware` for a recognized device, `software` for a software rasterizer, and `unknown` when Blender cannot identify the device. Use a hardware run on the intended render host to estimate its throughput.
 
 ```sh
 python .agents/skills/blender-inspection/scripts/benchmark_render.py progress/look-v004.blend 1001 1024 progress/benchmark-v004.json --movie-node Plate

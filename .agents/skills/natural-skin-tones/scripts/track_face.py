@@ -49,12 +49,12 @@ def make_mask(clip, name, box, feather):
     display_height = height * aspect_y / (aspect_x * clip.tracking.camera.pixel_aspect)
     longest = max(width, display_height)
     mask = bpy.data.masks.new(name)
-    spline = mask.layers.new("Face").splines.new()
+    spline = mask.layers.new(name="Face").splines.new()
     spline.use_cyclic = True
     spline.use_fill = True
-    spline.points.add(7)
+    spline.points.add(count=7)
     for index, point in enumerate(spline.points):
-        angle = math.tau * index / len(spline.points)
+        angle = -math.tau * index / len(spline.points)
         u = (x + box_width * (1 + math.cos(angle)) / 2) / width
         v = 1 - (y + box_height * (1 - math.sin(angle)) / 2) / height
         point.co = (0.5 + (u - 0.5) * width / longest, 0.5 + (v - 0.5) * display_height / longest)
@@ -111,6 +111,7 @@ def main():
     if not points:
         parser.error(f"Mask {mask.name} has no spline points")
     for point in points:
+        point.parent.id_type = "MOVIECLIP"
         point.parent.id = clip
         point.parent.parent = tracking_object.name
         point.parent.type = "POINT_TRACK"

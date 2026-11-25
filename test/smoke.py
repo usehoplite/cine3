@@ -107,6 +107,27 @@ def check_encode_preflight(project, native):
     result = subprocess.run([*encode, "1011", incomplete], cwd=project, capture_output=True)
     assert result.returncode and b"nb_frames" in result.stderr and not incomplete.exists(), result
 
+    width, height = 128, 32
+    codes = [8192 + 64 * x for x in range(width)]
+    row = b"".join(value.to_bytes(2, "little") * 3 for value in codes)
+    subprocess.run([native["ffmpeg"], "-v", "error", "-f", "rawvideo", "-pixel_format", "rgb48le",
+                    "-video_size", f"{width}x{height}", "-i", "-", "-frames:v", "1", "-threads", "1",
+                    "-pix_fmt", "rgb48be", frames / "gradient.0001.png"],
+                   input=row * height, cwd=project, check=True, timeout=60)
+    luma = {}
+    for dither in ("none", "fsb"):
+        output = frames / (dither + ".mp4")
+        run(native["python"], project / ".agents/skills/ffmpeg-media/scripts/encode_h264.py",
+            frames / "gradient.%04d.png", "1", "1", output, "--dither", dither,
+            "--transfer", "iec61966-2-1", "--crf", "0", cwd=project)
+        decoded = subprocess.check_output([native["ffmpeg"], "-v", "error", "-i", output,
+                                          "-map", "0:v:0", "-pix_fmt", "yuv420p", "-f", "rawvideo", "-"])
+        luma[dither] = decoded[:width * height]
+        for x, code in enumerate(codes):
+            mean = sum(luma[dither][x::width]) / height
+            assert abs(mean - (16 + 219 * code / 65535)) < 2, (dither, x, mean)
+    assert luma["fsb"] != luma["none"], "Dithering did not change the 16-bit gradient’s luma samples"
+
 
 def save_inspection(project, native, fixture):
     directory = Path(os.environ["RUNNER_TEMP"]) / "cine3-inspection"

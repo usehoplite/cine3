@@ -52,9 +52,14 @@ def benchmark_scene():
     if mode == "grade_gpu":
         import gpu
 
+        result["gpu_execution"] = "unknown"
         try:
             result.update(gpu_backend=gpu.platform.backend_type_get(), gpu_renderer=gpu.platform.renderer_get(),
                           gpu_device_type=gpu.platform.device_type_get())
+            if result["gpu_device_type"] == "SOFTWARE":
+                result["gpu_execution"] = "software"
+            elif result["gpu_device_type"] in {"APPLE", "NVIDIA", "AMD", "INTEL", "QUALCOMM"}:
+                result["gpu_execution"] = "hardware"
         except (RuntimeError, SystemError) as error:
             result["gpu_info_error"] = str(error)
     Path(result_path).write_text(json.dumps(result), encoding="utf-8")
