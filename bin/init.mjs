@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { ensureBlender } from '../lib/blender.mjs'
+import { ensureFFmpeg } from '../lib/ffmpeg.mjs'
 import { ensureNatron } from '../lib/natron.mjs'
 import { initializeProject } from '../lib/project.mjs'
 
 try {
-  const native = await ensureNatron()
-  const skills = await initializeProject(process.cwd(), native)
+  const [natron, ffmpeg, blender] = await Promise.all([ensureNatron(), ensureFFmpeg(), ensureBlender()])
+  const skills = await initializeProject(process.cwd(), natron, ffmpeg, blender)
   const args = process.argv.slice(2)
   if (args.length) {
-    const renderer = spawn(native.NatronRenderer, args, { stdio: 'inherit' })
+    const renderer = spawn(natron.NatronRenderer, args, { stdio: 'inherit' })
     const forward = signal => {
       if (renderer.exitCode === null && renderer.signalCode === null) renderer.kill(signal)
     }
@@ -23,9 +25,9 @@ try {
     if (signal) process.kill(process.pid, signal)
     else process.exitCode = code
   } else {
-    console.log('NatronRenderer: ' + native.NatronRenderer)
-    console.log('Native commands: .cine3/bin')
-    console.log('Executable paths: .cine3/natron.json')
+    console.log('Open Codex in this project directory and tell it what to do.')
+    console.log('Checkpoints: progress/status.md')
+    console.log('Executable paths: .cine3/tools.json')
     console.log('Project skills: ' + skills.join(', '))
   }
 } catch (error) {

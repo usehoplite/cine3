@@ -72,7 +72,7 @@ app.render(out, 1, 1)
 
 ## Waveform, RGB parade and vectorscope
 
-Natron 2.5 ships a native GUI histogram. Waveform and vectorscope panels are an upstream feature request. If the installed plug-ins lack a desired scope, export the frame at the point you need and call FFmpeg directly. These examples use an optional, separately installed `ffmpeg`. Inspect filter options with `ffmpeg -h filter=waveform` or `ffmpeg -h filter=vectorscope`. [Upstream scope request](https://github.com/NatronGitHub/Natron/issues/79) · [FFmpeg waveform](https://ffmpeg.org/ffmpeg-filters.html#waveform) · [FFmpeg vectorscope](https://ffmpeg.org/ffmpeg-filters.html#vectorscope)
+Natron 2.5 ships a native GUI histogram. Waveform and vectorscope panels are an upstream feature request. If the installed plug-ins lack a desired scope, export the frame at the point you need and call FFmpeg directly. Use the FFmpeg supplied by this project for diagnostic images. Run `. ./.cine3/activate` in a POSIX shell or `. .\.cine3\activate.ps1` in PowerShell first. Keep the grade in Natron. Inspect filter options with `ffmpeg -h filter=waveform` or `ffmpeg -h filter=vectorscope`. [Upstream scope request](https://github.com/NatronGitHub/Natron/issues/79) · [FFmpeg waveform](https://ffmpeg.org/ffmpeg-filters.html#waveform) · [FFmpeg vectorscope](https://ffmpeg.org/ffmpeg-filters.html#vectorscope)
 
 These examples assume a full-range RGB review frame already encoded for a BT.709 display. The YUV examples convert it to limited-range BT.709 Y′CbCr before analysis. Change the transfer upstream and the matrix and range here to match the requested delivery. On an already encoded movie, inspect its actual YUV samples directly to assess the delivered levels.
 

@@ -5,7 +5,7 @@ description: Build, inspect, modify and render native Natron projects and Python
 
 # Native Natron CLI
 
-Start from the initialized project directory. The examples use POSIX shell syntax. In PowerShell, use `& .\.cine3\bin\NatronRenderer.exe --help` or call the absolute executable path from `.cine3/natron.json`. The native programs accept their full command lines. [Natron command line](https://natron.readthedocs.io/en/rb-2.5/devel/natronexecution.html)
+Start from the initialized project directory. The examples use POSIX shell syntax. In PowerShell, run `. .\.cine3\activate.ps1` and then `NatronRenderer --help`, or invoke the absolute executable path in `.cine3/tools.json`. The native programs accept their full command lines. [Natron command line](https://natron.readthedocs.io/en/rb-2.5/devel/natronexecution.html)
 
 ```sh
 ./.cine3/bin/NatronRenderer --help
@@ -24,7 +24,7 @@ print([(p.getScriptName(), p.getTypeName()) for p in node.getParams()])
 print([(i, node.getInputLabel(i)) for i in range(node.getMaxInputCount())])
 ```
 
-Use the ID returned by Natron with `app.createNode(id)`. Use the parameter's script name with `node.getParam(name)`. Inspect `p.getHelp()` for units and `p.getOptions()` for a choice control's current menu. After setting a choice by label, read it back with `p.getOption(p.get())`. A missing label can leave the previous choice selected. The installed plug-ins and active OCIO config determine these menus. [Choice parameters](https://natron.readthedocs.io/en/rb-2.5/devel/PythonReference/NatronEngine/ChoiceParam.html)
+Use the ID returned by Natron with `app.createNode(id)`. Use the parameter's script name with `node.getParam(name)`. Inspect `p.getHelp()` for units and `p.getOptions()` for a choice control's current option IDs. Pass one of these strings to `p.set()` and read it back with `p.getOption(p.get())`. An unmatched ID can leave the previous choice selected. The installed plug-ins and active OCIO config determine these menus. For per-frame or per-pixel expressions, channel planes, compiled effects and render buffers, read [native APIs and extensions](references/native-apis.md). [Choice implementation](https://github.com/NatronGitHub/Natron/blob/v2.5.0/Engine/PyParameter.cpp)
 
 For a searchable manual of the plug-ins in this installation, export their documentation to a fresh directory. Natron 2.5's background argument parser expects a project or script filename even for this operation. Upstream uses an empty project file. [Upstream documentation generator](https://github.com/NatronGitHub/Natron/blob/v2.5.0/tools/genStaticDocs.sh)
 

@@ -8,11 +8,46 @@ import tempfile
 from pathlib import Path
 
 from PIL import Image
+from package_files import skill_files
 
 
 def run(*args, cwd, env=None, timeout=600):
     print("+", *args, flush=True)
     subprocess.run(args, cwd=cwd, env=env, check=True, timeout=timeout, stdin=subprocess.DEVNULL)
+
+
+def media_tools(project, native):
+    local_bin = project / ".cine3/bin"
+    for name in ("ffmpeg", "ffprobe", "ffplay"):
+        run(native[name] if os.name == "nt" else local_bin / name, "-version", cwd=project)
+    spectrum = project / "sample spectrogram.png"
+    run(
+        native["ffmpeg"], "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+        "-filter_complex", "showspectrumpic=s=320x128:legend=0", "-frames:v", "1", "-threads", "1", spectrum,
+        cwd=project,
+    )
+    probe = subprocess.check_output([
+        native["ffprobe"], "-v", "error", "-show_entries", "stream=codec_name,width,height",
+        "-of", "json", spectrum,
+    ], cwd=project, timeout=60)
+    stream = json.loads(probe)["streams"][0]
+    assert (stream["codec_name"], stream["width"], stream["height"]) == ("png", 320, 128), stream
+    with Image.open(spectrum) as image:
+        assert image.convert("L").getextrema()[0] < image.convert("L").getextrema()[1]
+    scene = project / "test scene.blend"
+    run(
+        native["blender"] if os.name == "nt" else local_bin / "blender",
+        "--background", "--factory-startup", "--python-exit-code", "1",
+        "--python-expr", "import bpy, os; bpy.data.objects['Cube'].name = 'Cine3 mesh'; "
+        "bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('test scene.blend'), compress=False)",
+        cwd=project,
+    )
+    assert scene.stat().st_size > 1024
+    run(
+        native["blender"], "--background", scene, "--python-exit-code", "1",
+        "--python-expr", "import bpy; assert bpy.data.objects['Cine3 mesh'].type == 'MESH'",
+        cwd=project,
+    )
 
 
 def capture_panels(project, native, saved):
@@ -34,12 +69,17 @@ def capture_panels(project, native, saved):
         "LIBGL_ALWAYS_SOFTWARE": "1",
         "XDG_CONFIG_HOME": str(config.parents[1]),
     }
-    run(
-        "xvfb-run", "-a", "-s", "-screen 0 1600x1000x24 +extension GLX",
-        native["Natron"], "--onload", capture_script, saved,
-        cwd=project, env=env, timeout=120,
-    )
-    report = json.loads((capture_dir / "capture.json").read_text(encoding="utf-8"))
+    manifest = capture_dir / "capture.json"
+    try:
+        run(
+            "xvfb-run", "-a", "-s", "-screen 0 1600x1000x24 +extension GLX",
+            native["Natron"], "--onload", capture_script, saved,
+            cwd=project, env=env, timeout=120,
+        )
+    finally:
+        if manifest.exists():
+            print(manifest.read_text(encoding="utf-8"), flush=True)
+    report = json.loads(manifest.read_text(encoding="utf-8"))
     assert report["status"] == "ok", report
     panels = {}
     for name in ("node-graph", "viewer", "histogram"):
@@ -72,25 +112,49 @@ def smoke(project):
     unrelated = project / ".agents/skills/local/SKILL.md"
     unrelated.parent.mkdir(parents=True)
     unrelated.write_text("local skill")
-    run(npx, "--yes", "--allow-git=root", spec, cwd=project)
+    guide = project / "AGENTS.md"
+    guide.write_text("Keep the production shot naming conventions.\n")
+    bootstrap = [npx, "--yes", "--allow-git=root", spec]
+    run(*bootstrap, cwd=project)
 
-    manifest = project / ".cine3/natron.json"
+    manifest = project / ".cine3/tools.json"
     native = json.loads(manifest.read_text(encoding="utf-8"))
-    for name in ("Natron", "NatronRenderer"):
+    for name in ("Natron", "NatronRenderer", "blender", "ffmpeg", "ffprobe", "ffplay"):
         path = Path(native[name])
         assert path.is_absolute() and path.is_file(), (name, path)
-    run(npx, "--yes", "--allow-git=root", spec, cwd=project)
+    if os.name == "nt":
+        run(
+            "pwsh", "-NoProfile", "-Command",
+            "$ErrorActionPreference = 'Stop'; . ./.cine3/activate.ps1; "
+            "$tools = Get-Content -Raw ./.cine3/tools.json | ConvertFrom-Json -AsHashtable; "
+            "foreach ($name in $tools.Keys) { "
+            "if ((Get-Command $name -CommandType Application).Source -ne $tools[$name]) { throw $name } }",
+            cwd=project,
+        )
+    assert "Keep the production shot naming conventions." in guide.read_text()
+    initialized_guide = guide.read_bytes()
+    progress = project / "progress/status.md"
+    assert progress.is_file()
+    with progress.open("a", encoding="utf-8") as stream:
+        stream.write("\nShot 1 grade approved for review.\n")
+    saved_progress = progress.read_bytes()
+    native_help = subprocess.run([native["NatronRenderer"], "--help"], cwd=project, capture_output=True, timeout=60)
+    forwarded_help = subprocess.run([*bootstrap, "--help"], cwd=project, capture_output=True, timeout=120)
+    assert "--writer" in native_help.stdout.decode(errors="replace"), native_help
+    assert native_help.returncode == forwarded_help.returncode, forwarded_help
+    assert native_help.stdout.strip() in forwarded_help.stdout, forwarded_help
     assert json.loads(manifest.read_text(encoding="utf-8")) == native
     assert unrelated.read_text() == "local skill"
+    assert guide.read_bytes() == initialized_guide
+    assert progress.read_bytes() == saved_progress
 
     skills = Path(__file__).resolve().parents[1] / ".agents/skills"
-    for source in skills.glob("natron-*/**/*"):
-        if source.is_file():
-            for home in (".agents/skills", ".claude/skills"):
-                installed = project / home / source.relative_to(skills)
-                assert installed.read_bytes() == source.read_bytes(), installed
+    for source in skill_files(skills):
+        for home in (".agents/skills", ".claude/skills"):
+            installed = project / home / source.relative_to(skills)
+            assert installed.read_bytes() == source.read_bytes(), installed
     recipe = project / ".agents/skills/natron-grading/scripts/balance.py"
-    renderer = project / ".cine3/bin" / ("NatronRenderer.exe" if os.name == "nt" else "NatronRenderer")
+    renderer = native["NatronRenderer"] if os.name == "nt" else project / ".cine3/bin/NatronRenderer"
     fixture = Path(__file__).with_name("portrait.png")
     assert hashlib.sha256(fixture.read_bytes()).hexdigest() == "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5"
     with Image.open(fixture) as portrait:
@@ -106,11 +170,16 @@ def smoke(project):
         red, green, blue = rgb.getpixel((12, 12))
         assert red > green > blue, (red, green, blue)
     override = project / "alternate frame ####.png"
-    run(native["NatronRenderer"], "-w", "Delivery", override, "1-1", saved, cwd=project)
+    analysis = Path(__file__).with_name("image_statistics.py").resolve()
+    run(native["NatronRenderer"], "-l", analysis, "-w", "Delivery", override, "1-1", saved, cwd=project)
+    statistics = json.loads((project / "image-statistics.json").read_text(encoding="utf-8"))
+    for low, mean, high in zip(statistics["statMin"][:3], statistics["statMean"][:3], statistics["statMax"][:3], strict=True):
+        assert low < mean < high and mean > 0.0, statistics
     with Image.open(project / "alternate frame 0001.png") as image:
         assert image.convert("RGB").tobytes() == rgb.tobytes()
     if sys.platform == "linux":
         capture_panels(project, native, saved)
+    media_tools(project, native)
 
 
 if __name__ == "__main__":

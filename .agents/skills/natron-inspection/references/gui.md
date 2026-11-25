@@ -16,8 +16,9 @@ $env:CINE3_CAPTURE_NODE = "Balance"
 $env:CINE3_CAPTURE_FRAME = "1"
 $env:CINE3_CAPTURE_DIR = "$PWD/inspection/frame-1"
 $env:CINE3_CAPTURE_QUIT = "1"
+. .\.cine3\activate.ps1
 $script = "$PWD/.agents/skills/natron-inspection/scripts/capture_panels.py"
-Start-Process -Wait -FilePath ".\.cine3\bin\Natron.exe" -ArgumentList @("--onload", "`"$script`"", "`"$PWD/balance.ntp`"")
+Start-Process -Wait -FilePath (Get-Command Natron.exe).Source -ArgumentList @("--onload", "`"$script`"", "`"$PWD/balance.ntp`"")
 ```
 
 The script captures the graph first, frames the nodes, creates a session-only Viewer connected to the named project-level node, selects its input A, seeks to the requested frame and opens a native Histogram. When the project already contains a single connected project-level Viewer, omit `CINE3_CAPTURE_NODE` to inspect its current input A. Omit `CINE3_CAPTURE_FRAME` to retain the project frame. A dedicated session avoids altering an artist’s open view or saving these inspection edits.
@@ -45,7 +46,8 @@ Provide Xvfb, xauth, GLX, Mesa llvmpipe and the host’s Natron X11 libraries. O
 ```sh
 export XDG_CONFIG_HOME="$(mktemp -d)"
 mkdir -p "$XDG_CONFIG_HOME/INRIA"
-printf '[General]\ncheckForUpdates=false\n' > "$XDG_CONFIG_HOME/INRIA/Natron.conf"
+printf '%s\n' '[General]' 'checkForUpdates=false' 'appearanceVersion=1' \
+  'NATRON_SHORTCUTS_DEFAULT_VERSION=8' 'startupCheckOCIO=false' > "$XDG_CONFIG_HOME/INRIA/Natron.conf"
 export CINE3_CAPTURE_DIR="$PWD/inspection/linux"
 export CINE3_CAPTURE_NODE=Balance CINE3_CAPTURE_FRAME=1 CINE3_CAPTURE_QUIT=1
 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x1000x24 +extension GLX' \

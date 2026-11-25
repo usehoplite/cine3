@@ -4,6 +4,7 @@ import time
 import traceback
 from pathlib import Path
 
+import NatronGui
 from qtpy import QtCore, QtGui, QtWidgets
 
 
@@ -75,7 +76,7 @@ def capture_panels(project):
         qt = QtWidgets.QApplication.instance()
         panes = [(w, project.getTabWidget(w.objectName())) for w in qt.allWidgets()
                  if widget_class(w) == "TabWidget" and w.isVisible()]
-        panes = [(w, p) for w, p in panes if p]
+        panes = [(w, p) for w, p in panes if p and p.currentWidget() and w.isAncestorOf(p.currentWidget())]
         if not panes:
             raise RuntimeError("No visible Natron panes")
 
@@ -200,4 +201,5 @@ def capture_panels(project):
     QtCore.QTimer.singleShot(500, advance)
 
 
-capture_panels(app)
+active_project = NatronGui.natron.getActiveInstance()
+capture_panels(NatronGui.natron.getGuiInstance(active_project.getAppID()))

@@ -9,7 +9,7 @@ Read the shot's capture encoding, intended display or master, and available visu
 
 ## Start with an editable graph
 
-The [balance example](scripts/balance.py) creates a Read, a Grade with independent RGB multipliers, and a Write that follows the input dimensions. To try it with a still, put `plate.png` in a fresh initialized project directory and run this from that directory. It writes `balance.ntp` and `grade.0001.png`. On Windows, invoke the recorded native renderer from `.cine3/natron.json` with the same arguments.
+The [balance example](scripts/balance.py) creates a Read, a Grade with independent RGB multipliers, and a Write that follows the input dimensions. To try it with a still, put `plate.png` in a fresh initialized project directory and run this from that directory. It writes `balance.ntp` and `grade.0001.png`. On Windows, invoke the recorded native renderer from `.cine3/tools.json` with the same arguments.
 
 ```sh
 ./.cine3/bin/NatronRenderer "$PWD/.agents/skills/natron-grading/scripts/balance.py" 1

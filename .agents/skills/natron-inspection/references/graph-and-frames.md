@@ -18,7 +18,8 @@ group_path = node_path.rpartition(".")[0]
 owner = app.getNode(group_path) if group_path else app
 print(app.getViewNames(), source.getRegionOfDefinition(frame, 0))
 print(source.getOutputFormat(), source.getPixelAspectRatio(), source.getFrameRate())
-print(source.getBitDepth(), source.getPremult(), source.getAvailableLayers())
+print(source.getBitDepth(), source.getPremult())
+print([(p.getLayerName(), list(p.getComponentsNames())) for p in source.getAvailableLayers(-1)])
 
 probe = app.createWriter(os.path.abspath("sample.####.exr"), owner)
 if not probe.connectInput(0, source):
@@ -65,7 +66,7 @@ oiiotool sample.0001.exr --crop 1x1+320+180 --printstats
 oiiotool sample.0001.exr --crop 32x32+320+180 --printstats
 ```
 
-To inspect movie timing or identify the decoder's source streams, run the separate `ffprobe` executable. This prints container and stream metadata including codec, color tags, pixel format, rational frame rates and duration when present. Use the temporary writer approach to sample the actual values decoded by Natron. [FFprobe documentation](https://ffmpeg.org/ffprobe.html)
+To inspect movie timing or identify the decoder's source streams, run the bundled `ffprobe` executable. This prints container and stream metadata including codec, color tags, pixel format, rational frame rates and duration when present. Use the temporary writer approach to sample the actual values decoded by Natron. [FFprobe documentation](https://ffmpeg.org/ffprobe.html)
 
 ```sh
 ffprobe -v error -show_format -show_streams -of json shot.mov
