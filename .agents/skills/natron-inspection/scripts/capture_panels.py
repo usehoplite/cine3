@@ -47,6 +47,48 @@ def image_of(widget, framebuffer=False):
     return image
 
 
+def frame_graph(project, graph):
+    nodes = {node.getScriptName(): node for node in project.getChildren()}
+    if not nodes:
+        raise RuntimeError("The project has no nodes to capture")
+    positions = [node.getPosition() for node in nodes.values()]
+    if len(nodes) > 1 and all(abs(x - positions[0][0]) < 2 and abs(y - positions[0][1]) < 2 for x, y in positions):
+        pending = {}
+        for name, node in nodes.items():
+            inputs = (node.getInput(i) for i in range(node.getMaxInputCount()))
+            pending[name] = {parent.getScriptName() for parent in inputs if parent} & nodes.keys()
+        x = 0
+        while pending:
+            layer = sorted(name for name, parents in pending.items() if parents.isdisjoint(pending))
+            if not layer:
+                raise RuntimeError("Cannot arrange a cyclic node graph")
+            y = 0
+            for name in layer:
+                node = nodes[name]
+                node.setPosition(x, y)
+                y += node.getSize()[1] + 60
+                del pending[name]
+            x += max(nodes[name].getSize()[0] for name in layer) + 80
+    project.clearSelection(project)
+    invoke(graph, "centerOnAllNodes")
+    rectangles = {name: QtCore.QRectF(*node.getPosition(), *node.getSize()) for name, node in nodes.items()}
+    left = min(rect.left() for rect in rectangles.values())
+    top = min(rect.top() for rect in rectangles.values())
+    extent = QtCore.QRectF()
+    for rect in rectangles.values():
+        rect.translate(-left, -top)
+        extent = extent.united(rect)
+    padded = extent.adjusted(-32, -32, 32, 32)
+    graph.setSceneRect(padded)
+    graph.setAlignment(QtCore.Qt.AlignCenter)
+    graph.fitInView(padded, QtCore.Qt.KeepAspectRatio)
+    zoom = graph.transform().m11()
+    if zoom > 1.35:
+        graph.scale(1.35 / zoom, 1.35 / zoom)
+    graph.centerOn(extent.center())
+    return rectangles
+
+
 def capture_panels(project):
     output = Path(os.environ.get("CINE3_CAPTURE_DIR", "inspection")).resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -95,9 +137,16 @@ def capture_panels(project):
             return native, widget
 
         graph_pane, graph = show_tab("nodeGraph", "Node Graph", "NodeGraph")
-        invoke(graph, "centerOnAllNodes")
+        rectangles = frame_graph(project, graph)
         yield 300
-        save("node-graph.png", image_of(graph))
+        graph_image = image_of(graph)
+        save("node-graph.png", graph_image)
+        scale = graph_image.width() / graph.width()
+        offset = graph.viewport().mapTo(graph, QtCore.QPoint(0, 0))
+        report["graph_bounds"] = {}
+        for name, rect in rectangles.items():
+            box = graph.mapFromScene(rect).boundingRect().translated(offset)
+            report["graph_bounds"][name] = [round(value * scale) for value in box.getRect()]
 
         viewer_id = "fr.inria.built-in.Viewer"
         source_name = os.environ.get("CINE3_CAPTURE_NODE")

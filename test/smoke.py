@@ -86,6 +86,16 @@ def capture_panels(project, native, saved):
         with Image.open(capture_dir / f"{name}.png") as image:
             assert min(image.size) >= 64, (name, image.size)
             image = image.convert("RGB")
+            if name == "node-graph":
+                previous_right = 0
+                for node in ("Plate", "Balance", "Delivery"):
+                    x, y, width, height = report["graph_bounds"][node]
+                    assert width >= 35 and height >= 12, (node, width, height)
+                    assert x > previous_right and y >= 0, (node, x, y, previous_right)
+                    assert x + width <= image.width and y + height <= image.height, (node, report)
+                    box = image.crop((round(x), round(y), round(x + width), round(y + height)))
+                    assert box.convert("L").entropy() > 1.0, (node, box.getextrema())
+                    previous_right = x + width
             image.thumbnail((256, 256))
             colors = image.getcolors(65536)
             assert len(colors) > 24, (name, len(colors))
@@ -113,7 +123,8 @@ def smoke(project):
     unrelated.parent.mkdir(parents=True)
     unrelated.write_text("local skill")
     guide = project / "AGENTS.md"
-    guide.write_text("Keep the production shot naming conventions.\n")
+    if sys.platform != "linux":
+        guide.write_text("Keep the production shot naming conventions.\n")
     bootstrap = [npx, "--yes", "--allow-git=root", spec]
     run(*bootstrap, cwd=project)
 
@@ -134,7 +145,12 @@ def smoke(project):
             "throw \"$name resolves to '$selected', expected '$($tools[$name])', candidates: $all\" } }",
             cwd=project,
         )
-    assert "Keep the production shot naming conventions." in guide.read_text()
+    instructions = guide.read_text(encoding="utf-8")
+    assert "progress/status.md" in instructions
+    if sys.platform != "linux":
+        assert "Keep the production shot naming conventions." in instructions
+    with guide.open("a", encoding="utf-8") as stream:
+        stream.write("\nRetain the camera-native masters.\n")
     initialized_guide = guide.read_bytes()
     progress = project / "progress/status.md"
     assert progress.is_file()
