@@ -20,6 +20,8 @@ def encode(args):
         tools["ffmpeg"], "-nostdin", "-n", "-xerror", "-v", "error", "-framerate", str(args.fps),
         "-start_number", str(args.start), "-start_number_range", "1", "-i", args.sequence,
     ]
+    if args.dither == "fsb":
+        command.extend(["-filter_threads", "1"])
     if args.audio:
         command.extend(["-ss", str(args.audio_offset), "-i", str(args.audio.resolve(strict=True))])
     command.extend(["-map", "0:v:0"])

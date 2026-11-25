@@ -136,6 +136,8 @@ def save_inspection(project, native, fixture):
     shutil.copyfile(project / "grade.0001.png", frame)
     shutil.copyfile(project / "progress/grade.svg", directory / "graph.svg")
     shutil.copyfile(project / "progress/balance-f1/comparison.json", directory / "balance.json")
+    shutil.copytree(project / "progress/inspect-delivery", directory / "delivery-tap")
+    shutil.copyfile(project / "progress/movie-benchmark.json", directory / "movie-benchmark.json")
     parade = directory / "rgb-parade.png"
     run(native["ffmpeg"], "-v", "error", "-i", frame, "-vf", "format=gbrp,waveform=display=parade:components=7",
         "-frames:v", "1", "-threads", "1", parade, cwd=project)
