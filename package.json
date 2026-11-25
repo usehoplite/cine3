@@ -1,0 +1,23 @@
+{
+  "name": "cine3-init",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Initialize an agent workspace with native Natron, FFmpeg and Blender",
+  "type": "module",
+  "bin": {
+    "cine3-init": "bin/init.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "AGENTS.md",
+    ".agents/skills/natron-cli",
+    ".agents/skills/natron-grading",
+    ".agents/skills/natron-inspection",
+    ".agents/skills/ffmpeg-media",
+    ".agents/skills/blender-native"
+  ]
+}
