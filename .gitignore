@@ -1,3 +1,5 @@
 .cine3/
 .claude/skills/natron-*/
+.claude/skills/ffmpeg-media/
+.claude/skills/blender-native/
 node_modules/

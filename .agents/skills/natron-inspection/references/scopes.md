@@ -4,13 +4,13 @@
 
 Open a Histogram from a GUI pane's layout menu. Its context menu chooses the viewer, A or B input, full image, smoothing and RGB, alpha, luma or an individual color channel. Set the viewer to full resolution for repeatable comparisons, and record the pane settings with the capture. The [GUI recipe](gui.md) obtains an image of the actual panel. [Natron histogram implementation](https://github.com/NatronGitHub/Natron/blob/v2.5.0/Gui/Histogram.cpp)
 
-For measurements at a specific graph point, start the native interpreter on the project and attach ImageStatistics. This example uses frame 1 of the sample project's Balance node. Read its RGBA results one dimension at a time. The luminance section has its own analysis button and a selectable luminance formula. [ImageStatistics plug-in](https://natron.readthedocs.io/en/rb-2.5/plugins/net.sf.openfx.ImageStatistics.html)
+For measurements at a specific graph point, start the native interpreter on the project and attach ImageStatistics. This example measures the current frame of the sample project's Balance node. In the GUI, select a different frame with the native Viewer's `seek(frame)`. For a background sequence, trigger `analyzeSequence` and read the results at the requested frame. Read its RGBA results one dimension at a time. The luminance section has its own analysis button and a selectable luminance formula. [ImageStatistics plug-in](https://natron.readthedocs.io/en/rb-2.5/plugins/net.sf.openfx.ImageStatistics.html)
 
 ```python
 source = app.getNode("Balance")
 stats = app.createNode("net.sf.openfx.ImageStatistics")
 assert stats.connectInput(0, source)
-app.timelineGoTo(1)
+print("analysis frame", app.timelineGetTime())
 stats.getParam("restrictToRectangle").set(False)
 stats.getParam("analyzeFrame").trigger()
 for name in ("statMin", "statMax", "statMean", "statSDev"):

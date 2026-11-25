@@ -15,7 +15,7 @@ The [balance example](scripts/balance.py) creates a Read, a Grade with independe
 ./.cine3/bin/NatronRenderer "$PWD/.agents/skills/natron-grading/scripts/balance.py" 1
 ```
 
-Copy the example into your shot directory to change file formats, adjust the grade or build a different graph. Natron selects the reader and writer from the file extensions. In a saved graph you can reuse named nodes with native `-i` and `-w` flags. Inspect the resulting project interactively with `NatronRenderer -t /absolute/path/balance.ntp` or visually in Natron. [Natron command line](https://natron.readthedocs.io/en/rb-2.5/devel/natronexecution.html)
+For project work, copy and edit the example to suit your shot. Point its project save and review writer at versioned paths such as `progress/look-v001.ntp` and `progress/look-v001.####.png`. Record the selected look and next adjustment in `progress/status.md`. Natron selects the reader and writer from the file extensions. In a saved graph you can reuse named nodes with native `-i` and `-w` flags. Inspect the resulting project interactively with `NatronRenderer -t /absolute/path/balance.ntp` or visually in Natron. [Natron command line](https://natron.readthedocs.io/en/rb-2.5/devel/natronexecution.html)
 
 ## Choose the correction
 

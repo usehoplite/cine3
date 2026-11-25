@@ -5,7 +5,7 @@ description: Use native ffprobe, ffmpeg and ffplay for stream inspection, frame 
 
 # Native FFmpeg tools
 
-Use FFmpeg for media operations. **Do not use FFmpeg for color grading.** Build the grade in Natron. A waveform, vectorscope or spectrogram used to inspect a file is a diagnostic image. Keep the graded image and the diagnostic image as separate outputs.
+Use FFmpeg for media operations. **Do not use FFmpeg for color grading.** Use Natron's grading graph or the Blender compositor for creative color changes. A waveform, vectorscope or spectrogram used to inspect a file is a diagnostic image. Keep the graded image and the diagnostic image as separate outputs.
 
 In a POSIX shell, source `. ./.cine3/activate`. In PowerShell, use `. .\.cine3\activate.ps1`. You can also invoke each executable from `.cine3/tools.json` with an argument array. After activation these commands call the real tools. The working build's `ffmpeg -filters`, `-encoders`, `-decoders`, `-formats`, `-devices` and `-h full` give its complete inventory. For a particular component use, for example, `ffmpeg -h encoder=libx264` or `ffmpeg -h filter=showspectrumpic`. [FFmpeg manual](https://ffmpeg.org/ffmpeg.html)
 

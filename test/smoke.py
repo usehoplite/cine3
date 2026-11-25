@@ -128,7 +128,10 @@ def smoke(project):
             "$ErrorActionPreference = 'Stop'; . ./.cine3/activate.ps1; "
             "$tools = Get-Content -Raw ./.cine3/tools.json | ConvertFrom-Json -AsHashtable; "
             "foreach ($name in $tools.Keys) { "
-            "if ((Get-Command $name -CommandType Application).Source -ne $tools[$name]) { throw $name } }",
+            "$selected = (Get-Command -Name $name | Select-Object -First 1).Source; "
+            "if ($selected -ne $tools[$name]) { "
+            "$all = (Get-Command -Name $name -All).Source -join ', '; "
+            "throw \"$name resolves to '$selected', expected '$($tools[$name])', candidates: $all\" } }",
             cwd=project,
         )
     assert "Keep the production shot naming conventions." in guide.read_text()

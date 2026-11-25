@@ -3,7 +3,7 @@ import json
 
 stats = app.createNode("net.sf.openfx.ImageStatistics")
 assert stats.connectInput(0, app.getNode("Balance"))
-app.timelineGoTo(1)
+assert app.timelineGetTime() == 1
 stats.getParam("restrictToRectangle").set(False)
 stats.getParam("analyzeFrame").trigger()
 values = {}
