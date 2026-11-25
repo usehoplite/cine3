@@ -176,8 +176,11 @@ def smoke(project):
     if sys.platform != "linux":
         guide.write_text("Keep the production shot naming conventions.\n")
     if sys.platform == "darwin":
+        bundled_guide = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
+        previous_index = bundled_guide.split(index_heading, 1)[1].split("\n## Cine3 ", 1)[0]
         with guide.open("a", encoding="utf-8") as stream:
             stream.write(f"\n{workflow_heading}\n\nUse progress/status.md for client approvals.\n")
+            stream.write(f"\n{index_heading}{previous_index.rstrip()}\n")
     previous_guide = guide.read_bytes() if guide.exists() else b""
     bootstrap = [npx, "--yes", "--allow-git=root", spec]
     run(*bootstrap, cwd=project)
@@ -211,6 +214,10 @@ def smoke(project):
     assert guide.read_bytes().startswith(previous_guide)
     assert instructions.splitlines().count(workflow_heading) == 1
     assert instructions.splitlines().count(index_heading) == 1
+    reference_heading = "## Cine3 Calibrite reference"
+    assert instructions.splitlines().count(reference_heading) == 1
+    reference = instructions.split(reference_heading, 1)[1].split("\n## ", 1)[0]
+    assert "](.agents/skills/colour/SKILL.md)" in reference, reference
     index = instructions.split(index_heading, 1)[1]
     skills = Path(__file__).resolve().parents[1] / ".agents/skills"
     for source in skill_files(skills):
@@ -257,6 +264,8 @@ def smoke(project):
     assert channels["R"]["mean_on"] > channels["R"]["mean_off"], channels
     assert channels["B"]["mean_on"] < channels["B"]["mean_off"], channels
     check_measurement(project, native)
+    colour_check = Path(__file__).with_name("colour.py").resolve()
+    run(native["python"], colour_check, cwd=project)
     color_check = Path(__file__).with_name("color_input_check.py").resolve()
     run(native["python"], color_check, renderer, cwd=project)
     override = project / "alternate frame ####.png"
