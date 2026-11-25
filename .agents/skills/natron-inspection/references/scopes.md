@@ -22,6 +22,29 @@ print("brightest rgba", stats.getParam("maxLumaPixVal").get())
 
 For a gray patch or skin sample, enable `restrictToRectangle`, set `bottomLeft` and `size`, then trigger analysis again. Confirm the rectangle's units and position in the plug-in overlay on the current format. `analyzeFrameHSVL` populates the HSVL family of parameters. `analyzeSequence` computes per-frame RGBA keys. Read an analyzed key with `getValueAtTime(frame, dimension)`.
 
+For numeric histogram bins, render the selected node as a float EXR using the [frame recipe](graph-and-frames.md). In an external Python environment with OpenImageIO and NumPy, count each channel over an explicit interval. This also reports values outside the interval and nonfinite samples. Adjust the range and edges for scene-linear highlights, log signals or a display code range. Select the desired part and mip level for a multipart EXR. [OpenImageIO image input](https://openimageio.readthedocs.io/en/stable/imageinput.html)
+
+```python
+import numpy as np
+import OpenImageIO as oiio
+
+reader = oiio.ImageInput.open("sample.0001.exr")
+if reader is None:
+    raise RuntimeError(oiio.geterror())
+try:
+    channels = tuple(reader.spec().channelnames)
+    pixels = reader.read_image(format=oiio.FLOAT)
+finally:
+    reader.close()
+edges = np.linspace(0.0, 1.0, 257)
+for i, name in enumerate(channels):
+    values = pixels[..., i]
+    finite = values[np.isfinite(values)]
+    bins, _ = np.histogram(finite, bins=edges)
+    print(name, bins.tolist(), int((finite < edges[0]).sum()),
+          int((finite > edges[-1]).sum()), values.size - finite.size)
+```
+
 ## Render a native scope node
 
 Use the live host to discover scope plug-ins. Installed bundles can add any OFX effect. G'MIC's Histogram Analysis and Fourier Analysis produce renderable images in installations that include them. Fourier Analysis operates on spatial frequencies in a picture. [Histogram Analysis](https://natron.readthedocs.io/en/rb-2.5/plugins/eu.gmic.HistogramAnalysis.html) · [Fourier Analysis](https://natron.readthedocs.io/en/rb-2.5/plugins/eu.gmic.FourierAnalysis.html)
