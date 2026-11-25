@@ -5,6 +5,8 @@ description: Grade images, shots and sequences with Natron. Use for shot matchin
 
 # Grade in Natron
 
+Follow [Natural Skin Tones](../natural-skin-tones/SKILL.md) on every clip containing people, including when grading without a named look. If a shot has substantial unwanted noise, you can use [FX3 Chroma Noise](../fx3-chroma-noise/SKILL.md) for selective cleanup. Preserve noise or grain that belongs to the intended look.
+
 Read the shot's capture encoding, intended display or master, and available visual reference before choosing a correction. For a match, compare frames under the same viewing transform. Pick shared features such as a gray object, a face in similar light and a highlight with texture. Balance exposure and neutral color first when the creative direction calls for those features to match.
 
 ## Start with an editable graph

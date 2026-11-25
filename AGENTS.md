@@ -8,8 +8,19 @@ Natron's native graph and Python API are the default grading workspace. **Do not
 
 Read `.cine3/tools.json` for absolute native executable paths. For a shell with the tools on PATH, run `. ./.cine3/activate` on POSIX or `. .\.cine3\activate.ps1` in PowerShell on Windows. Run their native commands and pass arbitrary arguments or scripts directly.
 
-- [Natron CLI and Python](.agents/skills/natron-cli/SKILL.md)
-- [Color grading](.agents/skills/natron-grading/SKILL.md)
-- [Frames, scopes and node graph images](.agents/skills/natron-inspection/SKILL.md)
-- [FFmpeg, FFprobe and FFplay](.agents/skills/ffmpeg-media/SKILL.md)
-- [Blender](.agents/skills/blender-native/SKILL.md)
+## Cine3 skill index
+
+Every agent working with a clip that contains people must follow the natural skin tones skill, including when applying a look. Agents may use the FX3 chroma noise skill when a clip has substantial unwanted noise. Preserve noise or grain that belongs to the intended look.
+
+| Skill | When to use it |
+| --- | --- |
+| [Natural skin tones](.agents/skills/natural-skin-tones/SKILL.md) | Work with people in frame and preserve each complexion under the shot's lighting. |
+| [FX3 chroma noise](.agents/skills/fx3-chroma-noise/SKILL.md) | Diagnose colored speckle and blotchy shadows and selectively reduce distracting noise. |
+| [Artificial look](.agents/skills/artificial-look-natron/SKILL.md) | Give sleek office or tech footage a 35mm film finish in Natron. |
+| [Marty Supreme look](.agents/skills/marty-supreme-look-natron/SKILL.md) | Build a pushed 35mm period grade with warm faces and cool windows. |
+| [You Can See Everything look](.agents/skills/you-can-see-everything-look-natron/SKILL.md) | Match documentary cameras and faces under available light. |
+| [Natron CLI and Python](.agents/skills/natron-cli/SKILL.md) | Build or render a native node graph. |
+| [Natron color grading](.agents/skills/natron-grading/SKILL.md) | Balance shots, manage color transforms and animate corrections. |
+| [Natron inspection](.agents/skills/natron-inspection/SKILL.md) | Inspect frames, scopes and node graph images. |
+| [FFmpeg, FFprobe and FFplay](.agents/skills/ffmpeg-media/SKILL.md) | Inspect, play, encode and mux media. |
+| [Blender](.agents/skills/blender-native/SKILL.md) | Create, animate, composite and render scenes. |

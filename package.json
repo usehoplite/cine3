@@ -18,6 +18,11 @@
     ".agents/skills/natron-grading",
     ".agents/skills/natron-inspection",
     ".agents/skills/ffmpeg-media",
-    ".agents/skills/blender-native"
+    ".agents/skills/blender-native",
+    ".agents/skills/natural-skin-tones",
+    ".agents/skills/fx3-chroma-noise",
+    ".agents/skills/artificial-look-natron",
+    ".agents/skills/marty-supreme-look-natron",
+    ".agents/skills/you-can-see-everything-look-natron"
   ]
 }
