@@ -1,4 +1,4 @@
-import math
+import os
 
 import NatronEngine
 
@@ -73,9 +73,18 @@ class Graph:
         connect(node, source)
         return node
 
-    def expression(self, name, source, expression):
-        node = self.add("net.sf.cimg.CImgExpression", name, source)
-        node.getParam("expression").set("c==3?i:(" + expression + ")")
+    def merge_rgb(self, name, operation, background, foreground, column=0):
+        node = self.add("net.sf.openfx.MergePlugin", name, background, column)
+        connect(node, foreground, 1)
+        select(node, "operation", operation)
+        node.getParam("OutputChannelsA").set(False)
+        return node
+
+    def lut(self, name, source, filename, direction="forward"):
+        node = self.add("fr.inria.openfx.OCIOFileTransform", name, source)
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "luts", filename)
+        node.getParam("file").set(path)
+        select(node, "direction", direction)
         return node
 
 
@@ -84,10 +93,7 @@ def add_print(graph, source):
     warmth.getParam("multiply").set(1.025, 1.0, 0.935, 1.0)
     warmth.getParam("clampBlack").set(False)
 
-    black = 10 ** ((95.0 - 685.0) / 300.0)
-    encode = "(685+300*log10(max(1e-8,i*(1-{0})+{0})))/1023".format(black)
-    decode = "(10^((1023*i-685)/300)-{0})/(1-{0})".format(black)
-    film_log = graph.expression("ToCineon", warmth, encode)
+    film_log = graph.lut("ToCineon", warmth, "cineon-to-linear.spi1d", "inverse")
 
     negative = graph.add("net.sf.openfx.ColorMatrixPlugin", "NegativeEmulation", film_log)
     for channel, row in (
@@ -129,7 +135,7 @@ def add_print(graph, source):
         curve(lookup, dim, ((-0.125, -0.125), (0.093, 0.093)) + points + ((1.2, 1.2),))
     print_curve.getParam("mix").set(0.45)
     graph.control("printMix", "Print curve mix", print_curve, "mix")
-    return graph.expression("FromCineon", print_curve, decode)
+    return graph.lut("FromCineon", print_curve, "cineon-to-linear.spi1d")
 
 
 def add_halation(graph, source):
@@ -146,31 +152,19 @@ def add_halation(graph, source):
     select(blur, "boundary", "nearest")
     graph.control("halationSize", "Halation blur size", blur, "size", 2)
 
-    spread = graph.add("net.sf.openfx.MergePlugin", "HalationSpread", blur, 1)
-    connect(spread, key, 1)
-    select(spread, "operation", "from")
-    spread.getParam("OutputChannelsA").set(False)
+    spread = graph.merge_rgb("HalationSpread", "from", blur, key, 1)
 
     tint = graph.add("net.sf.openfx.GradePlugin", "HalationTint", spread, 1)
     tint.getParam("multiply").set(0.20, 0.064, 0.020, 1.0)
     tint.getParam("clampBlack").set(True)
-    merge = graph.add("net.sf.openfx.MergePlugin", "Halation", source)
-    connect(merge, tint, 1)
-    select(merge, "operation", "plus")
-    merge.getParam("OutputChannelsA").set(False)
+    merge = graph.merge_rgb("Halation", "plus", source, tint)
     graph.control("halationMix", "Halation mix", merge, "mix")
     return merge
 
 
 def add_output_curve(graph, source):
-    peak = 0.975 ** 2.4
-    toe = 0.01
-    grey = 0.105
-    scale = (peak + math.sqrt(peak * peak + 4 * peak * toe)) / 2
-    middle = (grey + math.sqrt(grey * grey + 4 * grey * toe)) / 2
-    pivot = 0.18 * ((scale / middle) ** (1 / 1.20) - 1)
-    tone = "v=max(0,i);f={0}*(v/(v+{1}))^1.20;(f*f/(f+{2}))^(1/2.4)".format(scale, pivot, toe)
-    output = graph.expression("OutputToneCurve", source, tone)
+    film_log = graph.lut("OutputCineon", source, "cineon-to-linear.spi1d", "inverse")
+    output = graph.lut("OutputToneCurve", film_log, "cineon-to-display.spi1d")
 
     whites = graph.add("net.sf.openfx.ColorCorrectPlugin", "PrintWhites", output)
     curve(whites.getParam("toneRanges"), 0, ((0, 1), (0.05, 0)))
@@ -188,22 +182,23 @@ def add_grain(graph, source):
     mask.getParam("offset").set(1.0, 1.0, 1.0, 0.0)
 
     grain = graph.add("net.sf.openfx.SeGrain", "Grain", source)
-    select(grain, "grainPresets", "Kodak 5213")
     grain.getParam("grainSizeAll").set(2.0)
-    for channel, value in (("Red", 0.02), ("Green", 0.02), ("Blue", 0.03)):
-        grain.getParam("grainIntensity" + channel).set(value)
+    for channel, size, irregularity, intensity in (
+        ("Red", 0.6, 0.7, 0.02), ("Green", 0.8, 1.0, 0.02), ("Blue", 1.0, 0.3, 0.03),
+    ):
+        grain.getParam("grainSize" + channel).set(size)
+        grain.getParam("grainIrregularity" + channel).set(irregularity)
+        grain.getParam("grainIntensity" + channel).set(intensity)
     for dimension, value in enumerate((0.072, 0.070, 0.085)):
         grain.getParam("grainBlack").setValue(value, dimension)
     grain.getParam("colorCorr").set(0.6)
     grain.getParam("staticSeed").set(False)
-    connect(grain, mask, 1)
-    grain.getParam("enableMask_Mask").set(True)
-    channels = grain.getParam("maskChannel_Mask").getOptions()
-    red = next(option for option in channels if option.lower().endswith(".r"))
-    select(grain, "maskChannel_Mask", red)
-    graph.control("grainMix", "Grain mix", grain, "mix")
+    residual = graph.merge_rgb("GrainResidual", "from", grain, source, 1)
+    weighted = graph.merge_rgb("WeightedGrain", "multiply", residual, mask, 1)
+    result = graph.merge_rgb("ShadowWeightedGrain", "plus", source, weighted)
+    graph.control("grainMix", "Grain mix", result, "mix")
     graph.control("grainSize", "Grain size", grain, "grainSizeAll")
-    return grain
+    return result
 
 
 def build_group(app, group, stages):

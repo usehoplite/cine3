@@ -259,12 +259,6 @@ def smoke(project):
     check_measurement(project, native)
     color_check = Path(__file__).with_name("color_input_check.py").resolve()
     run(native["python"], color_check, renderer, cwd=project)
-    check_look(project, renderer)
-    nested = project / "progress/stock-f1"
-    run(native["python"], probe, project / "look-preset.ntp", "ArtificialStock.Warmth85", "1", nested,
-        "--tap", "ArtificialStock.FromCineon", cwd=project)
-    residual = json.loads((nested / "comparison.json").read_text())["channels"]
-    assert residual["B"]["rms_delta"] > 0, residual
     override = project / "alternate frame ####.png"
     analysis = Path(__file__).with_name("image_statistics.py").resolve()
     run(native["NatronRenderer"], "-l", analysis, "-w", "Delivery", override, "1-1", saved, cwd=project, env=natron_env)
@@ -277,6 +271,12 @@ def smoke(project):
         check_encode_preflight(project, native)
         capture_panels(project, native, saved, natron_env)
     media_tools(project, native)
+    check_look(project, renderer)
+    nested = project / "progress/stock-f1"
+    run(native["python"], probe, project / "look-preset.ntp", "ArtificialStock.Warmth85", "1", nested,
+        "--tap", "ArtificialStock.FromCineon", cwd=project)
+    residual = json.loads((nested / "comparison.json").read_text())["channels"]
+    assert residual["B"]["rms_delta"] > 0, residual
 
 
 if __name__ == "__main__":
