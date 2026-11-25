@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 import OpenImageIO as oiio
@@ -48,21 +49,39 @@ def main():
         env["OCIO"] = settings["OCIO"]
     env["NATRON_PLUGIN_PATH"] = ";".join(filter(None, (settings["NATRON_PLUGIN_PATH"], env.get("NATRON_PLUGIN_PATH"))))
     tap = args.tap or args.node
-    env.update(CINE3_PROBE_NODE=args.node, CINE3_PROBE_TAP=tap, CINE3_PROBE_FRAME=str(args.frame), CINE3_PROBE_DIR=str(output))
+    writer_name = "Cine3Probe" + uuid4().hex
+    qualified_writer = tap.rpartition(".")[0] + "." + writer_name if "." in tap else writer_name
     script = Path(__file__).resolve().with_name("probe_node.py")
-    subprocess.run([tools["NatronRenderer"], "-t", "-l", script, checkpoint], cwd=project, env=env,
-                   stdin=subprocess.DEVNULL, check=True)
+    env.update(CINE3_PROBE_NODE=args.node, CINE3_PROBE_TAP=tap, CINE3_PROBE_WRITER=writer_name)
+    for state in ("on", "off"):
+        filename = output / (state + ".exr")
+        env.update(CINE3_PROBE_STATE=state, CINE3_PROBE_FILE=str(filename))
+        subprocess.run(
+            [tools["NatronRenderer"], "-l", script, "-w", qualified_writer, filename,
+             f"{args.frame}-{args.frame}", checkpoint],
+            cwd=project, env=env, stdin=subprocess.DEVNULL, check=True,
+        )
     on_bounds, channels, enabled = pixels(output / "on.exr", args.crop)
     off_bounds, off_channels, bypassed = pixels(output / "off.exr", args.crop)
     if (on_bounds, channels) != (off_bounds, off_channels):
         raise ValueError("Enabled and bypassed frames have different data windows or channels")
-    delta = enabled - bypassed
-    report = dict(checkpoint=str(checkpoint), node=args.node, tap=tap, frame=args.frame, crop=args.crop or on_bounds,
-                  channels={name: dict(mean_on=float(enabled[:, i].mean(dtype=np.float64)),
-                                       mean_off=float(bypassed[:, i].mean(dtype=np.float64)),
-                                       max_abs_delta=float(np.abs(delta[:, i]).max()),
-                                       rms_delta=float(np.sqrt(np.mean(np.square(delta[:, i], dtype=np.float64)))))
-                            for i, name in enumerate(channels)})
+    measurements = {}
+    for i, name in enumerate(channels):
+        delta = np.subtract(enabled[:, i], bypassed[:, i], dtype=np.float64)
+        measurements[name] = {
+            "mean_on": float(enabled[:, i].mean(dtype=np.float64)),
+            "mean_off": float(bypassed[:, i].mean(dtype=np.float64)),
+            "max_abs_delta": float(np.abs(delta).max()),
+            "rms_delta": float(np.sqrt(np.square(delta).mean())),
+        }
+    report = {
+        "checkpoint": str(checkpoint),
+        "node": args.node,
+        "tap": tap,
+        "frame": args.frame,
+        "crop": args.crop or on_bounds,
+        "channels": measurements,
+    }
     result = json.dumps(report, indent=2, allow_nan=False)
     (output / "comparison.json").write_text(result + "\n", encoding="utf-8")
     print(result)

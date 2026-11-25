@@ -18,11 +18,11 @@ def same_spaces(node):
         raise ValueError("Could not select matching OCIO spaces")
 
 
-def probe(name, source, last=1):
+def probe(name, source):
     writer = connect(app.createWriter(os.path.abspath(name + ".####.png")), source)
+    writer.setScriptName("Probe" + name.partition("-")[2].capitalize())
     writer.getParam("formatType").setValue(0)
     same_spaces(writer)
-    app.render(writer, 1, last)
 
 
 def plug(name, source):
@@ -41,8 +41,9 @@ probe("look-scene", light)
 probe("look-print", plug("Print", light))
 probe("look-halation", plug("Halation", light))
 probe("look-curve", plug("OutputCurve", light))
-probe("look-grain", plug("Grain", plate), 2)
+probe("look-grain", plug("Grain", plate))
 look = plug("Artificial35", light)
+look.setScriptName("ArtificialStock")
 look.getParam("grainMix").set(0.0)
 probe("look-complete", look)
 if not app.saveProjectAs(os.path.abspath("look-preset.ntp")):

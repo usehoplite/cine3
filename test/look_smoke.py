@@ -15,7 +15,7 @@ def check_look(project, renderer, env=None):
 
     script = Path(__file__).with_name("look_graph.py").resolve()
     subprocess.run(
-        [renderer, "-t", script], cwd=project, env=env, stdin=subprocess.DEVNULL,
+        [renderer, script, "1-2"], cwd=project, env=env, stdin=subprocess.DEVNULL,
         check=True, timeout=180,
     )
 
@@ -60,4 +60,10 @@ def check_look(project, renderer, env=None):
     dark, bright = grain_sigma(96 * 2), grain_sigma(96 * 4)
     assert dark > bright > 0.5, (dark, bright)
     assert grain.tobytes() != read("grain", 2).tobytes()
-    assert (project / "look-preset.ntp").stat().st_size > 1024
+    saved = project / "look-preset.ntp"
+    assert saved.stat().st_size > 1024
+    subprocess.run(
+        [renderer, "-w", "ProbeComplete", project / "look-reopened.####.png", saved, "1"],
+        cwd=project, env=env, check=True, timeout=120,
+    )
+    assert read("reopened").tobytes() == complete.tobytes()

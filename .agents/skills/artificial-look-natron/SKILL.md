@@ -76,11 +76,9 @@ When a show LUT or ACES display transform supplies its own shoulder, assemble th
 
 ## Step 3: Rendering
 
-- Render a short range first and check it in a player before committing.
-- **Batch render** shot comps with the command-line renderer (NatronRenderer) so overnight
-  renders don't depend on the UI.
-- Output a high-quality master (16-bit TIFF/DPX sequence or ProRes 422 HQ), then conform in an
-  editor, add audio, and encode delivery versions from the master.
+- Compare each changed stage on one representative frame and check the combined highlight shoulder before rendering the sequence. [One-frame node comparison](../natron-inspection/SKILL.md#compare-a-node-with-its-bypass)
+- Render the requested frame range with NatronRenderer. Choose the master format, audio and delivery resolution from the brief.
+- Encode ten representative frames with the delivery settings and check the decoded result with FFprobe before the full encode. [Delivery preflight](../ffmpeg-media/SKILL.md#preflight-the-requested-delivery)
 
 ## Step 4: Danger zones (be extremely careful)
 
