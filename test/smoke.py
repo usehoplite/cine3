@@ -143,8 +143,14 @@ def smoke(project):
     unrelated.parent.mkdir(parents=True)
     unrelated.write_text("local skill")
     guide = project / "AGENTS.md"
+    workflow_heading = "## Cine3 project workflow"
+    index_heading = "## Cine3 skill index"
     if sys.platform != "linux":
         guide.write_text("Keep the production shot naming conventions.\n")
+    if sys.platform == "darwin":
+        with guide.open("a", encoding="utf-8") as stream:
+            stream.write(f"\n{workflow_heading}\n\nUse progress/status.md for client approvals.\n")
+    previous_guide = guide.read_bytes() if guide.exists() else b""
     bootstrap = [npx, "--yes", "--allow-git=root", spec]
     run(*bootstrap, cwd=project)
     check_skills(project, "first init")
@@ -168,8 +174,14 @@ def smoke(project):
         )
     instructions = guide.read_text(encoding="utf-8")
     assert "progress/status.md" in instructions
-    if sys.platform != "linux":
-        assert "Keep the production shot naming conventions." in instructions
+    assert guide.read_bytes().startswith(previous_guide)
+    assert instructions.splitlines().count(workflow_heading) == 1
+    assert instructions.splitlines().count(index_heading) == 1
+    index = instructions.split(index_heading, 1)[1]
+    skills = Path(__file__).resolve().parents[1] / ".agents/skills"
+    for source in skill_files(skills):
+        if source.name == "SKILL.md":
+            assert f"](.agents/skills/{source.relative_to(skills).as_posix()})" in index, source
     with guide.open("a", encoding="utf-8") as stream:
         stream.write("\nRetain the camera-native masters.\n")
     initialized_guide = guide.read_bytes()

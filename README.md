@@ -8,24 +8,24 @@ Give Codex an isolated workspace for a media project with native Natron, FFmpeg 
 2. Run this command **once**. It requires Node.js 22+ and Git credentials for this private GitHub repository.
 
    ```sh
-   npx --yes --allow-git=root "git+https://github.com/odinglyn0/cine3.git#feat/natron-bootstrap"
+   npx --yes --allow-git=root "git+https://github.com/odinglyn0/cine3.git#main"
    ```
 
 3. Open **that directory** in Codex. Tell it where the media is and what to do. For example, “Match the interview shots to the reference still, save an editable grade, and show me a frame, waveform and node graph before rendering the sequence.”
 
 **Use a new directory for every different project.** Media, skills, instructions, checkpoints and outputs belong to the individual project. The installed applications are shared across projects on the same machine. A repeat initialization in the *same* directory can repair the tool paths or restore bundled skills while retaining existing progress.
 
-The command fetches the package directly from the private repository. Nothing is published to npm. The Git ref selects the implementation branch; a full commit SHA also works. If you use GitHub CLI for authentication, run `gh auth login` and `gh auth setup-git` once for the account. [npm exec](https://docs.npmjs.com/cli/v11/commands/npm-exec/)
+The command fetches the package directly from the private repository. Nothing is published to npm. To pin a revision, replace `main` with a full commit SHA. If you use GitHub CLI for authentication, run `gh auth login` and `gh auth setup-git` once for the account. [npm exec](https://docs.npmjs.com/cli/v11/commands/npm-exec/)
 
 ## What Codex gets
 
 | Project path | Purpose |
 | --- | --- |
-| `AGENTS.md` | The project's working instructions, including the one tool constraint: **do not use FFmpeg for color grading**. The initializer carries existing instructions forward. |
+| `AGENTS.md` | Project workflow and [skill index](AGENTS.md#cine3-skill-index), including guidance for clips with people or substantial noise. The initializer carries existing instructions forward. |
 | `progress/status.md` | The current checkpoint, decisions and next action. Codex saves editable `.ntp` / `.blend` files, review frames and scope captures under `progress/` as work proceeds. |
 | `.cine3/tools.json` | Absolute paths to the actual installed executables for direct subprocess use. |
 | `.cine3/activate` or `.cine3/activate.ps1` | Make the native programs available by name in the current shell. |
-| `.agents/skills/` and `.claude/skills/` | Native CLI, Python API, grading, inspection, FFmpeg and Blender guidance. Local edits to installed skill files survive reinitialization. |
+| `.agents/skills/` and `.claude/skills/` | Native tool workflows, skin tones, chroma noise reduction and three Natron look recipes. Local edits to installed skill files survive reinitialization. |
 
 The [Natron scripting skill](.agents/skills/natron-cli/SKILL.md) covers live API and plug-in discovery, expressions, OpenFX and render arguments. The [grading skill](.agents/skills/natron-grading/SKILL.md) includes an editable example, OCIO/LUT workflows, curves, selective corrections and animation. The [inspection skill](.agents/skills/natron-inspection/SKILL.md) shows how to export arbitrary frames, inspect float pixels, measure scopes and capture the actual Natron Viewer, Histogram and node graph.
 
