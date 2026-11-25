@@ -267,7 +267,7 @@ def smoke(project):
     colour_check = Path(__file__).with_name("colour.py").resolve()
     run(native["python"], colour_check, cwd=project)
     color_check = Path(__file__).with_name("color_input_check.py").resolve()
-    run(native["python"], color_check, renderer, cwd=project)
+    run(native["python"], color_check, cwd=project, env=natron_env)
     override = project / "alternate frame ####.png"
     analysis = Path(__file__).with_name("image_statistics.py").resolve()
     run(native["NatronRenderer"], "-l", analysis, "-w", "Delivery", override, "1-1", saved, cwd=project, env=natron_env)

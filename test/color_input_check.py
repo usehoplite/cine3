@@ -1,6 +1,6 @@
 import json
+import os
 import subprocess
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +15,8 @@ subprocess.run([
     "-c:v", "ffv1", "-pix_fmt", "bgr0", "camera-samples.mkv",
 ], input=row * 16, check=True, timeout=60)
 graph = Path(__file__).with_name("color_input.py")
-subprocess.run([sys.argv[1], graph, "1-1"], check=True, timeout=120)
+arguments = ["-t", graph] if os.name == "nt" else [graph, "1-1"]
+subprocess.run([tools["NatronRenderer"], *arguments], stdin=subprocess.DEVNULL, check=True, timeout=120)
 frame = oiio.ImageInput.open("camera-linear.0001.exr")
 if frame is None:
     raise RuntimeError(oiio.geterror())
