@@ -18,3 +18,14 @@ select_space(output, "ocioOutputSpaceIndex", "ACES - ACEScg")
 output.getParam("formatType").setValue(0)
 if not output.connectInput(0, plate):
     raise RuntimeError("Could not connect the camera plate to its EXR writer")
+
+if os.name == "nt":
+    import ctypes
+
+    app.render(output, 1, 1)
+    if os.path.getsize("camera-linear.0001.exr") == 0:
+        raise RuntimeError("Natron produced an empty camera sample")
+    terminate = ctypes.windll.kernel32.TerminateProcess
+    terminate.argtypes = (ctypes.c_void_p, ctypes.c_uint)
+    if not terminate(ctypes.c_void_p(-1), 0):
+        raise ctypes.WinError()

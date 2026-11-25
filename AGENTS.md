@@ -30,3 +30,7 @@ Every agent working with a clip that contains people must follow the natural ski
 | [Natron inspection](.agents/skills/natron-inspection/SKILL.md) | Inspect frames, scopes and node graph images. |
 | [FFmpeg, FFprobe and FFplay](.agents/skills/ffmpeg-media/SKILL.md) | Inspect, play, encode and mux media. |
 | [Blender](.agents/skills/blender-native/SKILL.md) | Create, animate, composite and render scenes. |
+
+## Cine3 Calibrite reference
+
+Inspect the opening frames of each clip before grading. If they show a Calibrite ColorChecker Passport Video or Video 2, use the [colour skill](.agents/skills/colour/SKILL.md) before applying a look. Check the first 15 seconds for the white balance card and the separately held colour target. Record which frames support the correction in `progress/status.md`. If only one target appears, use the skill's procedure for that target.

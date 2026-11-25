@@ -26,7 +26,7 @@ The command fetches the package directly from the private repository. Nothing is
 | `.cine3/tools.json` | Absolute paths to the actual installed executables for direct subprocess use. |
 | `.cine3/natron-env.json` | Project-local PyPlug search directory and default OCIO config for native Natron subprocesses. |
 | `.cine3/activate` or `.cine3/activate.ps1` | Make the native programs available by name in the current shell. |
-| `.agents/skills/` and `.claude/skills/` | Native tool workflows, skin tones, chroma noise reduction and three Natron look recipes. Local edits to installed skill files survive reinitialization. |
+| `.agents/skills/` and `.claude/skills/` | Native tool workflows, Calibrite Passport calibration, skin tones, chroma noise reduction and three Natron look recipes. Local edits to installed skill files survive reinitialization. |
 
 The [Natron scripting skill](.agents/skills/natron-cli/SKILL.md) covers live API and plug-in discovery, expressions, OpenFX and render arguments. The [grading skill](.agents/skills/natron-grading/SKILL.md) includes an editable example, OCIO/LUT workflows, curves, selective corrections and animation. The [inspection skill](.agents/skills/natron-inspection/SKILL.md) shows how to export arbitrary frames, inspect float pixels, measure scopes and capture the actual Natron Viewer, Histogram and node graph.
 
