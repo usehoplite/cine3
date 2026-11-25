@@ -23,6 +23,7 @@ Use a fresh directory for each different project. Rerun the initializer to upgra
 | `progress/status.md` | Current checkpoint, source paths, color settings, measurements and next action |
 | `progress/` | Editable Blender scenes, review frames, node comparisons and scopes |
 | `.cine3/tools.json` | Absolute native executable paths for subprocesses |
+| `.cine3/blender-env.json` | Project OCIO config path for launching the native Blender executable directly |
 | `.cine3/activate` or `.cine3/activate.ps1` | Add the project toolchain to the current shell |
 | `.agents/skills/` and `.claude/skills/` | Installed workflows and scripts for both agents |
 
@@ -32,16 +33,16 @@ Activate the project shell with `. ./.cine3/activate` on POSIX or `. .\.cine3\ac
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P .agents/skills/blender-grading/scripts/grade.py -- plate.png progress/balance-v001.blend --input-space sRGB --output "progress/linear/plate.####"
-blender -b progress/balance-v001.blend -f 1
+python .agents/skills/blender-inspection/scripts/render_chunks.py progress/balance-v001.blend 1 1 progress/balance-review
 ```
 
-The grading examples show how to wire a compositor graph, assign an input transform and save the shot’s timeline and delivery settings. Blender’s stock color management supplies its scene-linear workspace and display views. Camera inputs such as Sony S-Log3 / S-Gamut3.Cine use editable transforms in the checkpoint. For Y′CbCr material, establish the decode matrix and range before measuring log RGB. [Blender grading](.agents/skills/blender-grading/SKILL.md) · [FFmpeg media](.agents/skills/ffmpeg-media/SKILL.md)
+Cine3 merges camera input spaces into the installed Blender config. AgX, Filmic, Khronos PBR Neutral and the stock display transforms remain available alongside Sony S-Log3, Panasonic V-Log and ARRI LogC3. The project shell and initializer load the merged config automatically. An explicit `OCIO` environment setting takes precedence. The grading script accepts a full OCIO space name such as `Sony S-Log3 S-Gamut3.Cine`. Existing camera-node presets remain editable in their checkpoints. For Y′CbCr sources, check the matrix and range before assigning the input space. [Camera inputs](.agents/skills/blender-grading/references/color-management.md) · [FFmpeg source check](.agents/skills/ffmpeg-media/SKILL.md#inspect-a-source)
 
 For a worked creative decision, the portrait example reduces the light and saturation around an astronaut while preserving the face. It shows how to branch from an existing grade, feather a mask, pack the source into a new checkpoint and render a side-by-side comparison pair. The Linux PR artifact includes the before and after frames and the editable scene. [Portrait example](.agents/skills/blender-grading/examples/portrait.py)
 
 The Artificial examples show how to build print response, cream whites, halation and animated grain around the measured shot. Balance the shot and skin before applying the look. The Marty Supreme and You Can See Everything recipes cover pushed period film and observational documentary grades. [Artificial look](.agents/skills/artificial-look-blender/SKILL.md) · [Marty Supreme](.agents/skills/marty-supreme-look-blender/SKILL.md) · [You Can See Everything](.agents/skills/you-can-see-everything-look-blender/SKILL.md) · [Natural skin tones](.agents/skills/natural-skin-tones/SKILL.md)
 
-Compare compositor stages against their bypass and measure representative skin, neutral and highlight patches before committing to a full render. The inspection tools export float EXRs, RGB/HSV and vectorscope measurements, graph diagrams and bounded parallel frame ranges. The FFmpeg workflow checks ten frames of the actual encode before final delivery. [Blender inspection](.agents/skills/blender-inspection/SKILL.md) · [Delivery preflight](.agents/skills/ffmpeg-media/SKILL.md#preflight-the-requested-delivery)
+Inspect a compositor socket headlessly to save its float EXR, patch statistics and vectorscope. For a moving face, seed a feature on the skin and attach the correction mask to its track. Before delivery, benchmark the movie read and compositor on the render host. The chunk runner checks colour settings, timing and every output frame. Encode a ten-frame sample with the FFmpeg script using the intended dithering, audio and H.264 tags. [Blender inspection](.agents/skills/blender-inspection/SKILL.md) · [Face tracking](.agents/skills/natural-skin-tones/SKILL.md) · [FFmpeg delivery](.agents/skills/ffmpeg-media/SKILL.md#preflight-the-requested-delivery)
 
 ## Tool installation
 

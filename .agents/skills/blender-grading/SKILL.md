@@ -26,7 +26,7 @@ The script puts the camera input, Balance and Exposure before the Delivery outpu
 The [portrait example](examples/portrait.py) starts with a different creative question. How can a bright flag and suit draw less attention while the face keeps its original light and texture? It adds a darker, less saturated branch and mixes the original back through a feathered ellipse. The mask position is specific to the NASA astronaut portrait used in CI. Adapt the shape to your composition or track it for a moving subject. Run it on the neutral sRGB checkpoint to compare the baseline and grade and inspect the editable nodes.
 
 ```sh
-blender -b progress/portrait-v001.blend --python-exit-code 1 -P .agents/skills/blender-grading/examples/portrait.py -- progress/portrait-study
+blender -b progress/portrait-v001.blend --python-exit-code 1 -P .agents/skills/blender-grading/examples/portrait.py -- progress/portrait-study --display sRGB
 ```
 
 In the baseline example, branch from its scene-linear Exposure output. In a custom graph, select the socket carrying the image you intend to adjust. For example, size a 16:9 plate for a requested 1920×1080 delivery before grain. A different aspect ratio needs a deliberate framing choice. FIT preserves the plate's proportions. A revision-specific output directory makes comparisons easy.
@@ -74,7 +74,7 @@ Run the shot-specific script against the saved baseline. Check the new scene wit
 
 ```sh
 blender -b progress/shot-v001.blend --python-exit-code 1 -P progress/shot-v002.py
-blender -b progress/shot-v002.blend -f 1001
+python .agents/skills/blender-inspection/scripts/render_chunks.py progress/shot-v002.blend 1001 1001 progress/check-v002
 ```
 
-Render the requested range with `blender -b progress/shot-v002.blend -a`. A short encode and decoded-frame comparison catches changes in timing, transfer, levels or audio before full delivery. [Blender native CLI](../blender-native/SKILL.md) · [FFmpeg media](../ffmpeg-media/SKILL.md)
+Render the requested range with the same command, using the shot's first and last frames and a fresh output directory. The delivery defaults are Standard on Rec.1886, an sRGB sequencer and 24000/1001 fps. Specify the expected display, sequencer space and rate for another delivery. A short encode and decoded-frame comparison catches changes in timing, transfer, levels or audio before full delivery. [Checked renders and benchmarks](../blender-inspection/SKILL.md#check-settings-and-render-a-saved-sequence) · [FFmpeg media](../ffmpeg-media/SKILL.md)

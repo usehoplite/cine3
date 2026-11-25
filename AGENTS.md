@@ -12,6 +12,8 @@ Work from the initialized project directory. Read `.cine3/tools.json` for absolu
 
 Probe each clip’s timing, color tags and source matrix/range. Confirm missing tags from the camera settings or a known reference. Render only the requested versions, resolutions and formats. Size the shot before adding delivery-resolution grain.
 
+For a grade with its own display curve, use the [checked render runner](.agents/skills/blender-inspection/SKILL.md) for single frames and ranges. It checks Standard, no look, neutral exposure and gamma, disabled view curves, the display and sequencer spaces, and the timeline rate before each frame. Its default delivery uses Rec.1886, sRGB sequencer space and 24000/1001 fps. Pass the expected display, sequencer space and timing explicitly for other deliveries. The same skill includes a movie-read and compositor benchmark for sizing the render.
+
 Before an expensive render, choose evidence that answers the shot’s main questions. For a new tone curve, compare highlight separation with the curve enabled and bypassed. For skin or a camera match, compare the same patch under the same view. For animated grain or a tracked mask, inspect motion. Blender’s RNA and manual explain unfamiliar controls. Float EXR retains scene-linear excursions and high-depth RGB TIFF retains display-signal precision. Record the checkpoint, frame, patch and what changed.
 
 For an encoded delivery, ten representative frames with the actual settings make a quick first check. Choose a longer passage when a cut, motion or audio sync is the question. Compare the decoded picture with the intended master and check dimensions, timing, audio and color tags before the full encode.

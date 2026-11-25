@@ -78,12 +78,12 @@ def check_encode_preflight(project, native):
     frames.mkdir(parents=True)
     for frame in range(1001, 1011):
         shutil.copyfile(project / "grade.0001.png", frames / f"graded.{frame:04}.png")
+    audio_path = directory / "source.mov"
     run(native["ffmpeg"], "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
-        "-c:a", "pcm_s16le", "source.mov", cwd=directory)
-    guide = (project / ".agents/skills/ffmpeg-media/SKILL.md").read_text(encoding="utf-8")
-    example = guide.split("```bash\n", 1)[1].split("\n```", 1)[0]
-    env = {**os.environ, "PATH": str(project / ".cine3/bin") + os.pathsep + os.environ["PATH"]}
-    run("bash", "-eu", "-o", "pipefail", "-c", example, cwd=directory, env=env)
+        "-c:a", "pcm_s16le", audio_path, cwd=project)
+    encode = [native["python"], project / ".agents/skills/ffmpeg-media/scripts/encode_h264.py",
+              frames / "graded.%04d.png", "1001"]
+    run(*encode, "1010", frames / "encode-test.mp4", "--audio", audio_path, cwd=project)
     probe = subprocess.check_output([native["ffprobe"], "-v", "error", "-count_frames", "-show_streams",
                                      "-show_frames", "-of", "json", frames / "encode-test.mp4"])
     report = json.loads(probe)
@@ -96,6 +96,16 @@ def check_encode_preflight(project, native):
     assert len(pictures) == 10
     for info in [video, *pictures]:
         assert all(info.get(key) == value for key, value in tags.items()), info
+    elementary = frames / "video.h264"
+    run(native["ffmpeg"], "-v", "error", "-i", frames / "encode-test.mp4", "-map", "0:v:0",
+        "-c:v", "copy", "-bsf:v", "h264_mp4toannexb", elementary, cwd=project)
+    bitstream = json.loads(subprocess.check_output([
+        native["ffprobe"], "-v", "error", "-show_streams", "-of", "json", elementary,
+    ]))["streams"][0]
+    assert all(bitstream.get(key) == value for key, value in tags.items()), bitstream
+    incomplete = frames / "incomplete.mp4"
+    result = subprocess.run([*encode, "1011", incomplete], cwd=project, capture_output=True)
+    assert result.returncode and b"nb_frames" in result.stderr and not incomplete.exists(), result
 
 
 def save_inspection(project, native, fixture):
@@ -121,7 +131,7 @@ def save_inspection(project, native, fixture):
         "-P", grading / "scripts/grade.py", "--", source, baseline, "--input-space", "sRGB",
         "--display", "sRGB", "--format", "PNG", "--output", project / "progress/portrait.####", cwd=project)
     run(native["blender"], "-b", baseline, "--python-exit-code", "1",
-        "-P", grading / "examples/portrait.py", "--", demo, cwd=project)
+        "-P", grading / "examples/portrait.py", "--", demo, "--display", "sRGB", cwd=project)
     assert (demo / "portrait-v002.blend").stat().st_size > 1024
     with Image.open(source) as image, Image.open(demo / "balanced.png") as balanced, Image.open(demo / "graded.png") as graded:
         assert image.size == balanced.size == graded.size
@@ -156,6 +166,18 @@ def smoke(project):
 
     manifest = project / ".cine3/tools.json"
     native = json.loads(manifest.read_text(encoding="utf-8"))
+    ocio = Path(json.loads((project / ".cine3/blender-env.json").read_text())["OCIO"])
+    assert ocio.is_file()
+    if os.name == "nt":
+        activate = ["pwsh", "-NoProfile", "-Command", ". ./.cine3/activate.ps1; Write-Output $env:OCIO"]
+    else:
+        activate = ["sh", "-c", '. ./.cine3/activate; echo "$OCIO"']
+    for override in (None, str(project / "custom.ocio")):
+        env = {k: v for k, v in os.environ.items() if k not in ("OCIO", "CINE3_PROJECT_OCIO")}
+        if override:
+            env["OCIO"] = override
+        actual = subprocess.check_output(activate, cwd=project, env=env, text=True).strip()
+        assert actual == (override or str(ocio)), actual
     assert set(native) == {"blender", "ffmpeg", "ffprobe", "ffplay", "python", "oiiotool", "dot"}, native
     for name in native:
         path = Path(native[name])
@@ -242,7 +264,7 @@ def smoke(project):
     run(native["python"], analysis, saved, cwd=project)
     if sys.platform == "linux":
         save_inspection(project, native, fixture)
-        check_encode_preflight(project, native)
+    check_encode_preflight(project, native)
     media_tools(project, native)
     check_look(project, renderer)
     nested = project / "progress/stock-f1"

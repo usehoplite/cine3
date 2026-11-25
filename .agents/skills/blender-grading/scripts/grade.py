@@ -78,6 +78,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--format", choices=("OPEN_EXR", "TIFF", "PNG"), default="OPEN_EXR")
     parser.add_argument("--display", default="Rec.1886")
+    parser.add_argument("--sequencer-space", default="sRGB")
     parser.add_argument("--view", default="Standard")
     parser.add_argument("--device", choices=("CPU", "GPU"), default="CPU")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -97,7 +98,7 @@ def main():
     width, height = image.size
     if min(width, height) < 1:
         raise ValueError(f"Blender could not decode {source}")
-    count, rate, aspect, offset = 1, Fraction(24), Fraction(1), 0
+    count, rate, aspect, offset = 1, Fraction(24000, 1001), Fraction(1), 0
     if args.sequence:
         offset = sequence_offset(source, args.frames)
         image.source = "SEQUENCE"
@@ -139,8 +140,13 @@ def main():
     composite.location = (985, 0)
     tree.links.new(rgb, composite.inputs["Image"])
     scene.display_settings.display_device = args.display
+    scene.sequencer_colorspace_settings.name = args.sequencer_space
     scene.view_settings.view_transform = args.view
     scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0
+    scene.view_settings.gamma = 1
+    scene.view_settings.use_curve_mapping = False
+    scene.render.image_settings.color_management = "FOLLOW_SCENE"
     scene.render.dither_intensity = 0
     settings = scene.render.image_settings
     settings.file_format = args.format

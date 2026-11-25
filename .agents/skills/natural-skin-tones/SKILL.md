@@ -30,6 +30,20 @@ A shared shift across faces and nearby neutrals often responds to a small whole-
 
 Where a cyan screen spill or reflected wardrobe colour affects one cheek, a feathered tracked mask, hue curve or blend into the balanced plate can address that region. Check the turn of the head, the hairline and warm background objects for spill beyond the intended area. Keep signs of exertion, cold, makeup and performance when they belong in the shot. [Selective corrections](../blender-grading/references/selective.md)
 
+## Track a moving face headlessly
+
+Choose a textured feature moving with the face, such as the outer corner of an eye. On the first frame, measure the seed and the face box in source pixels from the upper left. Run Blender on the grade checkpoint with a fresh output filename.
+
+```sh
+blender -b progress/grade-v002.blend --python-exit-code 1 -P .agents/skills/natural-skin-tones/scripts/track_face.py -- C0091.MP4 81 144 progress/grade-v003.blend --seed 986 415 --box 902 360 170 213 --feather 10
+```
+
+The range is inclusive in scene frames. Movie frame 1 aligns to the scene start by default. Use `--clip-start` for a different alignment. The helper runs Blender’s point tracker forward and checks every requested frame for an enabled marker before saving. A lost track reports the first missing scene frame.
+
+The saved checkpoint contains an editable feathered ellipse parented to the point track and a Mask node with the same name. Connect its output to the factor of the skin correction. To attach the points of a hand-drawn mask, use `--mask "Cheek"` in place of `--box`. Parenting to a single point follows translation. Keyframe the mask shape across head turns and scale changes and check the matte around occlusions. The tap meter can render the Mask node at first, last and intermediate frames. [Blender tracking API](https://docs.blender.org/api/4.5/bpy.ops.clip.html#bpy.ops.clip.track_markers)
+
+## Check the result
+
 If a warm face turns orange only when the print curve engages, a stage bypass can identify the combined effect of warmth, density and saturation. Adjust the responsible stage, its input or a local correction where appropriate. Judge the completed shot through its actual output transform and across the cut.
 
 Pores, freckles, lines and highlights carry identity. If distracting coloured noise obscures them, compare cleaned and original faces at native resolution and through the delivery encode. A moving face reveals waxy denoise, halos and sharpening more readily than a small still. [FX3 chroma noise](../fx3-chroma-noise/SKILL.md)

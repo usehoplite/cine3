@@ -4,16 +4,19 @@ import { once } from 'node:events'
 import { ensureBlender } from '../lib/blender.mjs'
 import { ensureFFmpeg } from '../lib/ffmpeg.mjs'
 import { ensureMeasurement } from '../lib/measurement.mjs'
+import { blenderEnvironment, ensureProjectOCIO } from '../lib/ocio.mjs'
 import { initializeProject } from '../lib/project.mjs'
 
 try {
   const [blender, ffmpeg, measurement] = await Promise.all([ensureBlender(), ensureFFmpeg(), ensureMeasurement()])
-  const skills = await initializeProject(process.cwd(), { ...blender, ...ffmpeg, ...measurement })
+  const project = process.cwd()
+  const ocio = await ensureProjectOCIO(project, blender.blender)
+  const skills = await initializeProject(project, { ...blender, ...ffmpeg, ...measurement }, ocio)
   const args = process.argv.slice(2)
   if (args.length) {
     const renderer = spawn(blender.blender, args, {
       stdio: 'inherit',
-      env: { ...process.env, PWD: process.cwd() },
+      env: blenderEnvironment(project, ocio),
     })
     const forward = signal => {
       if (renderer.exitCode === null && renderer.signalCode === null) renderer.kill(signal)

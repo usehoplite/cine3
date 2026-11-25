@@ -1,7 +1,11 @@
+import argparse
 import sys
 from pathlib import Path
 
 import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "blender-inspection/scripts"))
+from render_settings import add_render_options, render_options, require_render_settings
 
 
 def grade_portrait(scene):
@@ -46,7 +50,11 @@ def grade_portrait(scene):
 
 
 def main():
-    destination = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("destination", type=Path)
+    add_render_options(parser)
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    destination = args.destination.resolve()
     destination.mkdir(parents=True, exist_ok=True)
     checkpoint = destination / "portrait-v002.blend"
     outputs = [destination / name for name in ("balanced.png", "graded.png")]
@@ -57,6 +65,7 @@ def main():
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_depth = "16"
     scene.render.filepath = str(outputs[0])
+    require_render_settings(scene, **render_options(args))
     bpy.ops.render.render(write_still=True)
     grade_portrait(scene)
     for node in scene.node_tree.nodes:
@@ -64,6 +73,7 @@ def main():
             node.image.pack()
     scene.render.filepath = "//graded.png"
     bpy.ops.wm.save_as_mainfile(filepath=str(checkpoint), relative_remap=False)
+    require_render_settings(scene, **render_options(args))
     bpy.ops.render.render(write_still=True)
 
 

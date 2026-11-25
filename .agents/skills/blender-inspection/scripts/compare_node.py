@@ -1,9 +1,9 @@
 import argparse
 import json
-import subprocess
 from pathlib import Path
 
 import numpy as np
+from inspect_node import render_probe
 from patch_meter import pixels
 
 
@@ -18,20 +18,9 @@ def main():
     parser.add_argument("--crop", type=int, nargs=4, metavar=("X", "Y", "WIDTH", "HEIGHT"))
     args = parser.parse_args()
     checkpoint = args.checkpoint.resolve(strict=True)
-    project = next((p for p in checkpoint.parents if (p / ".cine3/tools.json").is_file()), None)
-    if project is None:
-        parser.error("Save the checkpoint inside an initialized Cine3 project")
     output = args.output.resolve()
-    output.mkdir(parents=True, exist_ok=False)
-    runtime = project / ".cine3"
-    tools = json.loads((runtime / "tools.json").read_text(encoding="utf-8"))
     tap = args.tap or args.node
-    script = Path(__file__).resolve().with_name("probe_node.py")
-    command = [tools["blender"], "--background", checkpoint, "--python-exit-code", "1", "--python", script,
-               "--", args.node, tap, str(args.frame), output]
-    if args.socket:
-        command.extend(["--socket", args.socket])
-    subprocess.run(command, cwd=project, stdin=subprocess.DEVNULL, check=True)
+    render_probe(checkpoint, tap, args.frame, output, args.socket, bypass=args.node)
     on_bounds, channels, enabled = pixels(output / "on.exr", args.crop)
     off_bounds, off_channels, bypassed = pixels(output / "off.exr", args.crop)
     if (on_bounds, channels) != (off_bounds, off_channels):
