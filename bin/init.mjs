@@ -4,14 +4,15 @@ import { once } from 'node:events'
 import { ensureBlender } from '../lib/blender.mjs'
 import { ensureFFmpeg } from '../lib/ffmpeg.mjs'
 import { ensureNatron } from '../lib/natron.mjs'
-import { initializeProject } from '../lib/project.mjs'
+import { ensureMeasurement } from '../lib/measurement.mjs'
+import { initializeProject, natronEnvironment } from '../lib/project.mjs'
 
 try {
-  const [natron, ffmpeg, blender] = await Promise.all([ensureNatron(), ensureFFmpeg(), ensureBlender()])
-  const skills = await initializeProject(process.cwd(), natron, ffmpeg, blender)
+  const [natron, ffmpeg, blender, measurement] = await Promise.all([ensureNatron(), ensureFFmpeg(), ensureBlender(), ensureMeasurement()])
+  const { skills, settings } = await initializeProject(process.cwd(), natron, ffmpeg, blender, measurement)
   const args = process.argv.slice(2)
   if (args.length) {
-    const renderer = spawn(natron.NatronRenderer, args, { stdio: 'inherit' })
+    const renderer = spawn(natron.NatronRenderer, args, { stdio: 'inherit', env: natronEnvironment(settings) })
     const forward = signal => {
       if (renderer.exitCode === null && renderer.signalCode === null) renderer.kill(signal)
     }

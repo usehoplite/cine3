@@ -22,7 +22,7 @@ print("brightest rgba", stats.getParam("maxLumaPixVal").get())
 
 For a gray patch or skin sample, enable `restrictToRectangle`, set `bottomLeft` and `size`, then trigger analysis again. Confirm the rectangle's units and position in the plug-in overlay on the current format. `analyzeFrameHSVL` populates the HSVL family of parameters. `analyzeSequence` computes per-frame RGBA keys. Read an analyzed key with `getValueAtTime(frame, dimension)`.
 
-For numeric histogram bins, render the selected node as a float EXR using the [frame recipe](graph-and-frames.md). In an external Python environment with OpenImageIO and NumPy, count each channel over an explicit interval. This also reports values outside the interval and nonfinite samples. Adjust the range and edges for scene-linear highlights, log signals or a display code range. Select the desired part and mip level for a multipart EXR. [OpenImageIO image input](https://openimageio.readthedocs.io/en/stable/imageinput.html)
+For numeric histogram bins, render the selected node as a float EXR using the [frame recipe](graph-and-frames.md). With the initialized project's `python` (OpenImageIO and NumPy), count each channel over an explicit interval. This also reports values outside the interval and nonfinite samples. Adjust the range and edges for scene-linear highlights, log signals or a display code range. Select the desired part and mip level for a multipart EXR. [OpenImageIO image input](https://openimageio.readthedocs.io/en/stable/imageinput.html)
 
 ```python
 import numpy as np

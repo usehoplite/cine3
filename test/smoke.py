@@ -9,6 +9,8 @@ import tempfile
 from pathlib import Path
 
 from PIL import Image
+from look_smoke import check_look
+from measurement import check_measurement
 from package_files import skill_files
 
 
@@ -70,7 +72,33 @@ def media_tools(project, native):
     )
 
 
-def capture_panels(project, native, saved):
+def check_encode_preflight(project, native):
+    directory = project / "encode fixture"
+    frames = directory / "progress"
+    frames.mkdir(parents=True)
+    for frame in range(1001, 1011):
+        shutil.copyfile(project / "grade.0001.png", frames / f"graded.{frame:04}.png")
+    run(native["ffmpeg"], "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+        "-c:a", "pcm_s16le", "source.mov", cwd=directory)
+    guide = (project / ".agents/skills/ffmpeg-media/SKILL.md").read_text(encoding="utf-8")
+    example = guide.split("```bash\n", 1)[1].split("\n```", 1)[0]
+    env = {**os.environ, "PATH": str(project / ".cine3/bin") + os.pathsep + os.environ["PATH"]}
+    run("bash", "-eu", "-o", "pipefail", "-c", example, cwd=directory, env=env)
+    probe = subprocess.check_output([native["ffprobe"], "-v", "error", "-count_frames", "-show_streams",
+                                     "-show_frames", "-of", "json", frames / "encode-test.mp4"])
+    report = json.loads(probe)
+    video, audio = report["streams"]
+    assert video["nb_read_frames"] == "10" and video["avg_frame_rate"] == "24000/1001", video
+    assert video["codec_name"] == "h264" and video["pix_fmt"] == "yuv420p", video
+    assert audio["codec_name"] == "aac", audio
+    tags = dict(color_range="tv", color_space="bt709", color_primaries="bt709", color_transfer="bt709")
+    pictures = [f for f in report["frames"] if f["media_type"] == "video"]
+    assert len(pictures) == 10
+    for info in [video, *pictures]:
+        assert all(info.get(key) == value for key, value in tags.items()), info
+
+
+def capture_panels(project, native, saved, natron_env):
     capture_dir = Path(os.environ["RUNNER_TEMP"]) / "cine3-capture"
     capture_dir.mkdir()
     capture_script = project / ".agents/skills/natron-inspection/scripts/capture_panels.py"
@@ -81,7 +109,7 @@ def capture_panels(project, native, saved):
         "NATRON_SHORTCUTS_DEFAULT_VERSION=8\nstartupCheckOCIO=false\n"
     )
     env = {
-        **os.environ,
+        **natron_env,
         "CINE3_CAPTURE_DIR": str(capture_dir),
         "CINE3_CAPTURE_NODE": "Balance",
         "CINE3_CAPTURE_FRAME": "1",
@@ -157,9 +185,13 @@ def smoke(project):
 
     manifest = project / ".cine3/tools.json"
     native = json.loads(manifest.read_text(encoding="utf-8"))
-    for name in ("Natron", "NatronRenderer", "blender", "ffmpeg", "ffprobe", "ffplay"):
+    for name in ("Natron", "NatronRenderer", "blender", "ffmpeg", "ffprobe", "ffplay", "python", "oiiotool", "dot"):
         path = Path(native[name])
         assert path.is_absolute() and path.is_file(), (name, path)
+    settings = json.loads((project / ".cine3/natron-env.json").read_text(encoding="utf-8"))
+    assert Path(settings["OCIO"]).is_file()
+    assert Path(settings["NATRON_PLUGIN_PATH"]).is_dir()
+    natron_env = {**os.environ, **settings}
     if os.name == "nt":
         run(
             "pwsh", "-NoProfile", "-Command",
@@ -167,9 +199,11 @@ def smoke(project):
             "$tools = Get-Content -Raw ./.cine3/tools.json | ConvertFrom-Json -AsHashtable; "
             "foreach ($name in $tools.Keys) { "
             "$selected = (Get-Command -Name $name | Select-Object -First 1).Source; "
-            "if ($selected -ne $tools[$name]) { "
+            "$wrapper = Join-Path $PWD ('.cine3/bin/' + $name + '.cmd'); "
+            "$expected = if (Test-Path $wrapper) { (Resolve-Path $wrapper).Path } else { $tools[$name] }; "
+            "if ($selected -ne $expected) { "
             "$all = (Get-Command -Name $name -All).Source -join ', '; "
-            "throw \"$name resolves to '$selected', expected '$($tools[$name])', candidates: $all\" } }",
+            "throw \"$name resolves to '$selected', expected '$expected', candidates: $all\" } }",
             cwd=project,
         )
     instructions = guide.read_text(encoding="utf-8")
@@ -201,7 +235,7 @@ def smoke(project):
     assert progress.read_bytes() == saved_progress
     check_skills(project, "repeat init")
     recipe = project / ".agents/skills/natron-grading/scripts/balance.py"
-    renderer = native["NatronRenderer"] if os.name == "nt" else project / ".cine3/bin/NatronRenderer"
+    renderer = project / ".cine3/bin" / ("NatronRenderer.cmd" if os.name == "nt" else "NatronRenderer")
     fixture = Path(__file__).with_name("portrait.png")
     assert hashlib.sha256(fixture.read_bytes()).hexdigest() == "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5"
     with Image.open(fixture) as portrait:
@@ -216,16 +250,27 @@ def smoke(project):
         rgb = image.convert("RGB")
         red, green, blue = rgb.getpixel((12, 12))
         assert red > green > blue, (red, green, blue)
+    probe = project / ".agents/skills/natron-inspection/scripts/compare_node.py"
+    comparison = project / "progress/balance-f1"
+    run(native["python"], probe, saved, "Balance", "1", comparison, "--crop", "0", "0", "24", "24", cwd=project)
+    channels = json.loads((comparison / "comparison.json").read_text())["channels"]
+    assert channels["R"]["mean_on"] > channels["R"]["mean_off"], channels
+    assert channels["B"]["mean_on"] < channels["B"]["mean_off"], channels
+    check_measurement(project, native)
+    color_check = Path(__file__).with_name("color_input_check.py").resolve()
+    run(native["python"], color_check, renderer, cwd=project)
+    check_look(project, renderer)
     override = project / "alternate frame ####.png"
     analysis = Path(__file__).with_name("image_statistics.py").resolve()
-    run(native["NatronRenderer"], "-l", analysis, "-w", "Delivery", override, "1-1", saved, cwd=project)
+    run(native["NatronRenderer"], "-l", analysis, "-w", "Delivery", override, "1-1", saved, cwd=project, env=natron_env)
     statistics = json.loads((project / "image-statistics.json").read_text(encoding="utf-8"))
     for low, mean, high in zip(statistics["statMin"][:3], statistics["statMean"][:3], statistics["statMax"][:3], strict=True):
         assert low < mean < high and mean > 0.0, statistics
     with Image.open(project / "alternate frame 0001.png") as image:
         assert image.convert("RGB").tobytes() == rgb.tobytes()
     if sys.platform == "linux":
-        capture_panels(project, native, saved)
+        check_encode_preflight(project, native)
+        capture_panels(project, native, saved, natron_env)
     media_tools(project, native)
 
 

@@ -24,6 +24,7 @@ The command fetches the package directly from the private repository. Nothing is
 | `AGENTS.md` | Project workflow and [skill index](AGENTS.md#cine3-skill-index), including guidance for clips with people or substantial noise. The initializer carries existing instructions forward. |
 | `progress/status.md` | The current checkpoint, decisions and next action. Codex saves editable `.ntp` / `.blend` files, review frames and scope captures under `progress/` as work proceeds. |
 | `.cine3/tools.json` | Absolute paths to the actual installed executables for direct subprocess use. |
+| `.cine3/natron-env.json` | Project-local PyPlug search directory and default OCIO config for native Natron subprocesses. |
 | `.cine3/activate` or `.cine3/activate.ps1` | Make the native programs available by name in the current shell. |
 | `.agents/skills/` and `.claude/skills/` | Native tool workflows, skin tones, chroma noise reduction and three Natron look recipes. Local edits to installed skill files survive reinitialization. |
 
@@ -51,24 +52,40 @@ ffprobe -v error -show_format -show_streams -of json source.mov
 blender --background --factory-startup --python-expr "import bpy; print(bpy.app.version_string)"
 ```
 
-For subprocesses, the manifest gives direct access without shell activation, on every platform.
+For direct Natron subprocesses, load the project environment alongside the executable paths. The POSIX Natron launchers, PowerShell activation and initializer-forwarded commands already set these values.
 
 ```python
 import json
+import os
 import subprocess
 from pathlib import Path
 
-tools = json.loads(Path(".cine3/tools.json").read_text(encoding="utf-8"))
-subprocess.run([tools["NatronRenderer"], "-t"], check=True)
+project = Path.cwd()
+runtime = project / ".cine3"
+tools = json.loads((runtime / "tools.json").read_text(encoding="utf-8"))
+settings = json.loads((runtime / "natron-env.json").read_text(encoding="utf-8"))
+env = os.environ.copy()
+if settings.get("OCIO") and not env.get("OCIO"):
+    env["OCIO"] = settings["OCIO"]
+env["NATRON_PLUGIN_PATH"] = ";".join(filter(None, (settings["NATRON_PLUGIN_PATH"], env.get("NATRON_PLUGIN_PATH"))))
+subprocess.run([tools["NatronRenderer"], "-t"], env=env, cwd=project, check=True)
 ```
 
 On POSIX, project-local `.cine3/bin/<name>` launchers also forward the argument vector unchanged. Arguments following the initializer's Git URL go to the native NatronRenderer. For ongoing work, invoke the installed programs directly. The executables retain upstream flags, scripts, plug-ins, streams and file formats.
+
+## Grading and delivery
+
+Fresh projects load a camera-aware OCIO config. The Sony S-Log3 / S-Gamut3.Cine input applies both the transfer function and the primaries conversion. Select it on the reader for matching footage. Cine3 honors an explicit `OCIO` setting. Projects initialized with an older Cine3 keep their previous Natron config on upgrade. To opt into the new one, set `OCIO` to the installed `.agents/skills/natron-grading/ocio/config.ocio` before launching Natron.
+
+The [Artificial 35 look](.agents/skills/artificial-look-natron/SKILL.md) supplies an editable Natron PyPlug for print emulation, halation, output tone mapping and shadow-weighted grain. The [inspection skill](.agents/skills/natron-inspection/SKILL.md) compares enabled and bypassed nodes numerically on one frame, including nodes inside groups. The [FFmpeg skill](.agents/skills/ffmpeg-media/SKILL.md) walks through a ten-frame encode and decoded color-tag check before delivery.
 
 ## Installation
 
 Cine3 reuses complete tool installations on the machine or acquires pinned distributions in user storage. Set `CINE3_NATRON_DIR`, `CINE3_FFMPEG_DIR` or `CINE3_BLENDER_DIR` to use a particular installation. FFmpeg discovery requires the three programs `ffmpeg`, `ffprobe` and `ffplay`. An existing installation can supply tools on architectures without a managed download. The paths in `.cine3/` are machine-specific and ignored by Git.
 
 Natron's managed builds use upstream 2.5.0 on Linux x86-64, Intel macOS and Windows x64, including x64 emulation on Windows 11 ARM64. Apple silicon macOS 12+ uses upstream's native 2.6.0-alpha1 build. A machine using the GUI needs a display with OpenGL; the Linux GUI example includes Xvfb and Mesa for unattended capture. [Natron downloads](https://natrongithub.github.io/#download)
+
+Cine3 also provisions Python with NumPy and OpenImageIO, the OpenImageIO command-line tool `oiiotool`, and Graphviz `dot`. Access them through `.cine3/bin`, the activated project shell or `.cine3/tools.json`. Set `CINE3_MEASUREMENT_DIR` to use a compatible installation.
 
 The standard Natron GUI includes a histogram. Installed OpenFX effects can provide additional measurements and renderable scope images. The inspection skill also uses the bundled FFmpeg tools to generate luma waveforms, RGB parades, vectorscopes and audio spectrograms. [Natron scope discussion](https://github.com/NatronGitHub/Natron/issues/79) · [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html)
 

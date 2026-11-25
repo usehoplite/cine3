@@ -28,13 +28,33 @@ ffmpeg -i source.mov -filter_complex "[0:a:0]showspectrumpic=s=1600x800[plot]" -
 
 For frame-accurate editorial decisions, use source PTS or decoded presentation order. FFplay's SDL window needs a display; it accepts native playback, audio selection and seek options. For frame scopes and signal ranges see the [inspection guide](../natron-inspection/references/scopes.md). [FFplay manual](https://ffmpeg.org/ffplay.html) · [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html#showspectrumpic)
 
-## Package a graded sequence
+## Preflight the requested delivery
 
-Use the actual timeline rate and starting frame. Natron uses `####` for padded frame paths; FFmpeg's image sequence demuxer uses `%04d`. This example encodes a delivery-ready sequence and muxes an optional audio stream from a second file.
+Use the actual timeline rate, first frame, resolution and stream mapping. Grade and resize in the Natron graph, with grain at delivery resolution. For each requested output, encode ten representative frames (the whole clip when shorter) with the production encoder settings. Prefer a section with texture, a bright edge and grain. Compare the decoded test against the graded sequence and check its stream and frame metadata before starting the full encode.
 
-```sh
-ffmpeg -framerate 24000/1001 -start_number 1001 -i "progress/graded.%04d.png" -i source.mov -map 0:v:0 -map "1:a:0?" -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -movflags +faststart progress/review.mp4
-ffprobe -v error -show_entries stream=index,codec_type,codec_name,width,height,start_time,duration,avg_frame_rate,color_range,color_space,color_transfer,color_primaries -of json progress/review.mp4
+This Bash example assumes full-range, display-encoded BT.709 RGB input at 24000/1001 fps and a limited-range H.264 delivery. It maps optional aligned audio from the source. Set the VBV maximum rate and buffer size for the actual delivery target. The values below illustrate a UHD web output. On Windows pass the same arguments as an array to the paths in `.cine3/tools.json`.
+
+```bash
+video=(
+  -framerate 24000/1001 -start_number 1001 -i 'progress/graded.%04d.png'
+  -i source.mov -map 0:v:0 -map '1:a:0?'
+  -vf 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709'
+  -c:v libx264 -crf 18 -maxrate 100M -bufsize 200M
+  -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709
+  -c:a aac -movflags +faststart
+)
+ffmpeg -n "${video[@]}" -frames:v 10 -t 0.417083 progress/encode-test.mp4
+ffprobe -v error -count_frames -show_streams -show_format -of json progress/encode-test.mp4
+ffprobe -v error -select_streams v:0 -show_frames -show_entries frame=color_range,color_space,color_transfer,color_primaries -of json progress/encode-test.mp4
 ```
 
-Align audio start, trim and duration to the chosen timeline. A display transform needed for delivery belongs in the grading graph. Set output color tags from the actual signal and delivery specification. To remux compatible already-encoded streams, use `-c copy`. Capture the final command, frame range and output in `progress/status.md`. [Image sequence demuxer](https://ffmpeg.org/ffmpeg-formats.html#image2-1) · [Stream selection and copy](https://ffmpeg.org/ffmpeg.html#Stream-selection)
+Check the decoded frame count, dimensions, frame rate, profile, pixel format, range, matrix, transfer, primaries and audio against the request. The scale filter can lose color labels, so the example sets them on the converted frames and on the output stream. Tags describe the signal provided by the graph. For ProRes 422 HQ, use `prores_ks -profile:v 3` with `yuv422p10le`, the matching matrix/range and a MOV container. Let the ProRes profile determine the coding budget. Check the reported bitrate and estimated full-delivery size for either codec. A short sample's average bitrate can differ from the VBV maximum over a buffer interval.
+
+After accepting the test, reuse the same settings and set the duration for the requested frame range and aligned audio. For example, for 240 frames at 24000/1001 fps, run the following command.
+
+```bash
+ffmpeg -n "${video[@]}" -frames:v 240 -t 10.01 progress/review.mp4
+ffprobe -v error -count_frames -show_format -show_streams -of json progress/review.mp4
+```
+
+Record the command, test results and final frame count in `progress/status.md`. Render extra sizes or codecs only when requested. [Image sequence input](https://ffmpeg.org/ffmpeg-formats.html#image2-1) · [FFmpeg codec options](https://ffmpeg.org/ffmpeg-codecs.html) · [FFprobe documentation](https://ffmpeg.org/ffprobe.html)

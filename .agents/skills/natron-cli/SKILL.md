@@ -5,7 +5,7 @@ description: Build, inspect, modify and render native Natron projects and Python
 
 # Native Natron CLI
 
-Start from the initialized project directory. The examples use POSIX shell syntax. In PowerShell, run `. .\.cine3\activate.ps1` and then `NatronRenderer --help`, or invoke the absolute executable path in `.cine3/tools.json`. The native programs accept their full command lines. [Natron command line](https://natron.readthedocs.io/en/rb-2.5/devel/natronexecution.html)
+Set the tool call's working directory to the absolute initialized project path. Run the executable directly and pass absolute project and script paths on each call. The examples use POSIX shell syntax. In PowerShell, run `. .\.cine3\activate.ps1` and then `NatronRenderer --help`, or invoke the absolute executable path in `.cine3/tools.json`. The native programs accept their full command lines. [Natron command line](https://natron.readthedocs.io/en/rb-2.5/devel/natronexecution.html)
 
 ```sh
 ./.cine3/bin/NatronRenderer --help
@@ -35,7 +35,7 @@ touch "$docs_dir/dummy.ntp"
 rg -il 'premult|maskInvert' "$docs_dir"
 ```
 
-To load custom Python groups for a shot, set `NATRON_PLUGIN_PATH` before launch to the directories containing its PyPlugs. Natron delimits this particular list with semicolons even on Linux. Compiled OpenFX bundles use the host's OpenFX search paths. Reopen a renderer process and inspect `getPluginIDs()` to confirm discovery. [Natron plug-in paths](https://natron.readthedocs.io/en/rb-2.5/devel/natronpath.html)
+The project launchers and PowerShell activation expose the bundled Artificial 35 PyPlug. When launching the native binary directly, pass the project settings in `.cine3/natron-env.json`. Append additional shot PyPlug directories to `NATRON_PLUGIN_PATH`. Natron delimits this particular list with semicolons even on Linux. Compiled OpenFX bundles use the host's OpenFX search paths. Reopen a renderer process and inspect `getPluginIDs()` to confirm discovery. [Natron plug-in paths](https://natron.readthedocs.io/en/rb-2.5/devel/natronpath.html)
 
 ## Render a project or script
 
