@@ -52,15 +52,15 @@ def main():
     writer_name = "Cine3Probe" + uuid4().hex
     qualified_writer = tap.rpartition(".")[0] + "." + writer_name if "." in tap else writer_name
     script = Path(__file__).resolve().with_name("probe_node.py")
-    env.update(CINE3_PROBE_NODE=args.node, CINE3_PROBE_TAP=tap, CINE3_PROBE_WRITER=writer_name)
+    env.update(CINE3_PROBE_NODE=args.node, CINE3_PROBE_TAP=tap, CINE3_PROBE_WRITER=writer_name,
+               CINE3_PROBE_FRAME=str(args.frame))
     for state in ("on", "off"):
         filename = output / (state + ".exr")
         env.update(CINE3_PROBE_STATE=state, CINE3_PROBE_FILE=str(filename))
-        subprocess.run(
-            [tools["NatronRenderer"], "-l", script, "-w", qualified_writer, filename,
-             f"{args.frame}-{args.frame}", checkpoint],
-            cwd=project, env=env, stdin=subprocess.DEVNULL, check=True,
-        )
+        arguments = ["-l", script, "-w", qualified_writer, filename, f"{args.frame}-{args.frame}", checkpoint]
+        if os.name == "nt":
+            arguments = ["-t", "-l", script, checkpoint]
+        subprocess.run([tools["NatronRenderer"], *arguments], cwd=project, env=env, stdin=subprocess.DEVNULL, check=True)
     on_bounds, channels, enabled = pixels(output / "on.exr", args.crop)
     off_bounds, off_channels, bypassed = pixels(output / "off.exr", args.crop)
     if (on_bounds, channels) != (off_bounds, off_channels):
