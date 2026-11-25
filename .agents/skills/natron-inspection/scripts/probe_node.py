@@ -37,6 +37,11 @@ def configure_writer():
 
 
 if os.name == "nt":
+    import ctypes
+
+    terminate = ctypes.windll.kernel32.TerminateProcess
+    terminate.argtypes = (ctypes.c_void_p, ctypes.c_uint)
+    exit_code = 0
     try:
         writer = configure_writer()
         frame = int(os.environ["CINE3_PROBE_FRAME"])
@@ -46,7 +51,8 @@ if os.name == "nt":
     except Exception:
         traceback.print_exc()
         sys.stderr.flush()
-        os._exit(1)
-    os._exit(0)
+        exit_code = 1
+    if not terminate(ctypes.c_void_p(-1), exit_code):
+        raise ctypes.WinError()
 else:
     configure_writer()

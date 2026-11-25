@@ -14,10 +14,20 @@ def check_look(project, renderer, env=None):
     plate.save(project / "look-plate.png")
 
     script = Path(__file__).with_name("look_graph.py").resolve()
-    subprocess.run(
-        [renderer, script, "1-2"], cwd=project, env=env, stdin=subprocess.DEVNULL,
-        check=True, timeout=180,
-    )
+    def render(writer, checkpoint, frame_range, output=None):
+        arguments = [renderer, "-w", writer]
+        if output is not None:
+            arguments.append(output)
+        subprocess.run(
+            [*arguments, frame_range, checkpoint], cwd=project, env=env,
+            stdin=subprocess.DEVNULL, check=True, timeout=120,
+        )
+
+    render("ProbeComplete", script, "1-1")
+    saved = project / "look-preset.ntp"
+    assert saved.stat().st_size > 1024
+    for stage in ("Source", "Scene", "Print", "Halation", "Bypass", "Curve", "Grain"):
+        render("Probe" + stage, saved, "1-2" if stage == "Grain" else "1-1")
 
     def read(name, frame=1):
         with Image.open(project / f"look-{name}.{frame:04d}.png") as image:
@@ -37,9 +47,13 @@ def check_look(project, renderer, env=None):
 
     middle = printed.getpixel((130, 64))[:3]
     assert middle[0] > middle[2] and middle != scene.getpixel((130, 64))[:3], middle
-    edge = (96 * 3 - 2, 64)
-    residual = tuple(a - b for a, b in zip(halo.getpixel(edge)[:3], scene.getpixel(edge)[:3]))
-    assert residual[0] > residual[1] >= residual[2] and residual[0] >= 2, residual
+    bypass = read("bypass")
+    assert bypass.tobytes() == scene.tobytes()
+    for edge in ((285, 32), (286, 64), (287, 96)):
+        lit = halo.getpixel(edge)[:3]
+        unlit = bypass.getpixel(edge)[:3]
+        residual = tuple(a - b for a, b in zip(lit, unlit))
+        assert 2 <= residual[0] < 15 and residual[0] > residual[1] >= residual[2], (edge, lit, unlit)
     assert halo.getpixel((32, 64)) == scene.getpixel((32, 64))
 
     xs = [stripe * 96 + 48 for stripe in range(6)]
@@ -60,10 +74,5 @@ def check_look(project, renderer, env=None):
     dark, bright = grain_sigma(96 * 2), grain_sigma(96 * 4)
     assert dark > bright > 0.5, (dark, bright)
     assert grain.tobytes() != read("grain", 2).tobytes()
-    saved = project / "look-preset.ntp"
-    assert saved.stat().st_size > 1024
-    subprocess.run(
-        [renderer, "-w", "ProbeComplete", project / "look-reopened.####.png", saved, "1"],
-        cwd=project, env=env, check=True, timeout=120,
-    )
+    render("ProbeComplete", saved, "1-1", project / "look-reopened.####.png")
     assert read("reopened").tobytes() == complete.tobytes()

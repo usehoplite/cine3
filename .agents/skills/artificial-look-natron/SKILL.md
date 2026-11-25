@@ -63,7 +63,7 @@ look.getParam("grainSize").set(1.0)
 
 The Cineon shaper and film shoulder ship with the PyPlug. Keep the installed LUT directory with the look when moving the project. To change the tone scale, adjust the [curve generator](scripts/build_curves.py) and regenerate the two SPI1D files.
 
-The Look panel exposes print curve mix (0.45), halation mix (1), halation blur size (36 px at UHD), grain mix (1) and grain size (2 at UHD). For inspection use the stage output and its upstream input, keeping the frame, transform and crop fixed. Quantify the halo just outside a bright edge, measure grain residual standard deviation on flat dark and bright patches, and check a stepped highlight ramp after print and output together. When modifying an internal curve, select Natron's **Convert to Group** action for the PyPlug and save the resulting editable project checkpoint. [Group editing](https://natron.readthedocs.io/en/rb-2.5/devel/groups.html)
+The Look panel exposes print curve mix (0.45), halation mix (1), halation blur size (36 px at UHD), grain mix (1) and grain size (2 at UHD). For inspection render one selected writer with `-w` per probe. Compare the stage against its bypass on the same frame, transform and crop. Quantify the halo just outside a bright edge, measure grain residual standard deviation on flat dark and bright patches, and check a stepped highlight ramp after print and output together. When modifying an internal curve, select Natron's **Convert to Group** action for the PyPlug and save the resulting editable project checkpoint. [Group editing](https://natron.readthedocs.io/en/rb-2.5/devel/groups.html)
 
 Each stage also appears as a standalone node.
 
