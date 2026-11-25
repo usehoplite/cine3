@@ -11,7 +11,10 @@ try {
   const skills = await initializeProject(process.cwd(), { ...blender, ...ffmpeg, ...measurement })
   const args = process.argv.slice(2)
   if (args.length) {
-    const renderer = spawn(blender.blender, args, { stdio: 'inherit' })
+    const renderer = spawn(blender.blender, args, {
+      stdio: 'inherit',
+      env: { ...process.env, PWD: process.cwd() },
+    })
     const forward = signal => {
       if (renderer.exitCode === null && renderer.signalCode === null) renderer.kill(signal)
     }

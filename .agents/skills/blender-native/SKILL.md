@@ -5,6 +5,8 @@ description: Use Blender's full native CLI, Python API and interface for scene c
 
 # Blender
 
+For direct subprocess calls, set `cwd` to the initialized project and resolve checkpoint, script and output paths to absolute paths. Blender can resolve relative CLI filenames using the inherited `PWD` on Linux.
+
 Cine3 installs the full 4.5 LTS distribution or discovers a compatible 4.5 LTS installation. Use the real executable from `.cine3/tools.json`. The examples use the Unix project launcher. On Windows, run `. .\.cine3\activate.ps1` in PowerShell and invoke `blender` with the native arguments. Inspect `--version` when working with a pre-existing installation, and choose the API documentation for that version. [Blender 4.5 LTS](https://www.blender.org/releases/4-5/)
 
 ```sh

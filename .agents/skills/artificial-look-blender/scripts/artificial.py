@@ -80,7 +80,7 @@ def halation_stage(tree, image, controls):
     return mix(tree, "Warm light", "ADD", image, warmth, controls["Halation Mix"])
 
 
-def output_stage(tree, image, controls):
+def output_stage(tree, image, _controls):
     positive = mix(tree, "Floor at black", "LIGHTEN", image, (0, 0, 0, 1))
     base = mix(tree, "Shoulder pivot", "ADD", positive, (0.94, 0.94, 0.94, 1))
     shoulder = mix(tree, "Shoulder roll-off", "DIVIDE", positive, base)
@@ -160,8 +160,16 @@ def add_stage(tree, image, stage="Artificial 35", *, width):
         group.links.new(result, channels.inputs[0])
         straight = node(group, "CompositorNodePremulKey", "Straight RGB", mapping="PREMUL_TO_STRAIGHT")
         group.links.new(result, straight.inputs["Image"])
-        build = dict(zip(STAGES, (print_stage, halation_stage, output_stage, grain_stage)))[stage]
-        rgb = build(group, straight.outputs["Image"], inputs)
+        opaque = node(group, "CompositorNodeSetAlpha", "RGB working plate", mode="REPLACE_ALPHA")
+        group.links.new(straight.outputs["Image"], opaque.inputs["Image"])
+        opaque.inputs["Alpha"].default_value = 1
+        builders = {
+            "Film Print": print_stage,
+            "Halation": halation_stage,
+            "Output Curve": output_stage,
+            "Film Grain": grain_stage,
+        }
+        rgb = builders[stage](group, opaque.outputs["Image"], inputs)
         alpha = node(group, "CompositorNodeSetAlpha", "Restore alpha", mode="REPLACE_ALPHA")
         group.links.new(rgb, alpha.inputs["Image"])
         group.links.new(channels.outputs["Alpha"], alpha.inputs["Alpha"])

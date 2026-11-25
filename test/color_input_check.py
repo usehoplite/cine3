@@ -6,8 +6,9 @@ import numpy as np
 import OpenImageIO as oiio
 
 
-tools = json.loads(Path(".cine3/tools.json").read_text(encoding="utf-8"))
-grade = Path(".agents/skills/blender-grading/scripts/grade.py").resolve()
+project = Path.cwd()
+tools = json.loads((project / ".cine3/tools.json").read_text(encoding="utf-8"))
+grade = project / ".agents/skills/blender-grading/scripts/grade.py"
 builder = [tools["blender"], "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(grade), "--"]
 
 
@@ -50,12 +51,14 @@ linear = np.where(codes < 171.2102946929,
 expected = linear @ to_rec709.T
 stripe = np.repeat(np.rint(codes * (65535 / 1023)).astype(np.uint16), 8, axis=0)
 frame = np.tile(stripe[None, :, :], (16, 1, 1))
-write_tiff("log.1011.tif", frame)
-write_tiff("log.1012.tif", frame[:, ::-1, :].copy())
-subprocess.run([*builder, "log.1011.tif", "camera.blend", "--input-space", "sony-slog3-cine",
+first_plate = project / "log.1011.tif"
+camera = project / "camera.blend"
+write_tiff(first_plate, frame)
+write_tiff(project / "log.1012.tif", frame[:, ::-1, :].copy())
+subprocess.run([*builder, first_plate, camera, "--input-space", "sony-slog3-cine",
                 "--sequence", "--frames", "2", "--start", "1001", "--fps", "24000/1001",
-                "--output", "camera-linear.####", "--format", "OPEN_EXR"], check=True, timeout=120)
-subprocess.run([tools["blender"], "-b", "camera.blend", "-a"], check=True, timeout=120)
+                "--output", project / "camera-linear.####", "--format", "OPEN_EXR"], check=True, timeout=120)
+subprocess.run([tools["blender"], "-b", camera, "-a"], check=True, timeout=120)
 for frame_number, reference in [(1001, expected), (1002, expected[::-1])]:
     samples = read_samples(f"camera-linear.{frame_number}.exr")
     np.testing.assert_allclose(samples, reference, atol=0.003, rtol=0)
@@ -65,15 +68,19 @@ movie_command = [tools["ffmpeg"], "-v", "error", "-f", "rawvideo", "-pixel_forma
                  "-frames:v", "2", "-c:v", "ffv1"]
 one_frame = np.rint(frame / 257).astype(np.uint8)
 clip = one_frame.tobytes() + one_frame[:, ::-1, :].tobytes()
-subprocess.run([*movie_command, "-pix_fmt", "bgr0", "log-rgb.mkv"], input=clip, check=True, timeout=60)
-subprocess.run([*builder, "log-rgb.mkv", "camera-movie.blend", "--input-space", "sony-slog3-cine",
-                "--output", "camera-movie.####"], check=True, timeout=120)
-subprocess.run([tools["blender"], "-b", "camera-movie.blend", "-a"], check=True, timeout=120)
+movie_source = project / "log-rgb.mkv"
+movie_scene = project / "camera-movie.blend"
+subprocess.run([*movie_command, "-pix_fmt", "bgr0", movie_source], input=clip, check=True, timeout=60)
+subprocess.run([*builder, movie_source, movie_scene, "--input-space", "sony-slog3-cine",
+                "--output", project / "camera-movie.####"], check=True, timeout=120)
+subprocess.run([tools["blender"], "-b", movie_scene, "-a"], check=True, timeout=120)
 for frame_number, reference in [(1, expected), (2, expected[::-1])]:
     np.testing.assert_allclose(read_samples(f"camera-movie.{frame_number:04d}.exr"), reference, atol=0.025, rtol=0)
 
-subprocess.run([*movie_command, "-pix_fmt", "yuv420p", "log-untagged.mkv"], input=clip, check=True, timeout=60)
-rejected = subprocess.run([*builder, "log-untagged.mkv", "untagged.blend", "--input-space", "sony-slog3-cine",
-                           "--output", "untagged.####"], capture_output=True, text=True, timeout=120)
+untagged_source = project / "log-untagged.mkv"
+untagged_scene = project / "untagged.blend"
+subprocess.run([*movie_command, "-pix_fmt", "yuv420p", untagged_source], input=clip, check=True, timeout=60)
+rejected = subprocess.run([*builder, untagged_source, untagged_scene, "--input-space", "sony-slog3-cine",
+                           "--output", project / "untagged.####"], capture_output=True, text=True, timeout=120)
 assert rejected.returncode and "in_color_matrix" in rejected.stdout + rejected.stderr
-assert not Path("untagged.blend").exists()
+assert not untagged_scene.exists()

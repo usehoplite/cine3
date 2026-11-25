@@ -196,13 +196,15 @@ def smoke(project):
     with Image.open(fixture) as portrait:
         plate = portrait.convert("RGB")
     plate.paste((128, 128, 128), (0, 0, 24, 24))
-    plate.save(project / "plate.png")
+    plate_path = project / "plate.png"
+    plate.save(plate_path)
     saved = project / "progress/balance-v001.blend"
     run(renderer, "-b", "--factory-startup", "--python-exit-code", "1", "-P", recipe, "--",
-        "plate.png", saved, "--input-space", "sRGB", "--gains", "1.15", "1.0", "0.85",
-        "--frames", "2", "--format", "PNG", "--output", "grade.####", cwd=project)
-    run(renderer, "-b", saved, "-f", "1", cwd=project)
+        plate_path, saved, "--input-space", "sRGB", "--gains", "1.15", "1.0", "0.85",
+        "--frames", "2", "--format", "PNG", "--output", project / "grade.####", cwd=project)
     assert saved.is_file(), saved
+    run(*bootstrap, "-b", saved.relative_to(project), "-f", "1", cwd=project,
+        env={**os.environ, "PWD": str(Path(__file__).resolve().parent)})
     with Image.open(project / "grade.0001.png") as image:
         assert image.size == plate.size, image.size
         rgb = image.convert("RGB")
@@ -235,4 +237,4 @@ def smoke(project):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="cine3 project ", dir=os.environ["RUNNER_TEMP"]) as directory:
-        smoke(Path(directory))
+        smoke(Path(directory).resolve())

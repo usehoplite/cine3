@@ -78,9 +78,7 @@ The chart scripts calculate gains and matrix coefficients in ACEScg. Bracket the
 **Precedence and cooperation**
 - This skill owns physical neutrality and colour accuracy of the baseline, in linear light.
 - natural-skin-tones Pass 1 only trims exposure and tiny residuals; it doesn't re-do WB.
-- The look skill owns all intentional colour. Joker's fluorescent green, Marty Supreme's
-  tungsten warmth, BR2049's orange world and Artificial's "85" warmth are added by the look on
-  top of this baseline. Never bake style into these nodes; never "correct away" colour the look
+- The look skill owns intentional colour. Marty Supreme’s tungsten warmth and Artificial’s "85" warmth are added on top of this baseline. Never bake style into these nodes; never "correct away" colour the look
   adds on purpose.
 - Motivated secondary sources stay true: with the card under the key light, windows, practicals
   and spill keep their real relative colour. That is realism.
@@ -90,8 +88,6 @@ The chart scripts calculate gains and matrix coefficients in ACEScg. Bracket the
 | artificial-look-blender | Neutral, accurate key; look adds warmth |
 | marty-supreme-look-blender | Neutral on the tungsten key; windows stay blue; look adds pushed-film colour |
 | you-can-see-everything-look-blender | Neutral or partially adapted; look stays minimal |
-| joker-look | Neutral key; look re-adds the off-colour fluorescent cast |
-| blade-runner-2049-look | Neutral baseline; look pushes the world hue |
 | none | Neutral, accurate, adaptation as judged |
 
 ## Step 1: Find both card moments
@@ -138,9 +134,11 @@ frames and very dark patches. Also inspect the original recording for a flat-top
 a sensor channel can clip below the file's maximum code value.
 
 **Measure and apply in Blender (linear ACEScg):**
-1. View the OCIO input output (ACEScg) on a WB frame, before WB_Card.
-2. Sample an area of the grey patch (area sampling if your build supports it; otherwise
-   several points averaged) on several frames; average.
+1. Name the Linear Rec.709 → ACEScg conversion `To ACEScg`. Connect a Multiply-mode Mix Color node named `WB_Card` immediately after it. Its factor is 1 and the initial RGB multipliers are (1, 1, 1).
+2. Probe a grey rectangle on each steady frame with the [Blender inspection helper](../blender-inspection/SKILL.md). Supply the checkpoint, actual frame and crop. The RGB `mean_off` fields measure the uncorrected ACEScg samples and `mean_on` measures the applied gains. Average over the steady frame range.
+   ```sh
+   python .agents/skills/blender-inspection/scripts/compare_node.py progress/shot-v001.blend WB_Card 81 progress/card-f81 --crop 320 180 64 64
+   ```
 3. Gains: gR = G/R, gG = 1, gB = G/B. Keep brightness with ACEScg luminance weights
    (0.2722, 0.6741, 0.0537):
    k = (0.2722R + 0.6741G + 0.0537B) / (0.2722R·gR + 0.6741G + 0.0537B·gB)
@@ -150,8 +148,7 @@ a sensor channel can clip below the file's maximum code value.
 ## Step 3: Colour accuracy (from the colour moment)
 
 ### Option A: Classic 24 matrix (Passport Video 2)
-1. Render the colour frames from Blender **after WB_Card**, still in linear ACEScg, as float EXR
-   or 32-bit float TIFF (no look, no output transform).
+1. Save float EXRs from the WB_Card output on the steady colour frames, before any subsequent nodes. The inspection probe above writes `on.exr` with the native, white-balanced ACEScg channel values. Use these files as inputs to the fit. Record the stored primaries with the measurements.
 2. Get the official Classic 24 reference file for your chart's formulation. Export its
    D50 CIELAB values to a CSV with the header `patch,L,a,b` and patch numbers 1–24
    (row 1 dark skin to bluish green, row 4 white to black). If you cannot verify the
