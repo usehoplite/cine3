@@ -2,7 +2,9 @@
 
 Initialize a fresh directory for each project. Open that directory in Codex and describe the result you want. Read `progress/status.md` when starting or resuming.
 
-Use the skill examples to build an original Blender compositor graph for the shot. Create nodes and checkpoints as the requested work needs them. Inspect the source and reference frames before choosing controls or parameter values. Use Blender for camera transforms, color-gamut changes, looks, LUTs, tone curves, grain, masks and animation. FFmpeg may decode with the source matrix and range, resize, convert pixel formats, dither, tag, encode and mux. Use FFprobe and FFplay for stream inspection and playback.
+Aim for the requested picture, a grade someone can reopen and edit, and a delivery that matches the intended frame range and color. Blender is the grading workspace because its compositor, sequencer, scenes and Python API keep creative decisions editable in a single checkpoint. Choose the workspace, nodes, engine, device and scripts that suit the shot. Start from a reference frame, an existing scene, a skill example or your own graph.
+
+Use the full native tools. FFmpeg is particularly useful for media I/O, scopes, audio and encoding, FFprobe for stream and frame metadata, and FFplay for playback. OpenImageIO and NumPy can measure the actual pixel values, and Graphviz can show how a complex grade is wired. The bundled scripts are worked examples and shortcuts. Adapt them or call the underlying tools directly when the brief needs a different approach.
 
 Work from the initialized project directory. Read `.cine3/tools.json` for absolute executable paths. Activate `. ./.cine3/activate` in a POSIX shell or `. .\.cine3\activate.ps1` in Windows PowerShell. Pass media, scripts and numbered `.blend` checkpoints as paths. Keep checkpoints, review frames and graph or scope captures in `progress/`. Record source paths, frame range and rate, input space, view transform, output encoding, measurements and next action in `progress/status.md`.
 
@@ -10,9 +12,9 @@ Work from the initialized project directory. Read `.cine3/tools.json` for absolu
 
 Probe each clip’s timing, color tags and source matrix/range. Confirm missing tags from the camera settings or a known reference. Render only the requested versions, resolutions and formats. Size the shot before adding delivery-resolution grain.
 
-Before a full render, inspect Blender’s RNA or manual for the controls you change. Save a checkpoint and measure a representative frame with each changed stage enabled and bypassed, including group branches and the final curve. Record the node, frame, patch and expected versus measured change. Use float EXR for scene-linear measurements and high-depth RGB TIFF for display-signal measurements. Inspect an early and a late frame for animated effects.
+Before an expensive render, choose evidence that answers the shot’s main questions. For a new tone curve, compare highlight separation with the curve enabled and bypassed. For skin or a camera match, compare the same patch under the same view. For animated grain or a tracked mask, inspect motion. Blender’s RNA and manual explain unfamiliar controls. Float EXR retains scene-linear excursions and high-depth RGB TIFF retains display-signal precision. Record the checkpoint, frame, patch and what changed.
 
-Encode ten representative frames using the actual delivery settings, or the whole clip if shorter. Check the decoded picture, frame count, dimensions, timing, audio, range, matrix, transfer and primaries before the full encode.
+For an encoded delivery, ten representative frames with the actual settings make a quick first check. Choose a longer passage when a cut, motion or audio sync is the question. Compare the decoded picture with the intended master and check dimensions, timing, audio and color tags before the full encode.
 
 ## Cine3 skill index
 

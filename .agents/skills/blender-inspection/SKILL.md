@@ -5,7 +5,7 @@ description: Inspect a Blender compositor checkpoint, compare a node with its by
 
 # Inspect a Blender shot
 
-Open the checkpoint in the Compositing workspace. Connect the output you want to a Viewer node and select Viewer Node in the Image Editor. For scopes, display the review frame in the Video Sequencer’s Preview and select Histogram, Luma Waveform, RGB Parade or Chroma Vectorscope. Use Window → Save Screenshot to keep the editor layout with the checkpoint. [Blender preview scopes](https://docs.blender.org/manual/en/4.5/editors/video_sequencer/preview/display/display_mode.html)
+Decide what evidence answers the shot question. Use visual playback for motion and cuts, scopes for distribution, or floating-point samples for a particular correction. In the Compositing workspace, open the checkpoint. Connect the output you want to a Viewer node and select Viewer Node in the Image Editor. For scopes, display the review frame in the Video Sequencer’s Preview and select Histogram, Luma Waveform, RGB Parade or Chroma Vectorscope. Use Window → Save Screenshot to keep the editor layout with the checkpoint. [Blender preview scopes](https://docs.blender.org/manual/en/4.5/editors/video_sequencer/preview/display/display_mode.html)
 
 ## Measure a node
 
@@ -15,11 +15,11 @@ Run the project measurement Python from the activated shell. Give the saved chec
 python .agents/skills/blender-inspection/scripts/compare_node.py progress/look-v001.blend Balance 81 progress/balance-f81 --tap Delivery --crop 320 180 64 64
 ```
 
-The probe opens a disposable Blender session, isolates the selected group instance, routes the tap to the render output and writes float EXRs with the stage enabled and muted. It saves per-channel means, RMS and maximum absolute differences in `comparison.json`. Check the node’s internal bypass wiring when it has multiple image inputs. For a source or generator with no passthrough, compare its downstream mix. Choose a patch where the change should register, then check a protected patch such as skin. Record predicted direction, measured change and tap in `progress/status.md`.
+The probe opens a disposable Blender session, isolates the selected group instance, routes the tap to the render output and writes float EXRs with the stage enabled and muted. It saves per-channel means, RMS and maximum absolute differences in `comparison.json`. Check the node’s internal bypass wiring when it has multiple image inputs. For a source or generator with no passthrough, compare its downstream mix, or route before/after sockets to File Output in a disposable scene copy. For multiple views or passes, select the corresponding EXR channels separately. Choose a patch where the change should register, then check a protected patch such as skin. Record predicted direction, measured change and tap in `progress/status.md`.
 
 ## Measure a patch
 
-Crop coordinates are file pixels from the upper left. Node probes use the checkpoint's render dimensions. Use an opaque patch from a single-layer float EXR or a high-depth RGB TIFF and record the tap, working primaries and transfer. OpenImageIO reads the stored sample precision. The following measures a neutral or skin patch in a display-encoded Rec.709-primary frame.
+Crop coordinates are file pixels from the upper left. Node probes use the checkpoint's render dimensions. For this meter, choose an opaque patch from a single-layer float EXR or high-depth RGB image and record the tap, working primaries and transfer. For a tracked, irregular or translucent region, use a Blender mask as weights and sample the intended channels with NumPy and OpenImageIO. For a different working space, derive luminance from its primaries or meter its actual display transform. OpenImageIO reads the stored sample precision. The following measures a neutral or skin patch in a display-encoded Rec.709-primary frame.
 
 ```sh
 python .agents/skills/blender-inspection/scripts/patch_meter.py progress/grade.0081.tif --crop 320 180 64 64 --space encoded-rec709
@@ -44,4 +44,4 @@ Time a representative section with one worker and again with the intended concur
 python .agents/skills/blender-inspection/scripts/render_chunks.py progress/look-v004.blend 1001 1100 progress/frames-v004 --workers 4
 ```
 
-Give an inclusive scene range and a fresh directory. The command writes `frame.######` using the checkpoint’s image format, verifies every expected frame and exits with an error if a worker fails. Completed frames remain in the directory. Use native Blender rendering for movie output, multiview or graphs with auxiliary File Output nodes.
+Give an inclusive scene range and a fresh directory. The command writes `frame.######` using the checkpoint’s image format, verifies every expected frame and exits with an error if a worker fails. Completed frames remain in the directory. Movie output, multiview and auxiliary File Output nodes work through Blender’s ordinary render command, such as `blender -b progress/look-v004.blend -a`. For a scene with simulations or other dependencies between frames, bake the state or render it sequentially.

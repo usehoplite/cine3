@@ -84,3 +84,6 @@ rejected = subprocess.run([*builder, untagged_source, untagged_scene, "--input-s
                            "--output", project / "untagged.####"], capture_output=True, text=True, timeout=120)
 assert rejected.returncode and "in_color_matrix" in rejected.stdout + rejected.stderr
 assert not untagged_scene.exists()
+subprocess.run([*builder, untagged_source, untagged_scene, "--input-space", "sony-slog3-cine",
+                "--allow-untagged-movie", "--output", project / "untagged.####"], check=True, timeout=120)
+assert untagged_scene.stat().st_size > 1024

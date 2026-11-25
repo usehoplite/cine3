@@ -23,35 +23,27 @@ description: Build a Marty Supreme inspired pushed 35mm period grade in the Blen
 - Graded by **Yvan Lucas** at Company 3 (supervising color), with additional color by
   Diego Orkiz. Released in Dolby Vision.
 
-**Not documented:** the specific grade settings, LUTs or printing choices. **All grade steps
-and palettes below are approximations.** Never present them as the film's recipe.
+The production references establish the stock, lenses and lighting approach. The palette and compositor choices below are interpretations for incoming footage. Lens geometry, smoke and the direction of the key light belong to the photographed scene.
 
-**What post can and cannot do.** Post can emulate pushed 500T color, contrast, grain and
-halation, warm/cool separation, and the scope frame. Post **cannot** create real anamorphic
-optics (oval bokeh, breathing, edge falloff, natural flares), real smoke, long-lens
-compression, period production design, or light from below that wasn't there. Assess and tell
-the user honestly.
+## End result
 
-## Prepare the shot
+Let each location have its own light. The shoe shop can carry a warm painterly face against a blue window. A dark parlor can hold warm tables, unusually deep corners, haze and stronger grain. Open daylight can feel cleaner and less pushed. Within a location, the face, wardrobe and key light should carry across cuts. Use [natural skin tones](../natural-skin-tones/SKILL.md) whenever people appear.
 
-Use the [Blender grading examples](../blender-grading/SKILL.md) with the measured camera transform and timeline rate. Review the card moments and preserve the key light's relation to daylight outside. The [Artificial look skill](../artificial-look-blender/SKILL.md) documents an explicit camera decode when a matrix tag is missing. Preserve timecode and source audio. For people, apply [natural skin tones](../natural-skin-tones/SKILL.md) to the global balance and any small tracked corrections before the shared look.
+## Techniques to draw on
 
-## Build MartyLook
+| Visual goal | Blender options and starting points |
+| --- | --- |
+| Warm interior against cool exterior | Exposure or Color Balance in scene-linear RGB can set the interior key while keeping daylight blue. A soft local adjustment can recover separation on a particular window or face. [Blender grading](../blender-grading/SKILL.md) |
+| Pushed density with textured faces | One option is RGB Curves in AgX Log, with middle grey around 0.40, slightly steeper mids and a softer upper slope. A midtone saturation trial around 1.1–1.2 can deepen red wardrobe while preserving variation in cheeks. Return to linear after temporary log work. Compare the complete push and shoulder together on bright windows. |
+| Warm practicals in haze | A narrow warm halo at an existing lamp edge, or a broader, low-strength blur on visible smoke, can suggest scattering while keeping separation between the room and the face. [Editable halation and shoulder examples](../artificial-look-blender/SKILL.md) |
+| Scope framing | If scope is requested, 3840×1608 from UHD or 1920×804 from HD approximates 2.39:1. A fixed translation can keep eyes and headroom composed through the action. Use the requested delivery aspect. |
+| Pushed-stock texture | Original noise can already supply character. An animated grain branch at final dimensions can deepen the texture in a dark parlor or ease it outdoors. Inspect moving cheeks and smooth haze in the delivered size. [Film grain](../artificial-look-blender/SKILL.md) · [Substantial unwanted chroma noise](../fx3-chroma-noise/SKILL.md) |
 
-Work shot by shot against a hero still for each lighting setup. Store the following native compositor nodes as a group and link that group across shots. Keep shot matching, cast repair and any soft face shaping outside it.
+A reference still for each lighting setup can anchor the scene match. A shared group can carry a successful finish across a sequence while individual shots keep their own exposure and cast controls. A short rendered comparison is useful for assessing the hardest cut, the strongest practical and the most prominent face. [Blender inspection](../blender-inspection/SKILL.md) · [Delivery](../ffmpeg-media/SKILL.md)
 
-1. Balance in scene-linear Rec.709 with Exposure and Color Balance on the interior key. In the shop, preserve blue daylight beyond the windows. In the parlor keep darkness around the warm tables. The open daylight finale can carry less push and grain.
-2. Convert Linear Rec.709 to AgX Log using Convert Color Space for the negative-style shaping. With RGB Curves, anchor the neutral middle grey near AgX Log 0.40. Steepen the mids gently, keep deep faces textured, and round bright windows into the shoulder. Expose curve factor as Push Strength. Shape warm mids and cool lower shadows with channel curves. Use Hue Saturation Value on the mids (start at 1.1–1.2 saturation). Taper the effect toward practicals and skin that tends orange, and retain clean window blue and rich reds.
-3. Return to Linear Rec.709. Add the individual Halation stage from [Artificial 35](../artificial-look-blender/SKILL.md) and adjust Halation Mix and Radius on a lamp edge. For visibly smoky parlors only, add a broad second highlight blur at low factor to suggest scattered light. Keep face texture and black separation.
-4. Use the Output Curve stage or a separately measured film shoulder. Look at the combined contrast after the push and output curves. With those stages use Rec.1886 / Standard for the final SDR display encoding.
-5. For requested scope framing, translate and crop statically before grain. UHD 3840×2160 allows a 3840×1608 crop, HD 1920×1080 a 1920×804 crop. Check eye and head placement through the shot. Leave aspect ratio at the requested delivery size.
-6. Add the Film Grain stage at final size. Increase its size or strength for pushed-stock texture in dark parlors and ease it in daylight. Inspect moving faces at 100% and retain intentional source texture. For substantial distracting colour speckle, consult [FX3 chroma noise](../fx3-chroma-noise/SKILL.md) before balancing.
+## Reference swatches
 
-## Check the sequence
-
-Compare lit cheeks, unlit face detail, window blue, wardrobe reds, lamp edges and haze gradients in each scene against its hero frame. Check fronts of faces before warming a room further. Capture representative frames and stage-bypass measurements, then preflight ten frames of the requested encode with grain and smoke in motion. [Blender inspection](../blender-inspection/SKILL.md) · [Delivery](../ffmpeg-media/SKILL.md)
-
-## Starting palette (approximation, display-referred Rec.709)
+These display-referred Rec.709 swatches illustrate how the worlds can differ. Choose the face, blacks and highlights from the light and the subject.
 
 | World | Shadows | Skin | Highlights | Accent |
 |---|---|---|---|---|

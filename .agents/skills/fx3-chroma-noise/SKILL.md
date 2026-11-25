@@ -5,15 +5,17 @@ description: Diagnose substantial unwanted colour speckle or shadow blotches in 
 
 # FX3 chroma noise in Blender
 
-At native resolution, compare a moving face, a dark flat surface, a saturated edge and a brighter neutral patch. Play several frames. Coloured dots that dance or blotches that wander call for chroma cleanup. Grey speckle can supply useful texture. A stable magenta shadow needs balance, stepped gradients need gentle handling and square motion-dependent blocks point to compression. Under tungsten, inspect the blue channel independently before choosing a filter radius.
+The goal is to reduce distracting colour variation while keeping the detail and camera texture that belong to the shot. At native resolution, a moving face, a dark wall and a saturated edge can distinguish chroma speckle from useful surface detail. Coloured dots that dance or blotches that wander may respond to selective cleanup. Grey speckle can supply useful texture. A stable magenta shadow needs balance, stepped gradients need gentle handling and square motion-dependent blocks point to compression. Under tungsten, inspect the blue channel independently before choosing a filter radius.
 
 ## Preserve the original camera signal
 
-Keep the source and use the [Blender grading skill](../blender-grading/SKILL.md) to establish matrix, range, transfer and primaries. For an opaque log plate, place cleanup between the Non-Color Image node and the editable camera transform. On a linear source, work in a named, reversible log space for the filter and return to linear afterward. Decode an intra-frame working sequence only when seeking, matrix metadata or frame-accurate sampling requires it.
+Keep the source and use the [Blender grading skill](../blender-grading/SKILL.md) to establish matrix, range, transfer and primaries. For an opaque log plate, the example below works between the Non-Color Image node and the camera transform, before exposure and saturation can amplify noise. On a linear source, a named reversible log space offers a similar working domain. An intra-frame sequence can simplify seeking or allow an explicit matrix decode.
 
-Save the original branch alongside the cleaned one. Apply exposure, white balance and other shot corrections downstream. Compare the branches through the same camera transform and view, and inspect the original encoded values when deciding where the shadow mask should open.
+Keeping access to the original makes A/B comparisons easy. Judge the original and cleaned branches through a common transform and view. A sampled shadow and midtone in the branch’s actual encoding can guide a luma key.
 
-## Build a chroma-only branch
+## Example spatial filter
+
+This native compositor approach leaves luma connected directly while reducing spatial variation in chroma. Adapt the channels, mask and filter to the evidence in the shot.
 
 1. Add matching **Separate Color** and **Combine Color** compositor nodes. Set both to YCbCr and ITU 709. This pair separates camera RGB codes for filtering. Wire the four sockets in order through unchanged first and compare the difference against the original. The pair's Y output includes its own scale and offset. Sample that socket directly when setting shadow thresholds.
 2. Keep Y and alpha connected directly. Route Cb and Cr through separate Gaussian Blur nodes, beginning around 2–6 pixels at UHD, smaller at HD. If blur spreads colour across a distinct edge, use Bilateral Blur on the affected chroma channel with the untouched Y as its Determinator. Set its Size and Threshold from the patch and edge preview. Give Cb a larger radius than Cr only when the blue channel warrants it.
@@ -47,7 +49,7 @@ clean = combine.outputs["Image"]
 
 For a locked-off wall with no motion, adjacent frames can reduce remaining low-frequency blotches. Duplicate the Image node with the same source and frame mapping. Offset the duplicates by one source frame on either side, average only their chroma with the current chroma, and mask to the static wall. Bypass this branch at cuts, at the first/last source frame, on moving hair or faces, and anywhere a difference preview reveals motion. Spatial cleanup is sufficient for many shots.
 
-A persistent broad cast belongs after the camera transform. Use Color Balance on a feathered shadow branch and monitor the surrounding neutral and skin. Check every processed face against the [natural skin tones skill](../natural-skin-tones/SKILL.md). Preserve pore detail, sheen and intentional shadow colour.
+For a persistent broad cast, a balance correction can be more effective than a blur. Color Balance on a feathered shadow branch is one way to control it while monitoring the surrounding neutral and skin. Check every processed face against the [natural skin tones skill](../natural-skin-tones/SKILL.md). Preserve pore detail, sheen and intentional shadow colour.
 
 ## Match texture to the look
 
@@ -58,4 +60,4 @@ A persistent broad cast belongs after the camera transform. Use Color Balance on
 | [You Can See Everything](../you-can-see-everything-look-blender/SKILL.md) | Preserve available-light texture and match distracting chroma differences across cameras. |
 | Other looks | Preserve requested source texture. If adding grain, place it at the requested delivery resolution after crop or reframe. |
 
-Compare the same patches with cleanup enabled and bypassed, recording mean colour and variation through the same Blender view. Play native-size frames across cuts to catch mask chatter, ghosting, banding and inconsistent texture. Check skin and gradients again after a ten-frame trial encode. [Blender inspection](../blender-inspection/SKILL.md)
+A successful cleanup reduces chroma variation on a flat patch with little change in its average colour or luma texture. Playback across a cut can reveal mask chatter, ghosting, banding or inconsistent texture. An encode sample shows whether skin and gradients keep their character at delivery quality. [Blender inspection](../blender-inspection/SKILL.md)

@@ -14,31 +14,24 @@ description: Build a You Can See Everything inspired documentary finish in Blend
 - **4:3 frame**, chosen so the face, not the room, fills the picture.
 - Purely observational; shots held long after a moment seems finished.
 
-**Not documented:** colorist, LUT, grade notes, camera bodies, zoom brand. **The grade below
-is an approximation** built to fit the method. Never present it as the film's recipe.
+The available-light setup, observational coverage and face-driven composition are production references. The curve, saturation and palette suggestions below interpret them for new footage.
 
-**What post can and cannot do.** This look is mostly a *shooting method*. Post can deliver
-the naturalistic color, seamless multicam matching and the 4:3 frame. Post **cannot** remove
-added lighting, create long-lens compression, turn handheld into tripod work, or invent a
-second angle. Assess and tell the user honestly what the footage allows.
+## End result
 
-## Match the cameras
+An edit from a wide view to a tight face should feel like a change of angle within the same moment. The window, lamp or overcast sky should still explain the exposure and colour of the room. Retain the texture of dim interiors and the natural variation in each face. Follow [natural skin tones](../natural-skin-tones/SKILL.md) whenever people appear.
 
-Use the [Blender grading examples](../blender-grading/SKILL.md) with the measured timeline rate. Set the correct input transform for each body and profile. Preserve angle IDs, source timecode, frame counts and aligned audio. If decoding an RGB intermediate, establish matrix and range per camera. [Source decode example](../artificial-look-blender/SKILL.md)
+## Resources for matching and finishing
 
-For each room and lighting state, save a hero frame. Choose a moment when the wide and the two zoom angles see the same face and neutral surface. Set the hero angle's exposure on the face, preserve the direction and colour of the actual light, then compare the other angles under the same Blender view. Match exposure, neutral RGB balance, skin, and finally saturation. Save the per-camera correction as a node group outside the shared finish.
+- **Camera match.** Source transfer, primaries, matrix, range and presentation rate identify the starting point for each angle. A frame where both cameras see the same neutral and the same face makes differences in exposure, tint, skin and saturation easier to separate. Compare the angles under the same Blender view. Timecode, IDs and audio help maintain sync through a conform. [Blender grading](../blender-grading/SKILL.md) · [Camera decode example](../artificial-look-blender/SKILL.md)
+- **Available light.** A small exposure or balance move can match an angle while retaining the fall-off from a window or lamp. A feathered Movie Clip Editor mask or Hue Correct adjustment offers local control over an isolated screen or wall reflection. A cheek, a nearby neutral and the same stretch of wall through a cut are useful references.
+- **Quiet contrast.** A modest RGB Curves adjustment in AgX Log can keep shadow texture visible and round the transition into a bright window. A saturation trial around 0.90–0.95 may ease over-coloured interiors. With this approach, convert back to linear and choose the view for the actual delivery. Rec.1886 / Standard is one option for gamma-2.4 SDR.
+- **Framing.** If 4:3 is requested, UHD cropped to 2880×2160 or HD to 1440×1080 gives a full-height frame. Horizontal placement can set the face in relation to nearby hands or other people and preserve a held composition. Pillarboxing suits a required 16:9 container.
+- **Texture.** Available-light camera noise can belong to this look. Where neighbouring cameras cut poorly together, selective chroma cleanup or a small common grain layer at delivery resolution may help. Check unlit skin, dark walls and real movement as well as the still. [Chroma cleanup](../fx3-chroma-noise/SKILL.md) · [Grain example](../artificial-look-blender/SKILL.md)
+- **Continuity.** Adjacent frames across a cut reveal a shifting complexion, a disappearing shadow or a tight shot that suddenly feels graded. Scopes, side-by-side stills and playback with audio are complementary ways to judge the delivered sequence. [Blender inspection](../blender-inspection/SKILL.md) · [Delivery](../ffmpeg-media/SKILL.md)
 
-Use a feathered, tracked Mask and small Color Balance or Hue Correct adjustment for spill from a screen or painted wall. Do this after the global match and before the look. Measure the same cheek, forehead and nearby neutral on every angle. Check texture in the shadows and warmth under a lamp. Always follow [natural skin tones](../natural-skin-tones/SKILL.md).
+## Reference swatches
 
-## Build the shared finish
-
-- Group the finish as SeeEverythingLook and use the same group on every angle. Add Convert Color Space to enter AgX Log from Linear Rec.709 for an RGB Curves node with a gentle contrast curve. Keep the lower slope open and round the bright lamp and window transitions. Add Hue Saturation Value with saturation around 0.90–0.95 and convert back to Linear Rec.709. Monitor highlights on the SDR view and adjust the shared shoulder to place them inside the output range.
-- Use Rec.1886 / Standard for a gamma-2.4 SDR finish. When the result lands too grey, compare the natural curve, scene exposure and saturation against the hero angle before adding isolated face colour. Keep true skin variation in warmth and shadow.
-- For a requested 4:3 frame crop UHD to 2880×2160 or HD to 1440×1080. Translate horizontally per shot to keep faces and action composed throughout. Use a fixed framing position per held shot. Pillarbox only for a required 16:9 container.
-- Retain available-light camera texture. When different cameras need a little common grain, use the [Film Grain stage](../artificial-look-blender/SKILL.md) at delivery resolution with a low Grain Mix and a fine size. Check any [chroma cleanup](../fx3-chroma-noise/SKILL.md) on unlit skin and the dark walls.
-- Render test frames across every cut and compare adjacent angles on waveform, vectorscope and in motion. Check open shadows, steady framing, clean windows, audio sync and count through the final encode. [Blender inspection](../blender-inspection/SKILL.md) · [Delivery](../ffmpeg-media/SKILL.md)
-
-## Starting palette (approximation, display-referred Rec.709)
+These display-referred Rec.709 examples show plausible lighting relationships. Let the actual room and the people photographed determine the grade.
 
 | Situation | Shadows | Skin | Highlights |
 |---|---|---|---|

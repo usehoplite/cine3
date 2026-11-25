@@ -98,7 +98,7 @@ def check_encode_preflight(project, native):
         assert all(info.get(key) == value for key, value in tags.items()), info
 
 
-def save_inspection(project, native):
+def save_inspection(project, native, fixture):
     directory = Path(os.environ["RUNNER_TEMP"]) / "cine3-inspection"
     directory.mkdir()
     frame = directory / "graded-portrait.png"
@@ -110,6 +110,23 @@ def save_inspection(project, native):
         "-frames:v", "1", "-threads", "1", parade, cwd=project)
     with Image.open(parade) as image:
         assert image.convert("L").entropy() > 0.1
+
+    demo = directory / "portrait"
+    demo.mkdir()
+    source = demo / "portrait.png"
+    shutil.copyfile(fixture, source)
+    grading = project / ".agents/skills/blender-grading"
+    baseline = project / "progress/portrait-v001.blend"
+    run(native["blender"], "-b", "--factory-startup", "--python-exit-code", "1",
+        "-P", grading / "scripts/grade.py", "--", source, baseline, "--input-space", "sRGB",
+        "--display", "sRGB", "--format", "PNG", "--output", project / "progress/portrait.####", cwd=project)
+    run(native["blender"], "-b", baseline, "--python-exit-code", "1",
+        "-P", grading / "examples/portrait.py", "--", demo, cwd=project)
+    assert (demo / "portrait-v002.blend").stat().st_size > 1024
+    with Image.open(source) as image, Image.open(demo / "balanced.png") as balanced, Image.open(demo / "graded.png") as graded:
+        assert image.size == balanced.size == graded.size
+        assert balanced.convert("L").entropy() > 1 and graded.convert("L").entropy() > 1
+        assert balanced.convert("RGB").tobytes() != graded.convert("RGB").tobytes()
 
 
 def smoke(project):
@@ -224,7 +241,7 @@ def smoke(project):
     analysis = Path(__file__).with_name("image_statistics.py").resolve()
     run(native["python"], analysis, saved, cwd=project)
     if sys.platform == "linux":
-        save_inspection(project, native)
+        save_inspection(project, native, fixture)
         check_encode_preflight(project, native)
     media_tools(project, native)
     check_look(project, renderer)

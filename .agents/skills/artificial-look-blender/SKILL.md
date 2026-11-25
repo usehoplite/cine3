@@ -5,28 +5,26 @@ description: Build the Artificial look in Blender when the user requests Artific
 
 # Artificial 35 in Blender
 
-Build each stage directly in the shot’s Blender compositor. Warm negative and print curves, soft shoulder, cream whites, edge halation and animated shadow-weighted grain approximate a film finish for office daylight, glass and screens. The stock, print and grading parameters are creative choices for the supplied footage.
+For a requested Artificial finish, look for warm, textured faces against glass and cream office whites, rich accents, gentle roll-off on screens, a trace of red-orange around bright edges and grain that moves like film. The reference and the footage determine how visible each quality should be. The Blender groups below offer one editable interpretation.
 
-## Prepare the plate
+## Source and colour references
 
-Probe the clip's frame rate, pixel dimensions, sample range, Y′CbCr matrix, camera transfer and camera primaries. Review the opening 15 seconds for a white balance card and separate colour target. Follow [colour](../colour/SKILL.md) when a chart appears and [natural skin tones](../natural-skin-tones/SKILL.md) whenever people appear.
+Frame rate, pixel dimensions, camera transfer and primaries, Y′CbCr matrix and sample range establish the input to the look. The opening frames can carry a white balance card and a separate colour target. Follow [colour](../colour/SKILL.md) when a chart appears and [natural skin tones](../natural-skin-tones/SKILL.md) whenever people appear.
 
-For a clip with reliable direct decoding, build the shot using the [Blender grading examples](../blender-grading/SKILL.md). For a missing or suspect matrix tag, verify the camera recording format and range from recording settings or a reference decode. If they establish **BT.709 Y′CbCr, full range**, this command makes a full-range RGB log working sequence. Set the matrix and range to match other verified recordings. Add the requested scale inside this filter if the working sequence should be smaller. Preserve presentation order, source timecode and audio mapping. Estimate storage from a short sample before decoding the whole clip.
+The [Blender grading examples](../blender-grading/SKILL.md) cover direct movie decoding and image sequences. For a missing or suspect matrix tag, verify the camera recording format and range from recording settings or a reference decode. If they establish **BT.709 Y′CbCr, full range**, this command makes a full-range RGB log working sequence. Set the matrix and range to match other verified recordings. Add the requested scale inside this filter if the working sequence should be smaller. Preserve presentation order, source timecode and audio mapping. Estimate storage from a short sample before decoding the whole clip.
 
 ```sh
 mkdir -p progress/log
 ffmpeg -n -i C0001.MP4 -map 0:v:0 -vf 'scale=in_color_matrix=bt709:in_range=full:out_range=full,format=rgb48le' -fps_mode passthrough progress/log/frame-%06d.tif
 ```
 
-BT.709 in this decode describes the Y′CbCr coefficients. The resulting RGB samples retain the camera gamut and transfer. For S-Log3/S-Gamut3.Cine, follow the `sony-slog3-cine` camera conversion example. Confirm the chart, skin and neutral patch readings before adding the look. Correct distracting screen spill or mixed-light casts upstream with a tracked feathered mask. Finish any crop and resize before the look so both halo and grain are generated at delivery resolution. [Camera inputs](../blender-grading/SKILL.md)
+BT.709 in this decode describes the Y′CbCr coefficients. The resulting RGB samples retain the camera gamut and transfer. The `sony-slog3-cine` example converts S-Log3/S-Gamut3.Cine to linear. Chart, neutral and skin patches help distinguish a camera-input issue from deliberate print warmth. A tracked feathered mask can handle local screen spill. Delivery-size framing lets you judge halo and grain in output pixels. [Camera inputs](../blender-grading/SKILL.md)
 
-## Work in the shot's Blender compositor
+## Optional compositor groups
 
 Use the image socket after the camera transform, shot match and delivery framing as `image` in the examples below. It carries scene-linear Rec.709 in Blender’s premultiplied representation. Keep highlight excursions above 1 for the halation branch. Make the stage choices and strengths from the reference frames for this shot.
 
-### Build the stages the shot needs
-
-The [Blender Python example](scripts/artificial.py) creates editable compositor groups with the native nodes described below. Import it in the shot’s Blender script to add an individual stage to your own graph. It accepts a premultiplied image socket, handles straight RGB and alpha internally, and returns a group with an Image output. Set width to the *actual* delivery width at 100% render scale.
+The [Blender Python example](scripts/artificial.py) creates editable compositor groups with the native nodes described below. Each group works on its own, or its internals can serve as a reference for a different graph. It accepts a premultiplied image socket, handles straight RGB and alpha internally, and returns a group with an Image output. Set width to the *actual* delivery width at 100% render scale.
 
 ```python
 import sys
@@ -64,9 +62,11 @@ For a shot that needs the complete response, `add_stage(tree, image, width=width
 
 **Film Grain** enters gamma-2.4 print density, adds zero-centred 4D noise, and returns to linear for the Blender view. Image Coordinates → Pixel ties the size to the output and Scene Time → Frame changes the seed for every frame. Grain Frequency begins at 1 per pixel at 1920 wide and 0.5 at 3840 wide. Lower values make coarser grain. The stage mixes a common noise component with independent colour noise and reduces amplitude in bright areas. Compare the standard deviation of the grain residual in **display code** on dark and light patches. Check cheeks and walls in motion and adjust Grain Mix against the actual encode. [Image coordinates](https://docs.blender.org/manual/en/4.5/compositing/types/input/image_coordinates.html)
 
-Connect the chosen final socket to Composite. For an SDR render of this display-linear print use display Rec.1886, Standard view, look None, exposure 0 and gamma 1. Save the editable shot checkpoint with a reference frame. Use float EXR for linear measurements. Encode ten representative frames with the delivery settings and inspect textures, whites and skin in motion. [Blender inspection](../blender-inspection/SKILL.md) · [Encode preflight](../ffmpeg-media/SKILL.md)
+For gamma-2.4 SDR, Rec.1886 / Standard with look None, exposure 0 and gamma 1 encodes the example’s display-linear print. A float EXR retains linear channel values for comparison. The delivered image should preserve detail in glass and screens, believable complexions under the warm print and moving grain at the intended viewing size. Comparing a short encode to a Blender review frame helps reveal texture lost to compression. [Blender inspection](../blender-inspection/SKILL.md) · [Encode preflight](../ffmpeg-media/SKILL.md)
 
-## Starting palette (approximation, display-referred Rec.709)
+## Reference swatches
+
+These display-referred Rec.709 examples illustrate separation between roles. Choose actual skin and white values from the subject and lighting.
 
 | Role | Hex |
 |---|---|

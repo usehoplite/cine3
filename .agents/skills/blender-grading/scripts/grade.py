@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from camera_nodes import CAMERAS, add_camera_input
 
 
-def movie_timing(source, fallback_frames):
+def movie_timing(source, fallback_frames, allow_untagged):
     tools = json.loads(Path(".cine3/tools.json").read_text(encoding="utf-8"))
     probe = subprocess.check_output([
         tools["ffprobe"], "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -23,7 +23,11 @@ def movie_timing(source, fallback_frames):
     is_rgb = stream["pix_fmt"].startswith(("rgb", "bgr", "gbr", "gray", "ya", "xyz"))
     if not is_rgb and (stream.get("color_space") in (None, "unknown", "unspecified")
                        or stream.get("color_range") not in ("pc", "tv")):
-        raise ValueError("Confirm the source matrix and range and decode TIFFs with explicit in_color_matrix and in_range")
+        message = "The YCbCr movie has an unspecified matrix or range"
+        if not allow_untagged:
+            raise ValueError(f"{message}. Decode RGB with verified in_color_matrix and in_range, "
+                             "or use --allow-untagged-movie to evaluate Blender's native decode.")
+        print(f"{message}. Using Blender's native decode for comparison with a source reference.", file=sys.stderr)
     count = stream.get("nb_frames", "")
     aspect = stream.get("sample_aspect_ratio", "")
     pixel_aspect = Fraction(aspect.replace(":", "/")) if aspect not in ("", "N/A", "0:1") else Fraction(1)
@@ -64,6 +68,7 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--input-space", required=True)
+    parser.add_argument("--allow-untagged-movie", action="store_true")
     parser.add_argument("--sequence", action="store_true")
     parser.add_argument("--frames", type=int)
     parser.add_argument("--start", type=int, default=1)
@@ -73,6 +78,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--format", choices=("OPEN_EXR", "TIFF", "PNG"), default="OPEN_EXR")
     parser.add_argument("--display", default="Rec.1886")
+    parser.add_argument("--view", default="Standard")
+    parser.add_argument("--device", choices=("CPU", "GPU"), default="CPU")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     source = args.source.resolve(strict=True)
     checkpoint = args.checkpoint.resolve()
@@ -95,7 +102,7 @@ def main():
         offset = sequence_offset(source, args.frames)
         image.source = "SEQUENCE"
     elif image.source == "MOVIE":
-        rate, count, aspect = movie_timing(source, image.frame_duration)
+        rate, count, aspect = movie_timing(source, image.frame_duration, args.allow_untagged_movie)
         if args.frames is not None and args.frames > count:
             parser.error("--frames exceeds the movie duration")
     count = args.frames if args.frames is not None else count
@@ -112,7 +119,7 @@ def main():
     scene.render.pixel_aspect_y = float(max(1 / aspect, 1))
     scene.render.use_sequencer = False
     scene.render.use_compositing = True
-    scene.render.compositor_device = "CPU"
+    scene.render.compositor_device = args.device
     scene.render.compositor_precision = "FULL"
     plate = tree.nodes.new("CompositorNodeImage")
     plate.name = "Plate"
@@ -132,7 +139,7 @@ def main():
     composite.location = (985, 0)
     tree.links.new(rgb, composite.inputs["Image"])
     scene.display_settings.display_device = args.display
-    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.view_transform = args.view
     scene.view_settings.look = "None"
     scene.render.dither_intensity = 0
     settings = scene.render.image_settings
