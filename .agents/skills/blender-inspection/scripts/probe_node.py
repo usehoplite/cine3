@@ -62,6 +62,7 @@ def main():
     parser.add_argument("frame", type=int)
     parser.add_argument("output", type=Path)
     parser.add_argument("--socket")
+    parser.add_argument("--single", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     scene = bpy.context.scene
     if not scene.use_nodes or not scene.node_tree:
@@ -74,9 +75,10 @@ def main():
     scene.frame_set(args.frame)
     tree = scene.node_tree
     remove_file_outputs(tree, set())
-    _, node = locate(tree, args.node)
-    if not node.outputs:
-        raise ValueError(f"{node.name} has no output to bypass")
+    if not args.single:
+        _, node = locate(tree, args.node)
+        if not node.outputs:
+            raise ValueError(f"{node.name} has no output to bypass")
     parents, tap = locate(tree, args.tap)
     socket = expose(parents, tap_socket(tap, args.socket))
     for previous in [n for n in tree.nodes if n.type == "COMPOSITE"]:
@@ -89,10 +91,11 @@ def main():
     scene.render.image_settings.exr_codec = "ZIP"
     scene.render.image_settings.color_management = "FOLLOW_SCENE"
     scene.render.use_file_extension = True
-    for state in ("on", "off"):
-        node.mute = state == "off"
-        if node.mute and not node.internal_links:
-            raise ValueError(f"{node.name} has no native bypass input; compare its incoming branch instead")
+    for state in ("tap",) if args.single else ("on", "off"):
+        if not args.single:
+            node.mute = state == "off"
+            if node.mute and not node.internal_links:
+                raise ValueError(f"{node.name} has no native bypass input; compare its incoming branch instead")
         filename = args.output / (state + ".exr")
         scene.render.filepath = str(filename)
         bpy.ops.render.render(write_still=True)

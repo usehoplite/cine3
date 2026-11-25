@@ -51,7 +51,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y libgl1-mesa-dri libglu1-mesa libxi6 libxrender1 libxkbcommon0
+          sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libglu1-mesa libxi6 libxrender1 libxkbcommon0
+          echo "LIBGL_ALWAYS_SOFTWARE=1" >> "$GITHUB_ENV"
+          echo "EGL_PLATFORM=surfaceless" >> "$GITHUB_ENV"
       - name: Fetch the NASA portrait from scikit-image
         shell: bash
         run: curl --fail --silent --show-error --location --retry 3 --output test/portrait.png https://raw.githubusercontent.com/scikit-image/scikit-image/e8a42ba85aaf5fd9322ef9ca51bc21063b22fcae/skimage/data/astronaut.png

@@ -18,6 +18,12 @@ ffprobe -v error -select_streams v:0 -read_intervals "10%+1" -show_frames -show_
 
 Match streams by index or type when the container contains several cameras, commentary tracks or attached artwork. Compare `time_base`, presentation timestamps, `avg_frame_rate` and `r_frame_rate` before choosing the timing of an extracted image sequence. Packet and decoded frame counts can differ. `-read_intervals` seeks to a nearby seek point. [FFprobe manual](https://ffmpeg.org/ffprobe.html)
 
+For an H.264 or HEVC source with a missing matrix, use the [source tag check](scripts/source_tags.py). For the confirmed full-range Sony example, the command below copies the compressed streams and sets the BT.709 matrix and full-range flag. It leaves unspecified transfer and primaries untagged. Use the returned source path when loading the plate in Blender. [Camera inputs](../blender-grading/references/color-management.md)
+
+```sh
+python .agents/skills/ffmpeg-media/scripts/source_tags.py C0091.MP4 progress/C0091_709.mp4 --range full
+```
+
 For log Y′CbCr inputs, establish the matrix and range from stream tags, camera settings or a verified reference. For Sony footage confirmed to use BT.709 matrix coefficients and full range, decode untouched log RGB as follows. Set `in_range=tv` for confirmed limited-range input. Record the evidence when a tag is missing. When using Cine3’s Blender camera group, load the decoded plates as Non-Color so the group receives the original log codes. [Camera inputs](../blender-grading/references/color-management.md)
 
 ```sh
@@ -38,29 +44,17 @@ For frame-accurate editorial decisions, use source PTS or decoded presentation o
 
 Use the actual timeline rate, first frame, resolution and stream mapping. Grade in the Blender compositor and size the image before applying grain. For each requested output, encode ten representative frames (the whole clip when shorter) with the production encoder settings. Prefer a section with texture, a bright edge and grain. Compare the decoded test against the graded sequence and check its stream and frame metadata before starting the full encode.
 
-This Bash example assumes full-range SDR RGB input mastered for a BT.1886 display with Rec.709 primaries at 24000/1001 fps and a limited-range H.264 delivery. It maps optional aligned audio from the source. Set the VBV maximum rate and buffer size for the actual delivery target. The values below illustrate a UHD web output. On Windows pass the same arguments as an array to the paths in `.cine3/tools.json`.
+Use the [FFmpeg encode script](scripts/encode_h264.py) from the project directory for a display-encoded, full-range RGB PNG or TIFF sequence. The frame numbers are inclusive. The default produces limited-range H.264 at 24000/1001 with Rec.709 primaries, matrix and transfer tags. FFmpeg converts to 12-bit 4:4:4 Y′CbCr, then applies Floyd–Steinberg error diffusion during the conversion to 8-bit 4:2:0. Use `--dither none` for rounded quantization. The example maps the first audio stream of the camera source, aligned to frame 1001. For a later section, set `--audio-offset` in seconds. Omit `--audio` for silent delivery. [FFmpeg colorspace filter](https://ffmpeg.org/ffmpeg-filters.html#colorspace)
 
-```bash
-video=(
-  -framerate 24000/1001 -start_number 1001 -i 'progress/graded.%04d.png'
-  -i source.mov -map 0:v:0 -map '1:a:0?'
-  -vf 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709'
-  -c:v libx264 -crf 18 -maxrate 100M -bufsize 200M
-  -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709
-  -c:a aac -movflags +faststart
-)
-ffmpeg -n "${video[@]}" -frames:v 10 -t 0.417083 progress/encode-test.mp4
-ffprobe -v error -count_frames -show_streams -show_format -of json progress/encode-test.mp4
+```sh
+python .agents/skills/ffmpeg-media/scripts/encode_h264.py "progress/graded.%04d.png" 1001 1010 progress/encode-test.mp4 --audio source.mov
 ffprobe -v error -select_streams v:0 -show_frames -show_entries frame=color_range,color_space,color_transfer,color_primaries -of json progress/encode-test.mp4
 ```
 
-Check the decoded frame count, dimensions, frame rate, profile, pixel format, range, matrix, transfer, primaries and audio against the request. The scale filter can lose color labels, so the example sets them on the converted frames and on the output stream. Tags describe the signal provided by the graph. For ProRes 422 HQ, use `prores_ks -profile:v 3` with `yuv422p10le`, the matching matrix/range and a MOV container. Let the ProRes profile determine the coding budget. Check the reported bitrate and estimated full-delivery size for either codec. A short sample's average bitrate can differ from the VBV maximum over a buffer interval.
+Compare the decoded test with the graded frames. Check dimensions, timing, sync and the tags reported for the H.264 stream. Use `--dither`, `--range`, `--transfer`, `--fps`, `--crf`, `--maxrate` and `--bufsize` to match the delivery. The transfer tag describes the supplied display signal. The encoder checks the stream tags, frame rate and count before publishing the MP4. Reuse the accepted settings for the full range.
 
-After accepting the test, reuse the same settings and set the duration for the requested frame range and aligned audio. For example, for 240 frames at 24000/1001 fps, run the following command.
-
-```bash
-ffmpeg -n "${video[@]}" -frames:v 240 -t 10.01 progress/review.mp4
-ffprobe -v error -count_frames -show_format -show_streams -of json progress/review.mp4
+```sh
+python .agents/skills/ffmpeg-media/scripts/encode_h264.py "progress/graded.%04d.png" 1001 1240 progress/review.mp4 --audio source.mov
 ```
 
-Record the command, test results and final frame count in `progress/status.md`. Render extra sizes or codecs only when requested. [Image sequence input](https://ffmpeg.org/ffmpeg-formats.html#image2-1) · [FFmpeg codec options](https://ffmpeg.org/ffmpeg-codecs.html) · [FFprobe documentation](https://ffmpeg.org/ffprobe.html)
+For ProRes 422 HQ, use native FFmpeg with `prores_ks -profile:v 3`, `yuv422p10le`, the matching matrix/range and a MOV container. Let the ProRes profile determine the coding budget. Record the encode settings, test results and final frame count in `progress/status.md`. [Image sequence input](https://ffmpeg.org/ffmpeg-formats.html#image2-1) · [FFmpeg codec options](https://ffmpeg.org/ffmpeg-codecs.html) · [FFprobe documentation](https://ffmpeg.org/ffprobe.html)
