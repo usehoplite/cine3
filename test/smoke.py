@@ -1,3 +1,4 @@
+import difflib
 import hashlib
 import json
 import os
@@ -9,6 +10,25 @@ from pathlib import Path
 
 from PIL import Image
 from package_files import skill_files
+
+
+def check_skills(project, phase):
+    skills = Path(__file__).resolve().parents[1] / ".agents/skills"
+    for source in skill_files(skills):
+        expected = source.read_bytes()
+        for home in (".agents/skills", ".claude/skills"):
+            installed = project / home / source.relative_to(skills)
+            actual = installed.read_bytes()
+            if expected != actual:
+                delta = difflib.unified_diff(
+                    expected.decode(errors="replace").splitlines(), actual.decode(errors="replace").splitlines(),
+                    fromfile=str(source), tofile=str(installed), lineterm="", n=1,
+                )
+                excerpt = "\n".join(delta)[:1800]
+                raise AssertionError(
+                    f"{phase}: {installed}\nsource {hashlib.sha256(expected).hexdigest()} "
+                    f"installed {hashlib.sha256(actual).hexdigest()}\n{excerpt}"
+                )
 
 
 def run(*args, cwd, env=None, timeout=600):
@@ -127,6 +147,7 @@ def smoke(project):
         guide.write_text("Keep the production shot naming conventions.\n")
     bootstrap = [npx, "--yes", "--allow-git=root", spec]
     run(*bootstrap, cwd=project)
+    check_skills(project, "first init")
 
     manifest = project / ".cine3/tools.json"
     native = json.loads(manifest.read_text(encoding="utf-8"))
@@ -166,12 +187,7 @@ def smoke(project):
     assert unrelated.read_text() == "local skill"
     assert guide.read_bytes() == initialized_guide
     assert progress.read_bytes() == saved_progress
-
-    skills = Path(__file__).resolve().parents[1] / ".agents/skills"
-    for source in skill_files(skills):
-        for home in (".agents/skills", ".claude/skills"):
-            installed = project / home / source.relative_to(skills)
-            assert installed.read_bytes() == source.read_bytes(), installed
+    check_skills(project, "repeat init")
     recipe = project / ".agents/skills/natron-grading/scripts/balance.py"
     renderer = native["NatronRenderer"] if os.name == "nt" else project / ".cine3/bin/NatronRenderer"
     fixture = Path(__file__).with_name("portrait.png")

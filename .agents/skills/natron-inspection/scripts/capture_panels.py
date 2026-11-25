@@ -20,6 +20,22 @@ def invoke(widget, method):
         raise RuntimeError("Natron widget does not expose " + method)
 
 
+def graph_view(widget):
+    if isinstance(widget, QtWidgets.QGraphicsView):
+        return widget
+    if not widget.inherits("QGraphicsView"):
+        raise RuntimeError("The Node Graph pane is not a QGraphicsView")
+    if QtCore.qVersion().startswith("4."):
+        import shiboken as binding
+    else:
+        import shiboken2 as binding
+    address = binding.getCppPointer(widget)[0]
+    view = binding.wrapInstance(address, QtWidgets.QGraphicsView)
+    if not isinstance(view, QtWidgets.QGraphicsView) or binding.getCppPointer(view)[0] != address:
+        raise RuntimeError("Could not access the native Node Graph graphics view")
+    return view
+
+
 def image_of(widget, framebuffer=False):
     if not widget.isVisible() or min(widget.width(), widget.height()) < 2:
         raise RuntimeError(widget_class(widget) + " is hidden or collapsed")
@@ -136,7 +152,8 @@ def capture_panels(project):
                 raise RuntimeError("Could not display " + script_name)
             return native, widget
 
-        graph_pane, graph = show_tab("nodeGraph", "Node Graph", "NodeGraph")
+        graph_pane, panel = show_tab("nodeGraph", "Node Graph", "NodeGraph")
+        graph = graph_view(panel)
         rectangles = frame_graph(project, graph)
         yield 300
         graph_image = image_of(graph)
