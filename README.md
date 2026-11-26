@@ -1,6 +1,6 @@
 # Cine3
 
-Cine3 initializes a media project for Codex with Blender 4.5 LTS, FFmpeg and Python measurement tools. Give the agent source media, a reference or description of the picture, and the delivery you want. It can work in Blender’s GUI, author a graph with Python, edit an existing scene, or adapt the packaged examples. The saved `.blend` keeps the creative choices editable.
+Cine3 initializes a media project for Codex with Blender 4.5 LTS, FFmpeg and Python measurement tools. Give the agent source media, a reference or description of the picture, and the delivery you want. It works directly in Blender’s GUI, CLI and Python API. The saved `.blend` keeps the creative choices editable.
 
 ## Start a project
 
@@ -11,38 +11,38 @@ Cine3 initializes a media project for Codex with Blender 4.5 LTS, FFmpeg and Pyt
    npx --yes --allow-git=root "git+https://github.com/odinglyn0/cine3.git#main"
    ```
 
-3. Open the directory in Codex and describe the grade. For example, “Apply the Artificial look to this Sony clip, keep skin natural, and show me the editable Blender checkpoint, a face patch and a waveform before rendering.”
+3. Open the directory in Codex and describe what you want the viewer to feel. For example, “Make this empty station feel expectant right up to the moment the train arrives. Keep the cut and sound. Give me a 1080p master and the editable grade.” You can also name a look or a precise correction when you already have one in mind.
 
-Use a fresh directory for each different project. Rerun the initializer to upgrade an existing project. It replaces stock skills, instructions and launchers, preserves progress and local edits, and moves customized retired skills to `progress/retired-skills-*/` outside agent discovery. Existing `.ntp` checkpoints remain on disk. To continue an old grade in Blender, rebuild it from the source media, reference frames and measurements, then save a numbered `.blend` checkpoint.
+Use a fresh directory for each different project. Rerun the initializer to upgrade an existing project. It updates stock skills and instructions, retires obsolete scripts and preserves local edits and checkpoints. To continue an old Natron grade in Blender, rebuild it from the source media, reference frames and measurements.
 
 ## Project files
 
 | Path | Purpose |
 | --- | --- |
 | `AGENTS.md` | Project workflow, skill index and render preflight |
-| `progress/status.md` | Current checkpoint, source paths, color settings, measurements and next action |
+| `progress/status.md` | Chosen checkpoint, creative decisions, source paths, color settings and next action |
 | `progress/` | Editable Blender scenes, review frames, node comparisons and scopes |
 | `.cine3/tools.json` | Absolute native executable paths for subprocesses |
 | `.cine3/blender-env.json` | Project OCIO config path for launching the native Blender executable directly |
 | `.cine3/activate` or `.cine3/activate.ps1` | Add the project toolchain to the current shell |
-| `.agents/skills/` and `.claude/skills/` | Installed workflows and scripts for both agents |
+| `.agents/skills/` and `.claude/skills/` | Grading references and numerical measurements for both agents |
 
 ## Grade and inspect
 
-Activate the project shell with `. ./.cine3/activate` on POSIX or `. .\.cine3\activate.ps1` in Windows PowerShell. Arguments after the initializer’s Git URL also go directly to Blender. This example starts from an sRGB still and saves an editable checkpoint with a linear EXR output. Choose the actual input space and shot balance for your source.
+An open brief gives the agent room to direct the grade. It can try an idea on a frame or a cut, see where the eye goes, and change course before rendering. The strongest version stays editable in Blender. [Creative direction](AGENTS.md#cine3-creative-direction)
+
+Activate the project shell with `. ./.cine3/activate` on POSIX or `. .\.cine3\activate.ps1` in Windows PowerShell. Use the exact executable paths in `.cine3/tools.json` when a command has a different spelling or another installation shares its name. Open the source or an existing scene in Blender. An agent can author a compositor graph or an entire scene with native `bpy` and save it as a checkpoint. To render frame 81 or an inclusive passage from that checkpoint, use Blender directly.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P .agents/skills/blender-grading/scripts/grade.py -- plate.png progress/balance-v001.blend --input-space sRGB --output "progress/linear/plate.####"
-python .agents/skills/blender-inspection/scripts/render_chunks.py progress/balance-v001.blend 1 1 progress/balance-review
+blender -b progress/shot-v001.blend -o //review/frame.#### -F PNG -f 81
+blender -b progress/shot-v001.blend -o //master/frame.#### -s 81 -e 144 -a
 ```
 
-Cine3 merges camera input spaces into the installed Blender config. AgX, Filmic, Khronos PBR Neutral and the stock display transforms remain available alongside Sony S-Log3, Panasonic V-Log and ARRI LogC3. The project shell and initializer load the merged config automatically. An explicit `OCIO` environment setting takes precedence. The grading script accepts a full OCIO space name such as `Sony S-Log3 S-Gamut3.Cine`. Existing camera-node presets remain editable in their checkpoints. For Y′CbCr sources, check the matrix and range before assigning the input space. [Camera inputs](.agents/skills/blender-grading/references/color-management.md) · [FFmpeg source check](.agents/skills/ffmpeg-media/SKILL.md#inspect-a-source)
+Cine3 provisions a project OCIO config that combines Blender’s views with Sony S-Log3, Panasonic V-Log and ARRI LogC3 camera inputs. The project shell selects it when you activate. An explicit `OCIO` setting takes precedence. Assign the source space directly in Blender. For Y′CbCr sources, check the matrix and range before assigning the input space. [Camera inputs](.agents/skills/blender-grading/references/color-management.md) · [FFmpeg source check](.agents/skills/ffmpeg-media/SKILL.md#inspect-a-source)
 
-For a worked creative decision, the portrait example reduces the light and saturation around an astronaut while preserving the face. It shows how to branch from an existing grade, feather a mask, pack the source into a new checkpoint and render a side-by-side comparison pair. The Linux PR artifact includes the before and after frames and the editable scene. [Portrait example](.agents/skills/blender-grading/examples/portrait.py)
+For a named look, the guides describe its light, colour relationships and texture. For an original direction, work from the shot and build the controls it needs. [Artificial look](.agents/skills/artificial-look-blender/SKILL.md) · [Marty Supreme](.agents/skills/marty-supreme-look-blender/SKILL.md) · [You Can See Everything](.agents/skills/you-can-see-everything-look-blender/SKILL.md) · [Natural skin tones](.agents/skills/natural-skin-tones/SKILL.md)
 
-The Artificial examples show how to build print response, cream whites, halation and animated grain around the measured shot. Balance the shot and skin before applying the look. The Marty Supreme and You Can See Everything recipes cover pushed period film and observational documentary grades. [Artificial look](.agents/skills/artificial-look-blender/SKILL.md) · [Marty Supreme](.agents/skills/marty-supreme-look-blender/SKILL.md) · [You Can See Everything](.agents/skills/you-can-see-everything-look-blender/SKILL.md) · [Natural skin tones](.agents/skills/natural-skin-tones/SKILL.md)
-
-Inspect a compositor socket headlessly to save its float EXR, patch statistics and vectorscope. For a moving face, seed a feature on the skin and attach the correction mask to its track. Before delivery, benchmark the movie read and compositor on the render host. The chunk runner checks colour settings, timing and every output frame. Encode a ten-frame sample with the FFmpeg script using the intended dithering, audio and H.264 tags. [Blender inspection](.agents/skills/blender-inspection/SKILL.md) · [Face tracking](.agents/skills/natural-skin-tones/SKILL.md) · [FFmpeg delivery](.agents/skills/ffmpeg-media/SKILL.md#preflight-the-requested-delivery)
+Use a Viewer or File Output node to inspect the graph at the point where the picture changes. Watch a representative passage through the intended view and use a short FFmpeg encode to judge the delivered picture and sound. [Blender inspection](.agents/skills/blender-inspection/SKILL.md) · [FFmpeg delivery](.agents/skills/ffmpeg-media/SKILL.md#preflight-the-requested-delivery)
 
 ## Tool installation
 

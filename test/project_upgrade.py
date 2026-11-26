@@ -36,10 +36,13 @@ def exercise_upgrade(project):
     tools = dict.fromkeys(("blender", "ffmpeg", "ffprobe", "ffplay", "python", "oiiotool", "dot"), sys.executable)
     retired = {"Natron": sys.executable, "NatronRenderer": sys.executable}
     write(project, ".cine3/natron.json", json.dumps(retired))
-    write(project, ".cine3/tools.json", json.dumps({**tools, **retired}))
+    write(project, ".cine3/tools.json", json.dumps(tools))
     write(project, ".cine3/natron-env.json", "{}")
     wrapper = "NatronRenderer.cmd" if os.name == "nt" else "NatronRenderer"
     launcher = write(project, f".cine3/bin/{wrapper}", "old launcher")
+    quoted = "'" + sys.executable.replace("'", "'\\''") + "'"
+    stock_launcher = write(project, ".cine3/bin/blender", "#!/bin/sh\nexec " + quoted + ' "$@"\n')
+    local_command = write(project, ".cine3/bin/local-command", "production command")
     owners = {}
     home_names = (".agents/skills", ".claude/skills")
     old_skills = ("natron-cli", "natron-inspection", "natron-grading", "blender-native", "ffmpeg-media")
@@ -51,6 +54,12 @@ def exercise_upgrade(project):
             owners[relative] = hashlib.sha256(contents.encode()).hexdigest()
         write(project, f"{home}/natron-grading/SKILL.md", "edited grade notes")
         write(project, f"{home}/natron-grading/custom.md", "my measurements")
+        for script in ("grade.py", "camera_nodes.py"):
+            relative = f"{home}/blender-grading/scripts/{script}"
+            write(project, relative, contents)
+            owners[relative] = hashlib.sha256(contents.encode()).hexdigest()
+        write(project, f"{home}/blender-grading/scripts/grade.py", "locally edited grade")
+        write(project, f"{home}/blender-grading/scripts/local.py", "shot tool")
     write(project, ".cine3/skill-hashes.json", json.dumps(owners))
     prefix = "# Existing project\r\n\r\n"
     suffix = "\r\n\r\nKeep camera originals.\r\n"
@@ -70,6 +79,11 @@ def exercise_upgrade(project):
     assert b"Natron" not in updated and b"Blender" in updated
     assert b"blender-grading/SKILL.md" in updated
     assert not launcher.exists()
+    assert not stock_launcher.exists()
+    launcher_archive, = (project / "progress").glob("retired-launchers-*")
+    assert (launcher_archive / wrapper).read_text() == "old launcher"
+    assert not (launcher_archive / "blender").exists()
+    assert local_command.read_text() == "production command"
     assert not (project / ".cine3/natron-env.json").exists()
     assert not (project / ".cine3/natron.json").exists()
     assert json.loads((project / ".cine3/tools.json").read_bytes()) == tools
@@ -80,6 +94,13 @@ def exercise_upgrade(project):
         assert not (project / home / "natron-grading").exists()
         assert (archive / home / "natron-grading/SKILL.md").read_text() == "edited grade notes"
         assert (archive / home / "natron-grading/custom.md").read_text() == "my measurements"
+        scripts = project / home / "blender-grading/scripts"
+        assert not (scripts / "grade.py").exists()
+        assert not (scripts / "camera_nodes.py").exists()
+        assert (scripts / "local.py").read_text() == "shot tool"
+        archived = archive / home / "blender-grading/scripts"
+        assert (archived / "grade.py").read_text() == "locally edited grade"
+        assert not (archived / "camera_nodes.py").exists()
         for skill in ("blender-native", "ffmpeg-media", "blender-grading", "artificial-look-blender"):
             assert (project / home / skill / "SKILL.md").read_text(encoding="utf-8") != contents
     subprocess.run(command, cwd=project, check=True)

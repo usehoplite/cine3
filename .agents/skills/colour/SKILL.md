@@ -9,13 +9,14 @@ Use the target to establish how the camera saw the subject’s light. Preserve t
 
 ## Identify the available targets
 
-Inspect the opening 15 seconds. The large neutral white balance card and the colour target may be held up separately. Either can support a correction on its own. Playback in Blender or FFplay works for identifying the frames. A contact sheet gives timestamps for an unattended scan.
+Inspect the opening 15 seconds. The large neutral white balance card and the colour target may be held up separately. Either can support a correction on its own. Watch the opening in Blender or FFplay. A contact sheet sampled once per second can help locate a longer hold.
 
 ```sh
-python .agents/skills/colour/scripts/wb_card_probe.py scan CLIP.MP4 --seconds 15 --step 4 --out progress/card-scan
+ffplay -t 15 CLIP.MP4
+ffmpeg -n -t 15 -i CLIP.MP4 -vf "fps=1,scale=320:-2,tile=5x3" -frames:v 1 progress/cards.jpg
 ```
 
-Pair `contact_sheet.jpg` with `frames.json`. Use `--tail` to inspect the end as well. Select steady source frames with sharp, evenly lit patch interiors. Sample the patch away from edges, glare, deep shadow and clipping. Several samples across the hold reveal drift or movement.
+Select steady source frames with sharp, evenly lit patch interiors. Sample the patch away from edges, glare, deep shadow and clipping. Several samples across the hold reveal drift or movement.
 
 | Visible target | What it supports |
 | --- | --- |
@@ -27,29 +28,28 @@ A shared target can leave the Passport version uncertain. Record what is visible
 
 ## Establish neutral balance
 
-Work from known camera encoding and a scene-linear image before the creative look. Blender’s own graph, a supplied OCIO transform, or the [bundled camera groups](../blender-grading/references/camera-nodes.md) can supply that input. The bundled Sony probe accepts high-depth, untouched S-Log3 / S-Gamut3.Cine RGB TIFF or DPX. It reports linear ACEScg values, gains and warnings about uneven illumination, clipping and drift. Use `--legal` if the stored RGB samples retain 10-bit nominal-range scaling (64–940).
+Assign the verified camera space to the source in Blender and take a scene-linear reading upstream of the creative look. A File Output node writing float EXR gives OpenImageIO the actual channel values. This example prints statistics for a 64-pixel square whose upper-left corner is at (320, 180). [Camera input and delivery](../blender-grading/references/color-management.md)
 
 ```sh
-python .agents/skills/colour/scripts/wb_card_probe.py measure wb_frames/*.tif --rect X Y W H --patch passport-grey
+oiiotool progress/card.0081.exr --crop 64x64+320+180 --printstats
 ```
 
-A graph-based measurement works for other cameras and custom pipelines. Measure the linear mean `(R,G,B)` of a neutral patch. To keep its luminance `Y` while neutralizing it, multiply each channel by `(Y/R, Y/G, Y/B)`. Calculate `Y` using the luminance weights of that working space. For ACEScg they are approximately `(0.272229, 0.674082, 0.053689)`. Apply gains in the space in which they were measured. When using those ACEScg values in a Linear Rec.709 compositor, bracket the calibration with Convert Color Space nodes.
+Measure the linear mean `(R,G,B)` of the neutral patch. To keep its luminance `Y` while neutralizing it, multiply each channel by `(Y/R, Y/G, Y/B)`. Calculate `Y` using the luminance weights of that working space. For Linear Rec.709 they are approximately `(0.2126, 0.7152, 0.0722)`. For ACEScg they are approximately `(0.272229, 0.674082, 0.053689)`. Apply gains in the space in which they were measured.
 
-For example, use a Mix Color node in Multiply mode with factor 1, name it `WB_Card`, and probe it on a stable frame. The RGB `mean_off` and `mean_on` values compare the uncorrected and corrected patch. A neutral within roughly 1% across channels is a useful aim on a clean reference. A different compositor group, sampling mask or equivalent color-managed calculation works as well. [Blender probes and scopes](../blender-inspection/SKILL.md)
-
-```sh
-python .agents/skills/blender-inspection/scripts/compare_node.py progress/shot-v001.blend WB_Card 81 progress/card-f81 --crop 320 180 64 64
-```
+For example, apply the gains with a Mix Color node in Multiply mode at factor 1. Sample the same region with the node enabled and muted. A neutral within roughly 1% across channels is a useful aim on a clean reference. [Blender inspection and scopes](../blender-inspection/SKILL.md)
 
 ## Check colour accuracy
 
 For the video target, inspect the chromatic chips under the intended view. Use the vectorscope to check hue direction and the RGB parade for neutrality. Compare skin chips at different luminances and inspect actual faces in the shot.
 
-For a Classic 24, the [chart fitter](scripts/chart_fit.py) accepts white-balanced float ACEScg EXRs or 32-bit float TIFFs. For instance, the probe above writes a float EXR at its tap. Use manufacturer reference data for the chart’s formulation and preserve its patch order. The CSV header is `patch,L,a,b`, with D50 CIELAB values for patches 1–24. [Manufacturer reference files](https://www.xrite.com/en/service-support/new_color_specifications_for_colorchecker_sg_and_classic_charts)
+For a Classic 24, the [chart fitter](scripts/chart_fit.py) accepts white-balanced float ACEScg EXRs or 32-bit float TIFFs. Select ACEScg as the file's output space when exporting the white-balanced branch for this measurement. Use manufacturer reference data for the chart’s formulation and preserve its patch order. The CSV header is `patch,L,a,b`, with D50 CIELAB values for patches 1–24. Run the fitter with the interpreter in the project's tools manifest. [Manufacturer reference files](https://www.xrite.com/en/service-support/new_color_specifications_for_colorchecker_sg_and_classic_charts)
 
 ```sh
-python .agents/skills/colour/scripts/chart_fit.py colour_frames/*.exr --corners X1 Y1 X6 Y6 X19 Y19 X24 Y24 --ref classic24_ref.csv
+measurement_python=$(node -p "require('./.cine3/tools.json').python")
+"$measurement_python" .agents/skills/colour/scripts/chart_fit.py colour_frames/*.exr --corners X1 Y1 X6 Y6 X19 Y19 X24 Y24 --ref classic24_ref.csv
 ```
+
+In PowerShell, load `$tools = Get-Content -Raw .cine3/tools.json | ConvertFrom-Json` and invoke the fitter with `& $tools.python`.
 
 Supply the pixel centres of patches 1, 6, 19 and 24, measured from the top left. The fitter samples the grid, normalizes exposure on its middle greys, and fits a white-preserving 3×3 matrix with each row summing to one. The two skin chips are held out of the fit. Compare mean CIEDE2000, the neutral row and the held-out skin patches before and after. The report’s `accepted` flag and warnings describe the fitted result. Inspect actual shot colours and noise before adopting it. Small patches, chart wear, an incorrect reference or a spiky light spectrum can all explain residual error.
 

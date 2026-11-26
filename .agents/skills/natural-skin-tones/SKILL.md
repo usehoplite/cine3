@@ -30,17 +30,11 @@ A shared shift across faces and nearby neutrals often responds to a small whole-
 
 Where a cyan screen spill or reflected wardrobe colour affects one cheek, a feathered tracked mask, hue curve or blend into the balanced plate can address that region. Check the turn of the head, the hairline and warm background objects for spill beyond the intended area. Keep signs of exertion, cold, makeup and performance when they belong in the shot. [Selective corrections](../blender-grading/references/selective.md)
 
-## Track a moving face headlessly
+## Follow a face in motion
 
-Choose a textured feature moving with the face, such as the outer corner of an eye. On the first frame, measure the seed and the face box in source pixels from the upper left. Run Blender on the grade checkpoint with a fresh output filename.
+For a travelling patch of screen spill, place a tracking marker on a textured feature of the same cheek in Blender’s Movie Clip Editor. Track it across the affected frames and parent the points of a feathered mask to that track. Use the native Mask node as the factor for the correction. A point track follows translation. When the face turns, keyframe the mask shape or use additional tracks where the cheek changes shape. Apply the same fit, crop or repositioning to the matte and the source. [Blender tracking](https://docs.blender.org/manual/en/4.5/movie_clip/tracking/introduction.html) · [Blender masks](https://docs.blender.org/manual/en/4.5/movie_clip/masking/introduction.html)
 
-```sh
-blender -b progress/grade-v002.blend --python-exit-code 1 -P .agents/skills/natural-skin-tones/scripts/track_face.py -- C0091.MP4 81 144 progress/grade-v003.blend --seed 986 415 --box 902 360 170 213 --feather 10
-```
-
-The range is inclusive in scene frames. Movie frame 1 aligns to the scene start by default. Use `--clip-start` for a different alignment. The helper runs Blender’s point tracker forward and checks every requested frame for an enabled marker before saving. A lost track reports the first missing scene frame. Apply the matte at the source framing. If the plate is fitted, cropped or repositioned for delivery, carry the matte through the same transform.
-
-The saved checkpoint contains an editable feathered ellipse parented to the point track and a Mask node with the same name. Connect its output to the factor of the skin correction. To attach the points of a hand-drawn mask, use `--mask "Cheek"` in place of `--box`. Parenting to a single point follows translation. Keyframe the mask shape across head turns and scale changes and check the matte around occlusions. The tap meter can render the Mask node at first, last and intermediate frames. [Blender tracking API](https://docs.blender.org/api/4.5/bpy.ops.clip.html#bpy.ops.clip.track_markers)
+Align the clip’s first frame and trim with the scene timeline. Scrub through the largest head turn and any occlusion in the compositor Viewer. A patch that crosses a lip or background edge can reveal the correction during motion even if it looked clean at the tracking key. Native clip operators and the mask data API are available to shot-specific Python work. [Blender tracking API](https://docs.blender.org/api/4.5/bpy.ops.clip.html#bpy.ops.clip.track_markers)
 
 ## Check the result
 

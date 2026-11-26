@@ -35,7 +35,7 @@ bpy.ops.render.render(write_still=True)
 Save as `exposure.py` and run it directly through the installed Blender.
 
 ```sh
-./.cine3/bin/blender --background --factory-startup --python-exit-code 1 --python "$PWD/exposure.py"
+blender --background --factory-startup --python-exit-code 1 --python "$PWD/exposure.py"
 ```
 
 Inspect `image.colorspace_settings.name` and `image.alpha_mode` on input. Set the file's actual encoding when automatic selection is wrong. Exposure on a scene-linear RGB branch changes light by stops. Branch the graph before an explicit display transform when delivering a linear master. For a review PNG, choose the scene's display device, view transform and look for the brief, set `scene.render.image_settings.file_format = "PNG"`, change the output path and render the same frame. A view such as AgX and a Standard display transform can yield different highlights from the same scene-linear values. [Color management](https://docs.blender.org/manual/en/4.5/render/color_management.html)

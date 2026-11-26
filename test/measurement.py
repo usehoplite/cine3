@@ -1,4 +1,3 @@
-import os
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -10,9 +9,8 @@ def check_measurement(project, tools):
         assert binary.is_absolute() and binary.is_file(), binary
 
     image = project / "progress/measurement sample.exr"
-    oiiotool = tools["oiiotool"] if os.name == "nt" else project / ".cine3/bin/oiiotool"
     subprocess.run(
-        [oiiotool, "--pattern", "constant:color=0.125,0.25,0.75", "4x2", "3", "-d", "float", "-o", image],
+        [tools["oiiotool"], "--pattern", "constant:color=0.125,0.25,0.75", "4x2", "3", "-d", "float", "-o", image],
         cwd=project, check=True, timeout=30,
     )
     sample = """
