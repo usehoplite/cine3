@@ -1,8 +1,5 @@
 .cine3/
-.claude/skills/blender-*/
-.claude/skills/ffmpeg-media/
+.claude/skills/artificial-look/
 .claude/skills/colour/
-.claude/skills/*-look-blender/
-.claude/skills/natural-skin-tones/
-.claude/skills/fx3-chroma-noise/
+.claude/skills/you-can-see-everything-look/
 node_modules/

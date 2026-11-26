@@ -14,15 +14,8 @@
     "bin",
     "lib",
     "AGENTS.md",
-    ".agents/skills/blender-grading",
-    ".agents/skills/blender-inspection",
-    ".agents/skills/ffmpeg-media",
-    ".agents/skills/blender-native",
+    ".agents/skills/artificial-look",
     ".agents/skills/colour",
-    ".agents/skills/natural-skin-tones",
-    ".agents/skills/fx3-chroma-noise",
-    ".agents/skills/artificial-look-blender",
-    ".agents/skills/marty-supreme-look-blender",
-    ".agents/skills/you-can-see-everything-look-blender"
+    ".agents/skills/you-can-see-everything-look"
   ]
 }

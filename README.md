@@ -25,7 +25,7 @@ Use a fresh directory for each different project. Rerun the initializer to upgra
 | `.cine3/tools.json` | Absolute native executable paths for subprocesses |
 | `.cine3/blender-env.json` | Project OCIO config path for launching the native Blender executable directly |
 | `.cine3/activate` or `.cine3/activate.ps1` | Add the project toolchain to the current shell |
-| `.agents/skills/` and `.claude/skills/` | Grading references and numerical measurements for both agents |
+| `.agents/skills/` and `.claude/skills/` | Cine3 skills for Codex and Claude |
 
 ## Grade and inspect
 
@@ -38,15 +38,17 @@ blender -b progress/shot-v001.blend -o //review/frame.#### -F PNG -f 81
 blender -b progress/shot-v001.blend -o //master/frame.#### -s 81 -e 144 -a
 ```
 
-Cine3 provisions a project OCIO config that combines Blender’s views with Sony S-Log3, Panasonic V-Log and ARRI LogC3 camera inputs. The project shell selects it when you activate. An explicit `OCIO` setting takes precedence. Assign the source space directly in Blender. For Y′CbCr sources, check the matrix and range before assigning the input space. [Camera inputs](.agents/skills/blender-grading/references/color-management.md) · [FFmpeg source check](.agents/skills/ffmpeg-media/SKILL.md#inspect-a-source)
+Cine3 provisions a project OCIO config that combines Blender’s views with Sony S-Log3, Panasonic V-Log and ARRI LogC3 camera inputs. The project shell selects it when you activate. An explicit `OCIO` setting takes precedence.
 
-For a named look, the guides describe its light, colour relationships and texture. For an original direction, work from the shot and build the controls it needs. [Artificial look](.agents/skills/artificial-look-blender/SKILL.md) · [Marty Supreme](.agents/skills/marty-supreme-look-blender/SKILL.md) · [You Can See Everything](.agents/skills/you-can-see-everything-look-blender/SKILL.md) · [Natural skin tones](.agents/skills/natural-skin-tones/SKILL.md)
+## Skills
 
-Use a Viewer or File Output node to inspect the graph at the point where the picture changes. Watch a representative passage through the intended view and use a short FFmpeg encode to judge the delivered picture and sound. [Blender inspection](.agents/skills/blender-inspection/SKILL.md) · [FFmpeg delivery](.agents/skills/ffmpeg-media/SKILL.md#preflight-the-requested-delivery)
+- [artificial-look](.agents/skills/artificial-look/SKILL.md)
+- [colour](.agents/skills/colour/SKILL.md)
+- [you-can-see-everything-look](.agents/skills/you-can-see-everything-look/SKILL.md)
 
 ## Tool installation
 
-Cine3 discovers Blender 4.5 LTS or provisions the pinned 4.5.17 distribution on macOS Intel and Apple silicon, Windows x64 and ARM64, or Linux x64. Set `CINE3_BLENDER_DIR` to select your own installed Blender, including on Linux ARM64. The worked examples and CI use the 4.5 compositor API. For a different release, inspect its node sockets and Python API when adapting examples. [Blender downloads](https://download.blender.org/release/Blender4.5/)
+Cine3 discovers Blender 4.5 LTS or provisions the pinned 4.5.17 distribution on macOS Intel and Apple silicon, Windows x64 and ARM64, or Linux x64. Set `CINE3_BLENDER_DIR` to select your own installed Blender, including on Linux ARM64. [Blender downloads](https://download.blender.org/release/Blender4.5/)
 
 FFmpeg discovery requires `ffmpeg`, `ffprobe` and `ffplay`. Managed distributions cover macOS Intel and Apple silicon, Linux x64 and ARM64, and Windows x64 and ARM64. Set `CINE3_FFMPEG_DIR` to select an installation. Managed Linux installation uses curl, tar with XZ support and unzip. [FFmpeg downloads](https://ffmpeg.org/download.html)
 
