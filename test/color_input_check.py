@@ -8,6 +8,8 @@ import OpenImageIO as oiio
 
 
 project = Path.cwd()
+if (project / "cinescratch/.cine3/tools.json").is_file():
+    project /= "cinescratch"
 tools = json.loads((project / ".cine3/tools.json").read_text(encoding="utf-8"))
 
 
@@ -78,8 +80,8 @@ tree.links.new(plate.outputs["Image"], composite.inputs["Image"])
 bpy.ops.wm.save_as_mainfile(filepath={str(checkpoint)!r}, relative_remap=False)
 """
 subprocess.run([tools["blender"], "-b", "--factory-startup", "--python-exit-code", "1", "--python-expr", setup],
-               check=True, env=merged_env, timeout=120)
-subprocess.run([tools["blender"], "-b", checkpoint, "-f", "1"], check=True, env=merged_env, timeout=120)
+               cwd=project, check=True, env=merged_env, timeout=120)
+subprocess.run([tools["blender"], "-b", checkpoint, "-f", "1"], cwd=project, check=True, env=merged_env, timeout=120)
 np.testing.assert_allclose(read_samples(project / "progress/ocio-camera.0001.exr"), expected, atol=0.003, rtol=0)
 
 views = ["Standard", "AgX", "Filmic", "Khronos PBR Neutral"]
@@ -99,6 +101,8 @@ for view in {views!r}:
     image.save_render({str(project / prefix)!r} + view + ".png", scene=scene)
 """
     subprocess.run([tools["blender"], "-b", "--factory-startup", "--python-exit-code", "1",
-                    "--python-expr", script], check=True, env=env, timeout=120)
+                    "--python-expr", script], cwd=project, check=True, env=env, timeout=120)
 for view in views:
-    np.testing.assert_array_equal(read_samples(f"stock{view}.png"), read_samples(f"merged{view}.png"))
+    np.testing.assert_array_equal(
+        read_samples(project / f"stock{view}.png"), read_samples(project / f"merged{view}.png")
+    )

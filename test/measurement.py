@@ -41,5 +41,7 @@ assert np.allclose(samples, [0.125, 0.25, 0.75]), samples
 
 if __name__ == "__main__":
     project = Path.cwd()
+    if (project / "cinescratch/.cine3/tools.json").is_file():
+        project /= "cinescratch"
     tools = json.loads((project / ".cine3/tools.json").read_text(encoding="utf-8"))
     check_measurement(project, tools)

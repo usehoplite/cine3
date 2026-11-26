@@ -1,12 +1,20 @@
+## Cine3 project layout
+
+In an initialized media project, use `cinescratch/` as the working directory for every shot. If you opened the project root, change into `cinescratch/` before running tools. The paths below are relative to this working directory.
+
+- Read camera originals from `../raws/` and leave them untouched.
+- Keep scripts, caches, proxies, intermediate renders and review encodes inside this working directory. Save editable Blender checkpoints, review frames and scope captures in `progress/`.
+- Finish and verify each render in scratch, then publish it to `../output/` as `final_<number>.<format>`. Publish one delivery at a time. Start at 1, or use one more than the highest existing final number across all extensions, for example `final_1.mov` and then `final_2.mp4`. Use an operation that fails if the destination exists. On collision, check the numbers again and retry. Record each final path in `progress/status.md`.
+
 ## Cine3 project workflow
 
-Initialize a fresh directory for each project. Open that directory in Codex and describe the result you want. Read `progress/status.md` when starting or resuming.
+Read `progress/status.md` when starting or resuming. If it points to a legacy workspace, open the original Blender checkpoint in place and use Save As with relative paths remapped to save a new checkpoint in `progress/`.
 
 Aim for the requested picture, a grade someone can reopen and edit, and a delivery that matches the intended frame range and color. Work directly in Blender’s interface, CLI or Python API. Choose the workspace, nodes, engine and device for the shot. Start from the source, a reference frame, an existing scene or your own graph.
 
 Use FFmpeg for media I/O, scopes, audio and encoding, FFprobe for stream and frame metadata, and FFplay for playback. OpenImageIO and NumPy can measure actual pixel values. Write shot-specific Python when it helps you work directly with the material.
 
-Work from the initialized project directory. Read `.cine3/tools.json` for absolute executable paths. Activate `. ./.cine3/activate` in a POSIX shell or `. .\.cine3\activate.ps1` in Windows PowerShell. Pass media, scripts and numbered `.blend` checkpoints as paths. Keep checkpoints, review frames and graph or scope captures in `progress/`. Record source paths, frame range and rate, input space, view transform, output encoding, measurements and next action in `progress/status.md`.
+Read `.cine3/tools.json` for absolute executable paths. Activate `. ./.cine3/activate` in a POSIX shell or `. .\.cine3\activate.ps1` in Windows PowerShell. Pass media, scripts and numbered `.blend` checkpoints as paths. Record source paths, frame range and rate, input space, view transform, output encoding, measurements and next action in `progress/status.md`.
 
 ## Cine3 creative direction
 
