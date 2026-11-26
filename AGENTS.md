@@ -34,6 +34,8 @@ For an encoded delivery, ten representative frames with the actual settings make
 
 ## Cine3 skill index
 
+Codex discovers these skills in `.agents/skills/` at the project root. Claude’s copies live in `.claude/skills/` inside `cinescratch/`.
+
 - [artificial-look](.agents/skills/artificial-look/SKILL.md)
 - [colour](.agents/skills/colour/SKILL.md)
 - [you-can-see-everything-look](.agents/skills/you-can-see-everything-look/SKILL.md)

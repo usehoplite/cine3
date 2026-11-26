@@ -19,7 +19,7 @@ try {
   console.log('Place source footage in raws/. Final renders go in output/ as final_<number>.<format>.')
   console.log('Work in cinescratch/. Checkpoints: cinescratch/progress/status.md')
   console.log('Native executable paths: cinescratch/.cine3/tools.json')
-  console.log('Project skills: ' + skills.join(', '))
+  console.log('Codex skills in the project root under .agents/skills/: ' + skills.join(', '))
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1

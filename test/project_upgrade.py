@@ -8,6 +8,8 @@ import tempfile
 from pathlib import Path
 
 
+SKILLS = {"artificial-look", "colour", "you-can-see-everything-look"}
+SOURCE_SKILLS = Path(__file__).resolve().parents[1] / ".agents/skills"
 FIVE_SKILL_GUIDE = r"""## Cine3 project workflow
 
 This directory belongs to one project. Run the Cine3 initializer once in a fresh, isolated project directory, open that directory in Codex, then describe the result you want. Start each different project in its own newly initialized directory.
@@ -77,12 +79,18 @@ process.stdout.write(installed)
 
 def exercise_fresh(project, tools):
     initialize(project, tools)
-    assert {p.name for p in project.iterdir()} == {"cinescratch", "raws", "output", "AGENTS.md"}
+    assert {p.name for p in project.iterdir()} == {".agents", "cinescratch", "raws", "output", "AGENTS.md"}
     scratch = project / "cinescratch"
     assert "cinescratch/AGENTS.md" in (project / "AGENTS.md").read_text(encoding="utf-8")
     guide = (scratch / "AGENTS.md").read_text(encoding="utf-8")
     for instruction in ("../raws/", "../output/", "final_<number>.<format>"):
         assert instruction in guide, instruction
+    for name in SKILLS:
+        link = f"../.agents/skills/{name}/SKILL.md"
+        assert f"]({link})" in guide
+        source = (SOURCE_SKILLS / name / "SKILL.md").read_bytes()
+        assert (scratch / link).read_bytes() == source
+        assert (scratch / ".claude/skills" / name / "SKILL.md").read_bytes() == source
     assert json.loads((scratch / ".cine3/tools.json").read_bytes()) == tools
     assert (scratch / ".cine3" / ("activate.ps1" if os.name == "nt" else "activate")).is_file()
     assert (scratch / "progress/status.md").is_file()
@@ -96,6 +104,8 @@ def exercise_fresh(project, tools):
         assert not (scratch / "cinescratch").exists()
         assert not (scratch / "raws").exists()
         assert not (scratch / "output").exists()
+        assert not (scratch / ".agents/skills").exists()
+        assert {p.name for p in (project / ".agents/skills").iterdir()} == SKILLS
         assert raw.read_text() == "original footage"
         assert final.read_text() == "approved delivery"
         assert status.read_text() == "continue from checkpoint"
@@ -103,7 +113,6 @@ def exercise_fresh(project, tools):
 
 
 def exercise_upgrade(project, tools):
-    root = Path(__file__).resolve().parents[1]
     scratch = project / "cinescratch"
     retired = {"Natron": sys.executable, "NatronRenderer": sys.executable}
     write(project, ".cine3/natron.json", json.dumps(retired))
@@ -117,7 +126,6 @@ def exercise_upgrade(project, tools):
     owners = {}
     home_names = (".agents/skills", ".claude/skills")
     old_skills = ("natron-cli", "natron-inspection", "natron-grading", "blender-native", "ffmpeg-media", "colour")
-    skills = {"artificial-look", "colour", "you-can-see-everything-look"}
     contents = "installed skill file"
     for home in home_names:
         for name in old_skills:
@@ -148,8 +156,8 @@ def exercise_upgrade(project, tools):
     updated = guide.read_bytes()
     assert updated.startswith(prefix.encode()) and suffix.encode() in updated
     assert b"Natron" not in updated and b"Blender" in updated
-    for skill in skills:
-        assert f".agents/skills/{skill}/SKILL.md".encode() in updated
+    for skill in SKILLS:
+        assert f"](../.agents/skills/{skill}/SKILL.md)".encode() in updated
     assert not (scratch / ".cine3/bin" / wrapper).exists()
     assert not (scratch / ".cine3/bin/blender").exists()
     launcher_archive, = (scratch / "progress").glob("retired-launchers-*")
@@ -161,12 +169,15 @@ def exercise_upgrade(project, tools):
     assert not (project / ".cine3").exists()
     assert json.loads((scratch / ".cine3/tools.json").read_bytes()) == tools
     archive, = (scratch / "progress").glob("retired-skills-*")
+    assert not (scratch / ".agents/skills").exists()
+    assert {p.name for p in (project / ".agents/skills").iterdir()} == SKILLS | {"unrelated"}
+    assert {p.name for p in (project / ".claude/skills").iterdir()} == {"unrelated"}
+    assert {p.name for p in (scratch / ".claude/skills").iterdir()} == SKILLS
     for home in home_names:
-        assert {p.name for p in (scratch / home).iterdir()} == skills
-        assert {p.name for p in (project / home).iterdir()} == {"unrelated"}
-        for skill in skills:
-            source = root / ".agents/skills" / skill / "SKILL.md"
-            assert (scratch / home / skill / "SKILL.md").read_bytes() == source.read_bytes()
+        destination = project if home == ".agents/skills" else scratch
+        for skill in SKILLS:
+            source = SOURCE_SKILLS / skill / "SKILL.md"
+            assert (destination / home / skill / "SKILL.md").read_bytes() == source.read_bytes()
         assert (archive / home / "natron-grading/SKILL.md").read_text() == "edited grade notes"
         assert (archive / home / "natron-grading/custom.md").read_text() == "my measurements"
         archived = archive / home / "blender-grading/scripts"
@@ -186,9 +197,54 @@ def exercise_upgrade(project, tools):
     assert all(extra.read_text() == "local instructions" for extra in extras)
 
 
+def exercise_scratch_skills_upgrade(project, tools):
+    scratch = project / "cinescratch"
+    write(scratch, ".cine3/root-guide-hashes.json", "{}")
+    heading = "## Cine3 skill index"
+    links = [f"- [{name}](.agents/skills/{name}/SKILL.md)" for name in sorted(SKILLS)]
+    prior_index = heading + "\n\n" + "\n".join(links)
+    write(scratch, "AGENTS.md", prior_index + "\n")
+    write(scratch, ".cine3/guide-hashes.json", json.dumps({
+        heading: [len(prior_index.splitlines()), hashlib.sha256(prior_index.encode()).hexdigest()],
+    }))
+    hashes = {}
+    for home in (".agents/skills", ".claude/skills"):
+        for name in SKILLS:
+            content = (SOURCE_SKILLS / name / "SKILL.md").read_bytes()
+            key = f"{home}/{name}/SKILL.md"
+            target = scratch / key
+            target.parent.mkdir(parents=True)
+            target.write_bytes(content)
+            hashes[key] = hashlib.sha256(content).hexdigest()
+    write(scratch, ".cine3/skill-hashes.json", json.dumps(hashes))
+    colour = ".agents/skills/colour/SKILL.md"
+    look = ".agents/skills/artificial-look/SKILL.md"
+    write(scratch, colour, "custom correction")
+    write(scratch, look, "custom scratch look")
+    write(project, look, "existing project look")
+    extra = write(scratch, ".agents/skills/shot-tool/SKILL.md", "local shot tool")
+    for directory in (scratch, project):
+        initialize(directory, tools)
+        guide = (scratch / "AGENTS.md").read_text(encoding="utf-8")
+        assert "](.agents/skills/" not in guide
+        assert (project / colour).read_text() == "custom correction"
+        assert (project / look).read_text() == "existing project look"
+        assert {p.name for p in (project / ".agents/skills").iterdir()} == SKILLS
+        assert {p.name for p in (scratch / ".agents/skills").iterdir()} == {"shot-tool"}
+        assert extra.read_text() == "local shot tool"
+        archived = (scratch / "progress").rglob("SKILL.md")
+        assert sum(p.read_bytes() == b"custom scratch look" for p in archived) == 1
+        for name in SKILLS:
+            assert f"](../.agents/skills/{name}/SKILL.md)" in guide
+            source = (SOURCE_SKILLS / name / "SKILL.md").read_bytes()
+            assert (scratch / ".claude/skills" / name / "SKILL.md").read_bytes() == source
+
+
 if __name__ == "__main__":
     tools = dict.fromkeys(("blender", "ffmpeg", "ffprobe", "ffplay", "python", "oiiotool", "dot"), sys.executable)
     with tempfile.TemporaryDirectory(prefix="cine3 fresh ") as temporary:
         exercise_fresh(Path(temporary), tools)
     with tempfile.TemporaryDirectory(prefix="cine3 upgrade ") as temporary:
         exercise_upgrade(Path(temporary), tools)
+    with tempfile.TemporaryDirectory(prefix="cine3 scratch skills ") as temporary:
+        exercise_scratch_skills_upgrade(Path(temporary), tools)
