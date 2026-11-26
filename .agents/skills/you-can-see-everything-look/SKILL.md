@@ -34,19 +34,26 @@ Colour skill's shared setup and master tree. Here the colour skill does most of 
 supplies [CAM_MATCH] (before the look) and a very light [LOOK].
 
 ## CAM_MATCH node group (in ACEScct, before LOOK)
-One per camera. **Color Balance (Offset/Power/Slope)** plus exposure Offset, exposed as inputs.
-1. Pick a hero angle per scene; save a Render Slot or still of it.
-2. For each other angle, compare in the Image Editor (A/B with render slots) and on the vectorscope
-   and waveform: match exposure, then the neutral, then skin (colour skill, Part B), then saturation.
-3. Reuse each camera's group values for every shot in the same light.
-Separate colour-skill readings per camera come first; CAM_MATCH only cleans up what's left.
+One per camera: a **Color Balance** node in Offset/Power/Slope, with Slope and Offset exposed as
+group inputs.
+1. Each camera gets its own colour-skill WB_GAINS reading first. CAM_MATCH only removes what's
+   left over.
+2. Pick a hero angle per scene and keep a still of it in a Render Slot.
+3. Measure, don't eyeball: Crop the same neutral surface (and then the same face) in the hero
+   angle and the angle being matched → three **Levels** nodes (Red, Green, Blue) on each → compare
+   the Means. Match in this order: exposure (overall level), then the neutral (R/G and B/G
+   ratios), then skin (colour skill, Part B), then saturation.
+4. Confirm by eye: A/B the two angles with Render Slots, and compare their Vectorscope and Parade
+   traces with Full Sample on.
+5. Reuse each camera's CAM_MATCH values for every shot in the same light.
 
 ## LOOK node group: YCSE_LOOK (ACEScct in, ACEScg out)
-1. **RGB Curves:** gentle S, open shadows (unlit sides of faces keep detail), soft shoulder for
-   windows and lamps, highlights below ACEScct ≈ 0.554.
-2. **Hue/Saturation/Value:** saturation 0.90-0.95.
-3. **Mix** with input (Strength).
-4. **Convert Colorspace ACEScct → ACEScg.**
+1. **RGB Curves** (combined curve): gentle S, open shadows (unlit sides of faces keep detail), and a
+   soft shoulder for windows and lamps that lands the brightest wanted highlight below ACEScct ≈
+   0.555 (linear 1.0).
+2. **Hue/Saturation/Value:** Saturation 0.90-0.95, Hue and Value untouched.
+3. **Mix Color** (Mix mode) between the group input and the result, Factor = Strength.
+4. **Convert Colorspace** ACEScct → ACEScg.
 No hue shifts, no split toning, no print emulation.
 
 ## Adaptation
@@ -54,7 +61,12 @@ Lamp-lit nights can use the colour skill's ADAPTATION (a = 0.8-0.9) so they feel
 did. Daylight stays full neutral.
 
 ## GRAIN (optional)
-Only to unify mismatched cameras: very fine **White Noise Texture** (W = #frame), tiny amplitude, last.
+Only to unify mismatched cameras, added last at output resolution:
+**Convert Colorspace** ACEScg → ACEScct → **Image Coordinates** (Pixel) → **White Noise Texture**
+(4D, W from the **Scene Time** node's Frame, so the pattern changes every frame) → **Map Range**
+(0-1 → −0.005 to +0.005) → **Mix Color** (Add) onto the image → **Convert Colorspace** ACEScct →
+ACEScg. Adding it in log keeps it even from shadows to highlights. If your build lacks Scene Time in the compositor, drive W
+with a #frame driver.
 
 Framing: **Crop** to 4:3 (UHD 3840 × 2160 → 2880 × 2160; HD → 1440 × 1080). **Transform** for
 static repositioning only; no animated push-ins.
@@ -68,7 +80,8 @@ static repositioning only; no animated push-ins.
 6. Crushed shadows in single-source scenes; clipped windows (soften, flag).
 7. Plastic skin from denoise.
 8. Altering what happened: colour and framing only.
-9. Wrong view transform or picker mode.
+9. Wrong view transform or picker mode (see colour skill setup).
+10. Static grain (W not changing per frame): it looks like dirt on the lens.
 
 ## QC
 - [ ] Per-camera colour readings, then CAM_MATCH; cuts invisible.
