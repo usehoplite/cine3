@@ -20,7 +20,7 @@ Use a fresh directory for each different project. Rerun the initializer from the
 | `cinescratch/.cine3/tools.json` | Absolute native executable paths for subprocesses |
 | `cinescratch/.cine3/blender-env.json` | Project OCIO config path for launching the native Blender executable directly |
 | `cinescratch/.cine3/activate` or `cinescratch/.cine3/activate.ps1` | Add the project toolchain to the current shell |
-| `.agents/skills/` | Cine3 skills discovered by Codex from the project root |
+| `.agents/skills/` | Cine3 skills discovered by agents from the project root |
 | `cinescratch/.claude/skills/` | Cine3 skills for Claude in the working directory |
 
 ## Grade and inspect
