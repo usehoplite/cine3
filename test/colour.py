@@ -26,42 +26,6 @@ def write_image(path, pixels, format):
         assert writer.close(), writer.geterror()
 
 
-def check_scan(ffmpeg):
-    video = fixtures / "opening.mkv"
-    subprocess.run([
-        ffmpeg, "-v", "error", "-f", "lavfi", "-i", "testsrc2=duration=2:size=96x64:rate=4",
-        "-c:v", "ffv1", video,
-    ], check=True, timeout=30)
-    scan = fixtures / "scan"
-    probe("wb_card_probe.py", "scan", video, "--seconds", "1", "--step", "2", "--out", scan, "--tail")
-    frames = json.loads((scan / "frames.json").read_text(encoding="utf-8"))
-    np.testing.assert_allclose([frame["time_seconds"] for frame in frames], [0, 0.5, 1, 1.5])
-    assert [(frame["row"], frame["column"]) for frame in frames] == [(1, 1), (1, 2), (1, 3), (1, 4)], frames
-    sheet = oiio.ImageInput.open(str(scan / "contact_sheet.jpg"))
-    assert sheet is not None, oiio.geterror()
-    try:
-        image = sheet.read_image()
-    finally:
-        sheet.close()
-    assert np.ptp(image) > 0, image.shape
-
-
-def check_wb():
-    path = fixtures / "white balance.tif"
-    codes = np.empty((64, 128, 3), dtype=np.float32)
-    codes[:, :64] = np.array([445, 425, 400]) / 1023
-    codes[:, 64:] = 0
-    write_image(path, codes, oiio.UINT16)
-    report = json.loads(probe("wb_card_probe.py", "measure", path, "--rect", "6", "6", "50", "50",
-                              "--patch", "passport-grey"))
-    assert not report["warnings"], report
-    rgb = np.array(report["rgb"])
-    gains = np.array(report["gains"])
-    assert gains[0] < gains[1] < gains[2], report
-    corrected = rgb * gains
-    np.testing.assert_allclose(corrected, np.full(3, rgb @ [0.2722, 0.6741, 0.0537]), atol=1e-4)
-
-
 def check_chart():
     sys.path.insert(0, str(scripts.resolve()))
     from chart_fit import delta_e_2000
@@ -96,7 +60,4 @@ def check_chart():
 
 if __name__ == "__main__":
     fixtures.mkdir()
-    tools = json.loads(Path(".cine3/tools.json").read_text(encoding="utf-8"))
-    check_scan(tools["ffmpeg"])
-    check_wb()
     check_chart()

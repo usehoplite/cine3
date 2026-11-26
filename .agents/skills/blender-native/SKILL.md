@@ -7,15 +7,15 @@ description: Use Blender's full native CLI, Python API and interface for scene c
 
 For direct subprocess calls, set `cwd` to the initialized project and resolve checkpoint, script and output paths to absolute paths. Blender can resolve relative CLI filenames using the inherited `PWD` on Linux.
 
-Use arbitrary Blender CLI arguments, Python scripts and installed add-ons. Build new assets, adapt a supplied scene, or combine the compositor, sequencer and 3D tools. Cine3 installs the full 4.5 LTS distribution or discovers a compatible 4.5 LTS installation. Use the real executable from `.cine3/tools.json`. The examples use the Unix project launcher. On Windows, run `. .\.cine3\activate.ps1` in PowerShell and invoke `blender` with the native arguments. Inspect `--version` when working with a pre-existing installation, and choose the API documentation for that version. [Blender 4.5 LTS](https://www.blender.org/releases/4-5/)
+Use arbitrary Blender CLI arguments, Python scripts and installed add-ons. Build new assets, adapt a supplied scene, or combine the compositor, sequencer and 3D tools. Cine3 installs the full 4.5 LTS distribution or discovers a compatible 4.5 LTS installation. The commands below use the initialized project shell. Activate it with `. ./.cine3/activate` on POSIX or `. .\.cine3\activate.ps1` in PowerShell. You can also invoke the Blender executable listed in `.cine3/tools.json` with the project’s OCIO environment. Inspect `--version` when working with a pre-existing installation, and choose the API documentation for that version. [Blender 4.5 LTS](https://www.blender.org/releases/4-5/)
 
 ```sh
-./.cine3/bin/blender --version
-./.cine3/bin/blender --help
-./.cine3/bin/blender "$PWD/shot.blend"
-./.cine3/bin/blender -b "$PWD/shot.blend" --python-console
-./.cine3/bin/blender -b "$PWD/shot.blend" --python-exit-code 1 -P "$PWD/inspect.py"
-./.cine3/bin/blender -b "$PWD/shot.blend" -o "$PWD/render.####" -F PNG -f 1001
+blender --version
+blender --help
+blender "$PWD/shot.blend"
+blender -b "$PWD/shot.blend" --python-console
+blender -b "$PWD/shot.blend" --python-exit-code 1 -P "$PWD/inspect.py"
+blender -b "$PWD/shot.blend" -o "$PWD/render.####" -F PNG -f 1001
 ```
 
 Arguments execute in order. Load the blend before overriding its settings and place the render action last. `-f` accepts single frames and ranges, while `-s 1001 -e 1010 -a` renders an inclusive animation range. Use `-E CYCLES` to override the render engine. `--` terminates Blender flags for script-specific arguments, which are available in `sys.argv`. An interactive GUI launch, a background Python console and a batch render all use the same executable. [CLI reference](https://docs.blender.org/manual/en/4.5/advanced/command_line/arguments.html)
@@ -40,4 +40,4 @@ Choose the compositor backend with `scene.render.compositor_device` (`CPU` or `G
 
 - For direct image grading, scene-linear output, source color space and numeric pixel access, use [compositor and pixels](references/compositor.md).
 - For assembling timelines, managing sound, checking cuts and using Blender's built-in scopes, use [sequencer and scopes](references/sequencer.md).
-- For camera inputs, an editable shot checkpoint and scene-linear or display output, use [Blender grading](../blender-grading/SKILL.md). Inspect taps and pixel measurements with [Blender inspection](../blender-inspection/SKILL.md).
+- For camera inputs, an editable shot checkpoint and scene-linear or display output, use [Blender grading](../blender-grading/SKILL.md). Inspect branches and pixel measurements with [Blender inspection](../blender-inspection/SKILL.md).

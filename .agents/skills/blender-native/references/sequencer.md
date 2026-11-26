@@ -27,5 +27,5 @@ Open the edit in Blender's Video Editing workspace. In the Preview editor's Disp
 Render cut-adjacent inspection frames with the same saved scene and output settings. With `scene.render.use_sequencer` enabled, Blender renders the timeline. Check the encoded audio separately if delivering a movie.
 
 ```sh
-./.cine3/bin/blender -b "$PWD/edit.blend" -o "$PWD/review.####" -F PNG -f 1001,1024,1025
+blender -b "$PWD/edit.blend" -o "$PWD/review.####" -F PNG -f 1001,1024,1025
 ```

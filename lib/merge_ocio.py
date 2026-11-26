@@ -13,6 +13,7 @@ CAMERA_SPACES = {
     "Sony S-Log3 S-Gamut3": "SONY_SLOG3-SGAMUT3_to_ACES2065-1",
     "Panasonic V-Log V-Gamut": "PANASONIC_VLOG-VGAMUT_to_ACES2065-1",
     "ARRI LogC3 EI800 AWG3": "ARRI_ALEXA-LOGC-EI800-AWG_to_ACES2065-1",
+    "ACEScct": "ACEScct_to_ACES2065-1",
 }
 
 
