@@ -1,3 +1,4 @@
+import json
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -36,3 +37,9 @@ assert np.allclose(samples, [0.125, 0.25, 0.75]), samples
     svg = ET.fromstring(graph.stdout)
     assert svg.tag == "{http://www.w3.org/2000/svg}svg"
     assert {"plate", "grade"}.issubset(set(svg.itertext()))
+
+
+if __name__ == "__main__":
+    project = Path.cwd()
+    tools = json.loads((project / ".cine3/tools.json").read_text(encoding="utf-8"))
+    check_measurement(project, tools)

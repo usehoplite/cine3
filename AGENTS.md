@@ -18,7 +18,7 @@ Try consequential choices cheaply in `progress/`. A still can settle a palette. 
 
 Probe each clip’s timing, color tags and source matrix/range. Confirm missing tags from the camera settings or a known reference. Render only the requested versions, resolutions and formats. Size the shot before adding delivery-resolution grain.
 
-Choose the display and view for the intended finish. If the compositor supplies a print shoulder, check the rendered highlights for an unintended second roll-off from the view. Inspect the checkpoint’s output colour settings and frame rate. Render a representative frame in Blender, or use its native animation render for a passage. [Blender inspection](.agents/skills/blender-inspection/SKILL.md)
+Choose the display and view for the intended finish. If the compositor supplies a print shoulder, check the rendered highlights for an unintended second roll-off from the view. Inspect the checkpoint’s output colour settings and frame rate. Render a representative frame in Blender, or use its native animation render for a passage.
 
 Before an expensive render, choose evidence that answers the shot’s main questions. For a new tone curve, compare highlight separation with the curve enabled and bypassed. For skin or a camera match, compare the same patch under the same view. For animated grain or a tracked mask, inspect motion. Blender’s RNA and manual explain unfamiliar controls. Float EXR retains scene-linear excursions and high-depth RGB TIFF retains display-signal precision. Record the checkpoint, frame, patch and what changed.
 
@@ -26,21 +26,10 @@ For an encoded delivery, ten representative frames with the actual settings make
 
 ## Cine3 skill index
 
-Honor an explicitly requested look. For an original treatment, borrow whichever techniques serve the footage. Follow the natural skin tones skill whenever people appear, including under a creative look. Use the chroma noise skill for substantial unwanted noise. Preserve texture that belongs to the shot.
-
-| Skill | When to use it |
-| --- | --- |
-| [Blender native](.agents/skills/blender-native/SKILL.md) | Work with Blender’s CLI, GUI, scenes, sequencer or Python API. |
-| [Blender grading](.agents/skills/blender-grading/SKILL.md) | Build an editable shot, select a camera transform and balance or animate the grade. |
-| [Blender inspection](.agents/skills/blender-inspection/SKILL.md) | Compare node bypasses, meter a patch, inspect scopes and render a frame range. |
-| [Natural skin tones](.agents/skills/natural-skin-tones/SKILL.md) | Preserve each complexion under the shot’s lighting. |
-| [FX3 chroma noise](.agents/skills/fx3-chroma-noise/SKILL.md) | Diagnose colored speckle and selectively reduce distracting noise. |
-| [Artificial look](.agents/skills/artificial-look-blender/SKILL.md) | Give sleek office or tech footage cream whites, print response, halation and grain. |
-| [Marty Supreme look](.agents/skills/marty-supreme-look-blender/SKILL.md) | Build a pushed 35mm period grade with warm faces and cool windows. |
-| [You Can See Everything look](.agents/skills/you-can-see-everything-look-blender/SKILL.md) | Match documentary cameras and faces under available light. |
-| [FFmpeg media](.agents/skills/ffmpeg-media/SKILL.md) | Decode camera signal, inspect, play, encode and mux media. |
-| [Colour](.agents/skills/colour/SKILL.md) | Measure Calibrite targets and calibrate the shot before applying a look. |
+- [artificial-look](.agents/skills/artificial-look/SKILL.md)
+- [colour](.agents/skills/colour/SKILL.md)
+- [you-can-see-everything-look](.agents/skills/you-can-see-everything-look/SKILL.md)
 
 ## Cine3 Calibrite reference
 
-Inspect the first 15 seconds for a Calibrite ColorChecker Passport Video or Video 2. Look for the white balance card and the separately held colour target. If either appears, follow the [colour skill](.agents/skills/colour/SKILL.md) for the available targets before applying a look. Record which frames support the correction in `progress/status.md`.
+Follow the [colour skill](.agents/skills/colour/SKILL.md) for Calibrite references. Record which frames support the correction in `progress/status.md`.
