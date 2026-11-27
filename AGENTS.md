@@ -46,12 +46,17 @@ Before an expensive render, choose evidence that answers the shot’s main quest
 
 For an encoded delivery, ten representative frames with the actual settings make a quick first check. Choose a longer passage when a cut, motion or audio sync is the question. Compare the decoded picture with the intended master and check dimensions, timing, audio and color tags before the full encode.
 
+## Cine3 video delivery
+
+Use the [video delivery skill](.agents/skills/video-delivery/SKILL.md) when preparing a master or platform upload, or investigating a difference between screens. From `cinescratch/`, run `python .cine3/delivery_inspect.py progress/upload.mp4 --expect rec709` for a limited-range Rec.709 AVC or HEVC upload in MP4. Choose the expectation for the approved signal. Record the report, a decoded sample comparison and the viewing conditions alongside the checkpoint.
+
 ## Cine3 skill index
 
-Codex discovers these skills in `.agents/skills/` at the project root. Claude’s copies live in `.claude/skills/` inside `cinescratch/`. Use `colour` first for white balance, colour accuracy and skin. Follow with a look skill when it serves the brief. The skills’ shared setup uses Blender 5.2 LTS or newer. On Intel Macs the managed build is 4.5 LTS. For a shot on 4.5, inspect the available nodes, sockets and colour spaces using `bpy` and build the graph for that version.
+Codex discovers these skills in `.agents/skills/` at the project root. Claude’s copies live in `.claude/skills/` inside `cinescratch/`. Use `colour` first for white balance, colour accuracy and skin. Follow with a look skill when it serves the brief. The grading skills’ shared setup uses Blender 5.2 LTS or newer. On Intel Macs the managed build is 4.5 LTS. For a shot on 4.5, inspect the available nodes, sockets and colour spaces using `bpy` and build the graph for that version.
 
 - [artificial-look](.agents/skills/artificial-look/SKILL.md)
 - [colour](.agents/skills/colour/SKILL.md)
+- [video-delivery](.agents/skills/video-delivery/SKILL.md)
 - [you-can-see-everything-look](.agents/skills/you-can-see-everything-look/SKILL.md)
 
 ## Cine3 Calibrite reference
