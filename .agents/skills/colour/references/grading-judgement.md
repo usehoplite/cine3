@@ -2,12 +2,14 @@
 
 The brief and the moving picture come first. A silhouette can hold a secret. A blown window can make a room feel airless. The same decisions can hide a gesture the scene depends on. Which detail matters, and at what moment? The examples below offer ways to answer that question when a recipe, a reference still or a scope suggests a change.
 
-| What are you seeing? | Where to start |
-| --- | --- |
-| The still looks striking, but the handoff is harder to follow | [Balance, palette, skin and texture](#build-the-look-around-what-happens-in-the-shot) |
-| One camera looks wrong, highlights break up, or players disagree | [Capture, transforms and monitoring](#reading-the-capture-and-the-signal) |
-| Two good-looking angles jump at the cut, or a correction slips during a turn | [Continuity, keys and tracking](#judging-the-cut-in-motion) |
-| A delivery loses detail, a title dominates, or late notes change the scene | [Exports, trims and revisions](#following-the-picture-into-delivery) |
+| What are you seeing? | Where to start | Worked comparison |
+| --- | --- | --- |
+| The still looks striking, but the handoff is harder to follow | [Balance, palette, skin and texture](#build-the-look-around-what-happens-in-the-shot) | [A director asks for warmer faces](grading-casebook.md#warmth-that-moves-with-the-light) |
+| One camera looks wrong, highlights break up, or players disagree | [Capture, transforms and monitoring](#reading-the-capture-and-the-signal) | [Measuring the same window before and after a clamp](grading-casebook.md#two-panes-in-one-white-window) |
+| Two good-looking angles jump at the cut, or a correction slips during a turn | [Continuity, keys and tracking](#judging-the-cut-in-motion) | [A replacement plate and eight new frames](grading-casebook.md#eight-more-frames-through-a-dissolve) |
+| A delivery loses detail, a title dominates, or late notes change the scene | [Exports, trims and revisions](#following-the-picture-into-delivery) | [Tracing shimmer from the master to the upload](grading-casebook.md#texture-that-breaks-on-the-upload) |
+
+The full collection also follows a coat through mixed light, compares two ways to give an entrance more impact and revisits an interview after a round of notes. [All seven worked cases](grading-casebook.md)
 
 ## Build the look around what happens in the shot
 

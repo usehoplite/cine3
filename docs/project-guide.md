@@ -1,6 +1,6 @@
 # Project guide
 
-The grading judgement field guide follows the picture from camera interpretation through the cut to the decoded delivery, with examples of when a lighter touch or a bolder choice serves the scene. [Read the field guide](../.agents/skills/colour/references/grading-judgement.md)
+The grading judgement field guide follows the picture from camera interpretation through the cut to the decoded delivery. Its companion works through seven grading decisions, including how to interpret “warm it up”, find where a highlight loses detail and preserve a performance through a late recut. [Read the field guide](../.agents/skills/colour/references/grading-judgement.md) · [Explore the worked cases](../.agents/skills/colour/references/grading-casebook.md)
 
 ## Upgrade a project
 
