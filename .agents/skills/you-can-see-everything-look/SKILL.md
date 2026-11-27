@@ -1,6 +1,7 @@
 ---
 name: you-can-see-everything-look
-description: Post-only finish in the style of You Can See Everything (2026, A24, dirs. Nathan Fielder and Lance Oppenheim, DP David Bolen) built entirely from Blender compositor nodes, on digital footage (often multicam Sony FX3/FX6) not shot for it. Use whenever the user wants an observational, available-light documentary that plays like a narrative film: invisible naturalistic grade, seamless camera matching, 4:3 face-driven frame. Always run after the colour skill (which includes the skin passes).
+description: >-
+  Post-only finish in the style of You Can See Everything (2026, A24, dirs. Nathan Fielder and Lance Oppenheim, DP David Bolen) built entirely from Blender compositor nodes, on digital footage (often multicam Sony FX3/FX6) not shot for it. Use whenever the user wants an observational, available-light documentary that plays like a narrative film: invisible naturalistic grade, seamless camera matching, 4:3 face-driven frame. Always run after the colour skill (which includes the skin passes).
 ---
 
 # You Can See Everything Look (Blender nodes, post only)

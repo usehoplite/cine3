@@ -21,8 +21,14 @@ def merged_config(stock):
     lines = stock.splitlines(keepends=True)
     start = next(i for i, line in enumerate(lines) if line.rstrip() == "colorspaces:") + 1
     end = next((i for i in range(start, len(lines)) if lines[i][0].isalpha()), len(lines))
+    stock_names = {
+        line.removeprefix("    name: ").strip().strip("'\"").casefold()
+        for line in lines[start:end] if line.startswith("    name: ")
+    }
     additions = []
     for name, style in CAMERA_SPACES.items():
+        if name.casefold() in stock_names:
+            continue
         additions.append(f"""
   - !<ColorSpace>
     name: {name}

@@ -13,6 +13,7 @@ Use a fresh directory for each different project. Rerun the initializer from the
 | `raws/` | Camera originals supplied by you |
 | `output/` | Completed, numbered final renders |
 | `AGENTS.md` | Points agents opening the project root to the workspace instructions |
+| `CLAUDE.md` | Loads the scratch workspace instructions in Claude Code |
 | `cinescratch/` | Working directory for all project tools, scripts and intermediate files |
 | `cinescratch/AGENTS.md` | Project workflow, skill index and render preflight |
 | `cinescratch/progress/status.md` | Chosen checkpoint, source and final paths, creative decisions, color settings and next action |
@@ -20,23 +21,56 @@ Use a fresh directory for each different project. Rerun the initializer from the
 | `cinescratch/.cine3/tools.json` | Absolute native executable paths for subprocesses |
 | `cinescratch/.cine3/blender-env.json` | Project OCIO config path for launching the native Blender executable directly |
 | `cinescratch/.cine3/activate` or `cinescratch/.cine3/activate.ps1` | Add the project toolchain to the current shell |
+| `.codex/config.toml` and `.mcp.json` | Project MCP client registration on a fresh setup |
 | `.agents/skills/` | Cine3 skills discovered by agents from the project root |
 | `cinescratch/.claude/skills/` | Cine3 skills for Claude in the working directory |
 
-## Grade and inspect
+## Work in Blender
 
-An open brief gives the agent room to direct the grade. It can try an idea on a frame or a cut, see where the eye goes, and change course before rendering. The strongest version stays editable in Blender. [Creative direction](../AGENTS.md#cine3-creative-direction)
-
-From the project root, run `cd cinescratch`. Activate the project shell with `. ./.cine3/activate` on POSIX or `. .\.cine3\activate.ps1` in Windows PowerShell. Use the exact executable paths in `.cine3/tools.json` when a command has a different spelling or another installation shares its name. Open footage from `../raws/` or an existing scene in Blender. An agent can author a compositor graph or an entire scene with native `bpy` and save it as a checkpoint. To render frame 81 or an inclusive passage from that checkpoint, use Blender directly.
+Read `cinescratch/progress/status.md` for the last checkpoint and the shot’s next action. In a POSIX shell, start a fresh scene with the following commands. In Windows PowerShell, use `. .\.cine3\activate.ps1` for activation.
 
 ```sh
+cd cinescratch
+. ./.cine3/activate
+cine3-mcp start
+cine3-mcp status
+```
+
+The start command launches a dedicated Blender window. To resume a saved shot, use `cine3-mcp start progress/shot-v001.blend` with its actual path. On Linux workers without a display, install `xvfb-run` and `xauth` so the launcher can start Blender under a virtual display. Read `.cine3/mcp/blender.log` for Blender’s startup diagnostics.
+
+On fresh projects, Codex and Claude Code have a project entry named `cine3_blender`. Its stdio command runs `cine3-mcp serve` to connect the client to Blender. For an existing client configuration or another MCP harness, run `cine3-mcp config` to obtain this project’s command and arguments. Use them to register a stdio server and reload the client’s tools.
+
+Use `get_scene_info` to inspect the live scene. Then send the following Python to `execute_blender_code` to identify the checkpoint, version, current frame and existing compositor nodes. From a shell-only agent, save the same code as `scene_probe.py` in `cinescratch/` and run `cine3-mcp exec scene_probe.py`. An empty filepath indicates a fresh scene.
+
+```python
+import bpy
+
+scene = bpy.context.scene
+print(bpy.data.filepath, bpy.app.version_string, scene.name, scene.frame_current)
+tree = getattr(scene, "compositing_node_group", None) or getattr(scene, "node_tree", None)
+if tree:
+    print([(node.name, node.bl_idname) for node in tree.nodes])
+```
+
+Use `bpy` through MCP to bring in the clip, assign its input colour space and build the grade in **Blender’s Compositor**. Name groups for the changes a colourist might revisit, such as balance, skin, window reflections and print density. Connect the last group to the render output. Save the scene under a new numbered path in `progress/` with `bpy.ops.wm.save_as_mainfile(filepath=...)`. Use an absolute destination path in the live session. [Blender 4.5 Scene API](https://docs.blender.org/api/4.5/bpy.types.Scene.html) · [Blender 5.2 Scene API](https://docs.blender.org/api/5.2/bpy.types.Scene.html)
+
+On an open brief, test a treatment that could change how the viewer reads the shot. In a waterfront scene, try separating a face from bright water with a tracked correction. Watch across the turn to see whether the face stays believable as the light changes. Keep the version that serves the shot and record the deciding frame or passage. [Creative direction](../AGENTS.md#cine3-creative-direction)
+
+For longer scripts or renders, the saved checkpoint is also available to Blender’s native CLI. To run a shot script, render frame 81 to PNG, or render frames 81 through 144, use the appropriate command below. The `//` output paths resolve beside the checkpoint.
+
+```sh
+blender -b progress/shot-v001.blend --python-exit-code 1 --python shot.py
 blender -b progress/shot-v001.blend -o //review/frame.#### -F PNG -f 81
 blender -b progress/shot-v001.blend -o //master/frame.#### -s 81 -e 144 -a
 ```
 
+Inspect the rendered picture at delivery size. Use FFmpeg for media I/O, scopes, audio and encoding. Save live edits, record the chosen checkpoint in `progress/status.md`, then run `cine3-mcp stop`. If the session had unsaved changes, check the recovery path printed by `stop`. The next agent can start Blender with the chosen checkpoint and reproduce the render.
+
 Cine3 provisions a project OCIO config that combines Blender’s views with Sony S-Log3, Panasonic V-Log and ARRI LogC3 camera inputs. The project shell selects it when you activate. An explicit `OCIO` setting takes precedence.
 
 ## Skills
+
+Start with `colour` for camera balance and skin, then use a look skill when the brief calls for it. The shared skill setup uses Blender 5.2 LTS or newer. On Intel Macs, build the graph using the compositor nodes, render output and OCIO spaces available in the managed 4.5 LTS runtime.
 
 - [artificial-look](../.agents/skills/artificial-look/SKILL.md)
 - [colour](../.agents/skills/colour/SKILL.md)
@@ -44,8 +78,10 @@ Cine3 provisions a project OCIO config that combines Blender’s views with Sony
 
 ## Tool installation
 
-Cine3 discovers Blender 4.5 LTS or provisions the pinned 4.5.17 distribution on macOS Intel and Apple silicon, Windows x64 and ARM64, or Linux x64. Set `CINE3_BLENDER_DIR` to select your own installed Blender, including on Linux ARM64. [Blender downloads](https://download.blender.org/release/Blender4.5/)
+Cine3 discovers Blender 5.2 LTS or installs the pinned 5.2.5 distribution on Apple silicon, Windows x64 and ARM64, and Linux x64. Intel Macs use Blender 4.5 LTS with a pinned 4.5.17 download. Set `CINE3_BLENDER_DIR` to select your own installed Blender, including on Linux ARM64. [Blender 5.2 downloads](https://download.blender.org/release/Blender5.2/) · [Blender 4.5 downloads](https://download.blender.org/release/Blender4.5/)
+
+The project uses the MCP for Blender 2.3.3 server and its matching Blender add-on. The initializer provisions a project-local Python environment, and `cine3-mcp start` loads the add-on into the project’s Blender session. [MCP for Blender package](https://pypi.org/project/mcp-for-blender/2.3.3/)
 
 FFmpeg discovery requires `ffmpeg`, `ffprobe` and `ffplay`. Managed distributions cover macOS Intel and Apple silicon, Linux x64 and ARM64, and Windows x64 and ARM64. Set `CINE3_FFMPEG_DIR` to select an installation. Managed Linux installation uses curl, tar with XZ support and unzip. [FFmpeg downloads](https://ffmpeg.org/download.html)
 
-Cine3 provisions Python with NumPy and OpenImageIO, `oiiotool` and Graphviz `dot` for patch measurements, scopes and graph export. Set `CINE3_MEASUREMENT_DIR` to select an existing compatible toolchain. Managed tool downloads and installations live in `cinescratch/.cine3/tools/`. Git ignores the project runtime directory.
+Cine3 provisions Python with NumPy and OpenImageIO, `oiiotool` and Graphviz `dot` for patch measurements, scopes and graph export. Set `CINE3_MEASUREMENT_DIR` to select an existing toolchain with those dependencies and Python 3.10 or newer with `venv`. Managed tool downloads and installations live in `cinescratch/.cine3/tools/`. Git ignores the project runtime directory.

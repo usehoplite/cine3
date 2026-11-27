@@ -41,8 +41,8 @@ def initialize(project, tools):
         "node", "--input-type=module", "-e",
         "const { prepareProject, initializeProject } = await import(process.argv[1]); "
         "const scratch = await prepareProject(process.cwd()); "
-        "await initializeProject(scratch, JSON.parse(process.argv[2]))",
-        initializer, json.dumps(tools),
+        "await initializeProject(scratch, JSON.parse(process.argv[2]), null, JSON.parse(process.argv[3]))",
+        initializer, json.dumps(tools), json.dumps({"python": sys.executable, "addon": sys.executable}),
     ]
     subprocess.run(command, cwd=project, check=True)
 
@@ -79,10 +79,18 @@ process.stdout.write(installed)
 
 def exercise_fresh(project, tools):
     initialize(project, tools)
-    assert {p.name for p in project.iterdir()} == {".agents", "cinescratch", "raws", "output", "AGENTS.md"}
+    assert {p.name for p in project.iterdir()} == {
+        ".agents", ".codex", ".mcp.json", "cinescratch", "raws", "output", "AGENTS.md", "CLAUDE.md",
+    }
     scratch = project / "cinescratch"
     assert "cinescratch/AGENTS.md" in (project / "AGENTS.md").read_text(encoding="utf-8")
     guide = (scratch / "AGENTS.md").read_text(encoding="utf-8")
+    assert "## Cine3 initializer development" not in guide
+    assert "@cinescratch/AGENTS.md" in (project / "CLAUDE.md").read_text(encoding="utf-8")
+    server = json.loads((project / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["cine3_blender"]
+    assert server["command"] == sys.executable and server["args"][-1] == "serve"
+    assert Path(server["args"][-2]).is_file()
+    assert "[mcp_servers.cine3_blender]" in (project / ".codex/config.toml").read_text(encoding="utf-8")
     for instruction in ("../raws/", "../output/", "final_<number>.<format>"):
         assert instruction in guide, instruction
     for name in SKILLS:
@@ -99,6 +107,8 @@ def exercise_fresh(project, tools):
     raw = write(project, "raws/camera.mov", "original footage")
     final = write(project, "output/final_3.mov", "approved delivery")
     status = write(scratch, "progress/status.md", "continue from checkpoint")
+    codex = write(project, ".codex/config.toml", '[mcp_servers.local]\ncommand = "production-tool"\n')
+    mcp = write(project, ".mcp.json", '{"mcpServers":{"local":{"command":"production-tool"}}}\n')
     for directory in (scratch, project):
         initialize(directory, tools)
         assert not (scratch / "cinescratch").exists()
@@ -109,6 +119,8 @@ def exercise_fresh(project, tools):
         assert raw.read_text() == "original footage"
         assert final.read_text() == "approved delivery"
         assert status.read_text() == "continue from checkpoint"
+        assert 'command = "production-tool"' in codex.read_text()
+        assert json.loads(mcp.read_bytes())["mcpServers"]["local"]["command"] == "production-tool"
     exercise_distribution(scratch)
 
 

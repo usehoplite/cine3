@@ -8,17 +8,31 @@ In an initialized media project, use `cinescratch/` as the working directory for
 
 ## Cine3 project workflow
 
-Read `progress/status.md` when starting or resuming. If it points to a legacy workspace, open the original Blender checkpoint in place and use Save As with relative paths remapped to save a new checkpoint in `progress/`.
+1. Read `progress/status.md`. Identify the requested cut, the source in `../raws/`, the current checkpoint and the next action. If the checkpoint lives in a legacy workspace, open it in place and use Save As with relative paths remapped to save a new checkpoint in `progress/`.
+2. Activate the project tools with `. ./.cine3/activate` in a POSIX shell or `. .\.cine3\activate.ps1` in Windows PowerShell. Find absolute executable paths in `.cine3/tools.json`. Probe the source streams with FFprobe and watch representative footage with FFplay.
+3. Start Blender MCP using the commands below. Confirm the live checkpoint, then use Blender’s Python SDK (`bpy`) in that session.
+4. Build every colour grade in Blender’s node-based Compositor. Use `bpy` to load footage, wire and label node groups, animate corrections and save a numbered `.blend` in `progress/`. Connect the graded image to the compositor’s render output and inspect a rendered frame. Use FFmpeg for media I/O, scopes, audio and encoding. Use OpenImageIO and NumPy for pixel measurements.
+5. Record the checkpoint, source paths, frame range and rate, input space, view transform, output encoding, measurements and next action in `progress/status.md`. Save live edits before running `cine3-mcp stop`. Resume from the recorded checkpoint.
 
-Aim for the requested picture, a grade someone can reopen and edit, and a delivery that matches the intended frame range and color. Work directly in Blender’s interface, CLI or Python API. Choose the workspace, nodes, engine and device for the shot. Start from the source, a reference frame, an existing scene or your own graph.
+## Cine3 Blender MCP
 
-Use FFmpeg for media I/O, scopes, audio and encoding, FFprobe for stream and frame metadata, and FFplay for playback. OpenImageIO and NumPy can measure actual pixel values. Write shot-specific Python when it helps you work directly with the material.
+| Task | Command or tool |
+| --- | --- |
+| Find the project session | `cine3-mcp status` |
+| Start a fresh scene | `cine3-mcp start` |
+| Start from a checkpoint | `cine3-mcp start progress/shot-v001.blend` with the actual path |
+| Inspect the scene through MCP | `get_scene_info` on the `cine3_blender` server |
+| Use the SDK in the live scene | `execute_blender_code` or `cine3-mcp exec shot.py` from the shell |
+| Connect another MCP client | `cine3-mcp config` prints the stdio command and arguments |
+| Close the project session | Save a numbered checkpoint, then run `cine3-mcp stop` |
 
-Read `.cine3/tools.json` for absolute executable paths. Activate `. ./.cine3/activate` in a POSIX shell or `. .\.cine3\activate.ps1` in Windows PowerShell. Pass media, scripts and numbered `.blend` checkpoints as paths. Record source paths, frame range and rate, input space, view transform, output encoding, measurements and next action in `progress/status.md`.
+Read `bpy.data.filepath` and `bpy.app.version_string` in the live scene before editing. Colour work belongs in the scene’s compositor node graph. On Linux without a display, the launcher uses `xvfb-run` and `xauth`. Check `.cine3/mcp/blender.log` if Blender fails to start.
 
 ## Cine3 creative direction
 
 When the user gives you a mood, a story beat or an open brief, take creative ownership of the choices they leave open. Watch the footage. What catches your eye first? What changes as the shot plays? Build a treatment around something specific you see. A glance that disappears in a window reflection might call for holding back the glass until the actor turns. On another shot the reflection might be the whole point. You can invent a look, combine techniques across skills, write a shot-specific tool, or carry the photographed light straight through.
+
+Push an open brief as far as the shot earns. If the glance in that reflection drives the cut, try a tracked window mask, keyframe its contrast through the turn and see whether you catch the glance in motion. A custom node group, a radical palette shift or a nearly invisible change in density can each be the right answer.
 
 Try consequential choices cheaply in `progress/`. A still can settle a palette. A few seconds across the turn can reveal whether an animated correction draws attention to itself. Look at the rendered picture at its intended size. If two treatments are close, a fresh agent can look at the brief and the same passage from each and tell you where their eye went. If an idea misses the brief, change direction. If an earlier checkpoint had the better picture, use it. Record the chosen checkpoint and the frame or moment that made the decision in `progress/status.md`. Deliver the requested cut and outputs.
 
@@ -34,7 +48,7 @@ For an encoded delivery, ten representative frames with the actual settings make
 
 ## Cine3 skill index
 
-Codex discovers these skills in `.agents/skills/` at the project root. Claude’s copies live in `.claude/skills/` inside `cinescratch/`.
+Codex discovers these skills in `.agents/skills/` at the project root. Claude’s copies live in `.claude/skills/` inside `cinescratch/`. Use `colour` first for white balance, colour accuracy and skin. Follow with a look skill when it serves the brief. The skills’ shared setup uses Blender 5.2 LTS or newer. On Intel Macs the managed build is 4.5 LTS. For a shot on 4.5, inspect the available nodes, sockets and colour spaces using `bpy` and build the graph for that version.
 
 - [artificial-look](.agents/skills/artificial-look/SKILL.md)
 - [colour](.agents/skills/colour/SKILL.md)
@@ -43,3 +57,9 @@ Codex discovers these skills in `.agents/skills/` at the project root. Claude’
 ## Cine3 Calibrite reference
 
 Follow the [colour skill](.agents/skills/colour/SKILL.md) for Calibrite references. Record which frames support the correction in `progress/status.md`.
+
+## Cine3 initializer development
+
+In the source checkout, `bin/init.mjs` installs the toolchain into a separate media project. `lib/project.mjs` writes its agent guides, shell activation, skills and MCP registrations. `lib/mcp-install.mjs` provisions the upstream server and add-on. `lib/mcp/` contains the project CLI, stdio adapter and Blender session lifecycle. Keep the CLI and its client registrations usable after the initializer exits the npm cache.
+
+The install and upgrade cases live in `test/project_upgrade.py`. The live MCP check in `test/mcp_session.py` runs from the root of an initialized disposable project and opens two Blender sessions. `test/color_input_check.py` renders a camera-space fixture against the project OCIO config. Keep source, guides and package inventory in sync when changing an entry point.

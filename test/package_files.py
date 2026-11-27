@@ -7,6 +7,8 @@ if __name__ == "__main__":
     inventory = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     packed = {entry["path"] for entry in inventory[0]["files"]}
     assert "AGENTS.md" in packed
+    assert {"lib/mcp-install.mjs", "lib/mcp/cli.py", "lib/mcp/control.py", "lib/mcp/host.py",
+            "lib/mcp/serve.py", "lib/mcp/session.py"} <= packed
     skills = {file for file in packed if file.startswith(".agents/skills/")}
     assert skills == {
         ".agents/skills/artificial-look/SKILL.md",
