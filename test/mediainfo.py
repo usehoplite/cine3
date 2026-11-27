@@ -31,7 +31,8 @@ def exercise(root):
     env = os.environ.copy()
     env.pop("CINE3_MEDIAINFO_DIR", None)
     if os.name == "nt":
-        env["PATH"] = os.pathsep.join([str(Path(env["SystemRoot"]) / "System32"), env["SystemRoot"]])
+        system_root = os.environ["SystemRoot"]
+        env["PATH"] = os.pathsep.join([str(Path(system_root) / "System32"), system_root])
     else:
         for name, target in (("usr-bin", "/usr/bin"), ("bin", "/bin")):
             (host / name).symlink_to(target, target_is_directory=True)

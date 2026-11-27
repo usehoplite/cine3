@@ -22,12 +22,12 @@ For a conventional dim-surround 709 master, verify the render against the approv
 
 ## Encode a ten-frame SDR proof
 
-This example assumes full-range, display-referred RGB TIFFs already rendered for the approved Rec.709 video master, even dimensions, square pixels and frame 81 as the first image. Set the rate to the actual edit rate. FFmpeg performs the RGB-to-Y′CbCr matrix, range scaling and chroma subsampling here. The `-color_*` and `-colorspace` options carry the description to the codec and muxer. `+faststart` moves the MP4 index to the front for progressive download. [FFmpeg scale filter](https://ffmpeg.org/ffmpeg-filters.html#scale-1) · [FFmpeg MOV/MP4 muxer options](https://ffmpeg.org/ffmpeg-formats.html#mov_002c-mp4_002c-ismv)
+This example assumes full-range, display-referred RGB TIFFs already rendered for the approved Rec.709 video master, even dimensions, square pixels and frame 81 as the first image. Set the rate to the actual edit rate. FFmpeg performs the RGB-to-Y′CbCr matrix, range scaling and chroma subsampling here. After that conversion, `setparams` labels each output frame with the approved primaries and transfer. FFmpeg 9.1 copies these frame fields into its encoder context. The output options declare the matching codec and muxer settings. `+faststart` moves the MP4 index to the front for progressive download. [FFmpeg scale and range conversion](https://ffmpeg.org/ffmpeg-filters.html#scale-1) · [FFmpeg setparams](https://ffmpeg.org/ffmpeg-filters.html#setparams) · [FFmpeg 9.1 encoder setup](https://github.com/FFmpeg/FFmpeg/blob/n9.1/fftools/ffmpeg_enc.c#L332-L340) · [FFmpeg MOV/MP4 muxer options](https://ffmpeg.org/ffmpeg-formats.html#mov_002c-mp4_002c-ismv)
 
 When using a custom FFmpeg build, `ffmpeg -encoders` lists the available encoders and `ffmpeg -bsfs` lists bitstream filters. The example uses `libx264`. If the project selects a hardware encoder, confirm its supported pixel formats and inspect its output with the same proof.
 
 ```sh
-ffmpeg -n -framerate 24000/1001 -start_number 81 -i "progress/master/frame.%04d.tif" -frames:v 10 -an -vf "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -crf 17 -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart+write_colr progress/proof.mp4
+ffmpeg -n -framerate 24000/1001 -start_number 81 -i "progress/master/frame.%04d.tif" -frames:v 10 -an -vf "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709" -c:v libx264 -crf 17 -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart+write_colr progress/proof.mp4
 python .cine3/delivery_inspect.py progress/proof.mp4 --expect rec709
 ```
 
@@ -36,7 +36,7 @@ If the actual master is already video-range Y′CbCr, establish its matrix and r
 For a playback-path control with known bars, make a separate short SDR clip. Play this exact file on both devices. If its dark patches also merge, investigate the range or monitor path before adjusting the shot.
 
 ```sh
-ffmpeg -n -f lavfi -i "smptehdbars=size=1280x720:rate=24" -t 3 -c:v libx264 -crf 12 -pix_fmt yuv420p -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +write_colr progress/control-709.mp4
+ffmpeg -n -f lavfi -i "smptehdbars=size=1280x720:rate=24" -t 3 -vf "setparams=color_primaries=bt709:color_trc=bt709" -c:v libx264 -crf 12 -pix_fmt yuv420p -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +write_colr progress/control-709.mp4
 ```
 
 ## Compare actual samples

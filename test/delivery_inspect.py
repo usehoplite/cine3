@@ -22,6 +22,8 @@ def exercise(scratch, directory, tools):
         "-t", "0.125", "-c:v", "libx264", "-threads:v", "1", "-pix_fmt", "yuv420p", "-c:a", "aac",
         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
         "-color_primaries:v:1", "bt2020", "-color_trc:v:1", "arib-std-b67", "-colorspace:v:1", "bt2020nc",
+        "-filter:v:0", "setparams=color_primaries=bt709:color_trc=bt709",
+        "-filter:v:1", "setparams=color_primaries=bt2020:color_trc=arib-std-b67",
         "-movflags", "+write_colr",
     ]
     subprocess.run([*encode, clean], check=True, timeout=60)
@@ -111,7 +113,8 @@ def exercise(scratch, directory, tools):
     pq = directory / "sample-pq.mp4"
     subprocess.run([
         tools["ffmpeg"], "-v", "error", "-f", "lavfi", "-i", "color=gray:size=64x64:rate=24",
-        "-frames:v", "1", "-c:v", "libx265", "-pix_fmt", "yuv420p10le",
+        "-frames:v", "1", "-vf", "setparams=color_primaries=bt2020:color_trc=smpte2084",
+        "-c:v", "libx265", "-pix_fmt", "yuv420p10le",
         "-x265-params", "pools=none:frame-threads=1:log-level=error", "-color_range", "tv",
         "-color_primaries", "bt2020", "-color_trc", "smpte2084", "-colorspace", "bt2020nc",
         "-movflags", "+write_colr", pq,
