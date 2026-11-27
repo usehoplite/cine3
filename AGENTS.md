@@ -46,11 +46,24 @@ Try consequential choices cheaply in `progress/`. A still can settle a palette. 
 
 Probe each clip’s timing, color tags and source matrix/range. Confirm missing tags from the camera settings or a known reference. Render only the requested versions, resolutions and formats. Size the shot before adding delivery-resolution grain.
 
-Choose the display and view for the intended finish. If the compositor supplies a print shoulder, check the rendered highlights for an unintended second roll-off from the view. Inspect the checkpoint’s output colour settings and frame rate. Render a representative frame in Blender, or use its native animation render for a passage.
+Choose the display and view for the intended finish. If the compositor supplies a print shoulder, check the rendered highlights for an unintended second roll-off from the view. Inspect the checkpoint’s output colour settings and frame rate.
 
-Before an expensive render, choose evidence that answers the shot’s main questions. For a new tone curve, compare highlight separation with the curve enabled and bypassed. For skin or a camera match, compare the same patch under the same view. For animated grain or a tracked mask, inspect motion. Blender’s RNA and manual explain unfamiliar controls. Float EXR retains scene-linear excursions and high-depth RGB TIFF retains display-signal precision. Record the checkpoint, frame, patch and what changed.
+Before rendering the full cut, choose frames that cover its distinct beats. For an interview bookended by whip pans, sample the whip-in, a settled interview frame and the whip-out. Use the actual timeline frame numbers. From the activated scratch shell, the following example renders three frames at half width and height into `progress/` for look decisions.
 
-For an encoded delivery, ten representative frames with the actual settings make a quick first check. Choose a longer passage when a cut, motion or audio sync is the question. Compare the decoded picture with the intended master and check dimensions, timing, audio and color tags before the full encode.
+```sh
+blender -b progress/shot-v001.blend --python-exit-code 1 -P .cine3/render_qc.py -- 12 44 90
+```
+
+For graphs with size-dependent effects, the helper renders just the selected frames at native size and downsamples them to preserve framing. Review those frames under the intended view. Compare skin or highlight patches across looks. Play a short passage across a pan, cut or tracked correction when timing matters. Fix any issues and repeat the affected samples. Record the checkpoint, frame numbers and decision in `progress/status.md`.
+
+Use the requested full dimensions for the final. With the checkpoint configured for Blender’s FFmpeg movie output, stream a short proof at delivery settings. This example assumes a limited-range Rec.709 AVC or HEVC MP4.
+
+```sh
+blender -b progress/shot-v001.blend --python-exit-code 1 -P .cine3/render_stream.py -- progress/proof.mp4 --start 81 --end 90
+python .cine3/delivery_inspect.py progress/proof.mp4 --expect rec709
+```
+
+Inspect grain and edges at delivery size, compare the decoded picture with the approved frame and check dimensions, timing, audio and colour tags. Once the proof passes, rerun the stream command with a fresh scratch movie path and omit `--start` and `--end` to encode the full cut.
 
 ## Cine3 video delivery
 
