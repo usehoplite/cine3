@@ -6,6 +6,8 @@ description: >-
 
 # Artificial Look (Blender nodes, post only)
 
+The shot and brief take priority over this recipe. If warmth makes the skin and the white office walls the same colour, the useful part of the reference may be the separation between them. [Grading judgement field guide](../colour/references/grading-judgement.md)
+
 ## The result we're chasing
 
 Analog warmth colliding with digital perfection. Sayeed shot on 35mm, with lively, playful

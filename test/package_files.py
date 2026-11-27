@@ -13,5 +13,6 @@ if __name__ == "__main__":
     assert skills == {
         ".agents/skills/artificial-look/SKILL.md",
         ".agents/skills/colour/SKILL.md",
+        ".agents/skills/colour/references/grading-judgement.md",
         ".agents/skills/you-can-see-everything-look/SKILL.md",
     }, skills

@@ -6,6 +6,8 @@ description: >-
 
 # You Can See Everything Look (Blender nodes, post only)
 
+The shot and brief take priority over this recipe. A change of light as someone crosses a room may be exactly what connects the angles. The cut can tell you how much matching it needs. [Grading judgement field guide](../colour/references/grading-judgement.md)
+
 ## The result we're chasing
 
 You forget there's a camera. The filmmakers used no lighting at all, only the single source already

@@ -85,6 +85,11 @@ def exercise_fresh(project, tools):
     scratch = project / "cinescratch"
     assert "cinescratch/AGENTS.md" in (project / "AGENTS.md").read_text(encoding="utf-8")
     guide = (scratch / "AGENTS.md").read_text(encoding="utf-8")
+    assert guide.startswith("## Cine3 grading judgement\n")
+    reference = Path("colour/references/grading-judgement.md")
+    assert f"](../.agents/skills/{reference.as_posix()})" in guide
+    for home in (project / ".agents/skills", scratch / ".claude/skills"):
+        assert (home / reference).read_bytes() == (SOURCE_SKILLS / reference).read_bytes()
     assert "## Cine3 initializer development" not in guide
     assert "@cinescratch/AGENTS.md" in (project / "CLAUDE.md").read_text(encoding="utf-8")
     server = json.loads((project / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["cine3_blender"]
@@ -166,7 +171,7 @@ def exercise_upgrade(project, tools):
     initialize(project, tools)
     guide = scratch / "AGENTS.md"
     updated = guide.read_bytes()
-    assert updated.startswith(prefix.encode()) and suffix.encode() in updated
+    assert updated.startswith((prefix + "## Cine3 grading judgement\r\n").encode()) and suffix.encode() in updated
     assert b"Natron" not in updated and b"Blender" in updated
     for skill in SKILLS:
         assert f"](../.agents/skills/{skill}/SKILL.md)".encode() in updated
