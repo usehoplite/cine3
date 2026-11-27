@@ -63,7 +63,7 @@ blender -b progress/shot-v001.blend --python-exit-code 1 -P .cine3/render_stream
 python .cine3/delivery_inspect.py progress/proof.mp4 --expect rec709
 ```
 
-Inspect grain and edges at delivery size, compare the decoded picture with the approved frame and check dimensions, timing, audio and colour tags. Once the proof passes, rerun the stream command with a fresh scratch movie path and omit `--start` and `--end` to encode the full cut.
+Inspect grain and edges at delivery size, compare the decoded picture with the approved frame and check dimensions, timing, audio and colour tags. If the native encoder cannot supply the required signal or range, stream a lossless high-depth movie and use FFmpeg for the delivery conversion. Once the proof passes, repeat the approved path with a fresh scratch movie name and omit `--start` and `--end` to render the full cut.
 
 ## Cine3 video delivery
 

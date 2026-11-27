@@ -1,4 +1,5 @@
 import argparse
+import errno
 import json
 import os
 import subprocess
@@ -43,6 +44,24 @@ def check_frame_count(ffprobe, movie, expected):
     raise RuntimeError(f"Could not verify video frame count in {movie.name}")
 
 
+def publish_movie(movie, destination):
+    if os.name == "nt":
+        os.rename(movie, destination)
+        return
+    try:
+        os.link(movie, destination)
+        return
+    except OSError as error:
+        if error.errno not in {errno.EOPNOTSUPP, errno.EPERM, errno.ENOSYS}:
+            raise
+    with destination.open("xb"):
+        try:
+            os.replace(movie, destination)
+        except OSError:
+            destination.unlink()
+            raise
+
+
 def main():
     parser = argparse.ArgumentParser(description="Render the checkpoint's FFmpeg movie in scratch")
     parser.add_argument("output", type=Path)
@@ -67,7 +86,7 @@ def main():
     end = scene.frame_end if args.end is None else args.end
     if not scene.frame_start <= start <= end <= scene.frame_end:
         parser.error(f"Choose an inclusive range inside {scene.frame_start} through {scene.frame_end}")
-    scene.frame_start, scene.frame_end = start, end
+    scene.frame_start, scene.frame_end, scene.frame_step = start, end, 1
     render.resolution_percentage = 100
     render.use_file_extension = True
     render.ffmpeg.use_autosplit = False
@@ -83,14 +102,8 @@ def main():
         remove_file_outputs()
         if "FINISHED" not in bpy.ops.render.render(animation=True):
             raise RuntimeError("Blender did not finish the animation")
-        check_frame_count(ffprobe, movie, len(range(start, end + 1, scene.frame_step)))
-        with destination.open("xb"):
-            pass
-        try:
-            os.replace(movie, destination)
-        except OSError:
-            destination.unlink()
-            raise
+        check_frame_count(ffprobe, movie, end - start + 1)
+        publish_movie(movie, destination)
     print(destination)
 
 

@@ -48,7 +48,7 @@ render.engine = "CYCLES"
 scene.cycles.samples = 1
 render.resolution_x, render.resolution_y, render.resolution_percentage = 96, 64, 75
 render.fps, render.fps_base = 24, 1.001
-scene.frame_start, scene.frame_end = 11, 16
+scene.frame_start, scene.frame_end, scene.frame_step = 11, 16, 3
 scene.view_settings.view_transform = "Standard"
 scene.display_settings.display_device = "sRGB"
 if hasattr(render.image_settings, "media_type"):
@@ -101,6 +101,26 @@ bpy.ops.wm.save_as_mainfile(filepath={str(checkpoint)!r})
         (black, center, white), = raster_samples(tools["ffmpeg"], image, 48, 32)
         assert black < 5 and white > 250 and abs(center - expected) <= 4, (image, black, center, white)
 
+    flip_setup = """
+import bpy
+scene = bpy.context.scene
+tree = getattr(scene, "compositing_node_group", None) or scene.node_tree
+composite = next(node for node in tree.nodes if node.bl_idname in {"NodeGroupOutput", "CompositorNodeComposite"})
+source = composite.inputs["Image"].links[0].from_socket
+flip = tree.nodes.new("CompositorNodeFlip")
+if "Flip X" in flip.inputs:
+    flip.inputs["Flip X"].default_value = True
+tree.links.new(source, flip.inputs["Image"])
+tree.links.new(flip.outputs["Image"], composite.inputs["Image"])
+"""
+    before = set((scratch / "progress").iterdir())
+    run_render(tools, env, checkpoint, "--python-exit-code", "1", "--python-expr", flip_setup, "-P", qc, "--", "13")
+    spatial_review, = set((scratch / "progress").iterdir()) - before
+    flipped, = spatial_review.glob("*.png")
+    assert struct.unpack(">II", flipped.read_bytes()[16:24]) == (48, 32)
+    (white, center, black), = raster_samples(tools["ffmpeg"], flipped, 48, 32)
+    assert black < 5 and white > 250 and abs(center - 100) <= 4, (white, center, black)
+
     proof = fixture / "proof.mp4"
     run_render(tools, env, *command, stream, "--", proof, "--start", "12", "--end", "14")
     run_render(tools, env, *command, stream, "--", output)
@@ -115,7 +135,8 @@ bpy.ops.wm.save_as_mainfile(filepath={str(checkpoint)!r})
         samples = raster_samples(tools["ffmpeg"], movie, 96, 64)
         assert len(samples) == len(source_levels), samples
         assert all(black < 12 and white > 243 for black, center, white in samples), samples
-        assert all(first[1] + 8 < second[1] for first, second in zip(samples, samples[1:])), samples
+        for sample, expected in zip(samples, source_levels):
+            assert abs(sample[1] - expected) <= 6, (movie, sample, expected)
         decoded[movie] = samples
     assert abs(decoded[proof][1][1] - decoded[output][2][1]) <= 4, decoded
     original = proof.read_bytes()
