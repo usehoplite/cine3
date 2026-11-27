@@ -19,6 +19,7 @@ Use a fresh directory for each different project. Rerun the initializer from the
 | `cinescratch/progress/status.md` | Chosen checkpoint, source and final paths, creative decisions, color settings and next action |
 | `cinescratch/progress/` | Editable Blender scenes, review frames, node comparisons and scopes |
 | `cinescratch/.cine3/tools.json` | Absolute native executable paths for subprocesses |
+| `cinescratch/.cine3/delivery_inspect.py` | Read-only JSON report on a delivery file and its colour signalling |
 | `cinescratch/.cine3/blender-env.json` | Project OCIO config path for launching the native Blender executable directly |
 | `cinescratch/.cine3/activate` or `cinescratch/.cine3/activate.ps1` | Add the project toolchain to the current shell |
 | `.codex/config.toml` and `.mcp.json` | Project MCP client registration on a fresh setup |
@@ -68,12 +69,26 @@ Inspect the rendered picture at delivery size. Use FFmpeg for media I/O, scopes,
 
 Cine3 provisions a project OCIO config that combines Blender’s views with Sony S-Log3, Panasonic V-Log and ARRI LogC3 camera inputs. The project shell selects it when you activate. An explicit `OCIO` setting takes precedence.
 
+## Prepare a delivery
+
+Choose the intended destination before rendering. A Rec.709 social upload, an HDR stream and a broadcaster's master can need different signal levels, metadata, codecs and audio. The installed handbook covers the Blender output transform, a worked SDR encode, decoded patch measurements and playback checks for phones, desktops and TVs. [Video signal and encode recipes](../.agents/skills/video-delivery/references/signal-and-encode.md) · [Destination and display guide](../.agents/skills/video-delivery/references/destinations-and-displays.md)
+
+From the activated scratch shell, inspect a file before publishing it. Use the native `python` path from `.cine3/tools.json` if your system names that executable `python3`.
+
+```sh
+python .cine3/delivery_inspect.py progress/upload.mp4 --expect rec709
+mediainfo --Output=JSON progress/upload.mp4
+```
+
+The inspector reads the selected track's MOV/MP4 colour box and re-probes an opening AVC/HEVC sample without its container. This catches disagreement that a single FFprobe stream summary can hide. Record the result alongside the decoded frame comparison. Platform acceptance and the appearance of a physical display each need their own observation.
+
 ## Skills
 
-Start with `colour` for camera balance and skin, then use a look skill when the brief calls for it. The shared skill setup uses Blender 5.2 LTS or newer. On Intel Macs, build the graph using the compositor nodes, render output and OCIO spaces available in the managed 4.5 LTS runtime.
+Start with `colour` for camera balance and skin, then use a look skill when the brief calls for it. The grading skills use Blender 5.2 LTS or newer. On Intel Macs, build the graph using the compositor nodes, render output and OCIO spaces available in the managed 4.5 LTS runtime.
 
 - [artificial-look](../.agents/skills/artificial-look/SKILL.md)
 - [colour](../.agents/skills/colour/SKILL.md)
+- [video-delivery](../.agents/skills/video-delivery/SKILL.md)
 - [you-can-see-everything-look](../.agents/skills/you-can-see-everything-look/SKILL.md)
 
 ## Tool installation
@@ -85,3 +100,7 @@ The project uses the MCP for Blender 2.3.3 server and its matching Blender add-o
 FFmpeg discovery requires `ffmpeg`, `ffprobe` and `ffplay`. Managed distributions cover macOS Intel and Apple silicon, Linux x64 and ARM64, and Windows x64 and ARM64. Set `CINE3_FFMPEG_DIR` to select an installation. Managed Linux installation uses curl, tar with XZ support and unzip. [FFmpeg downloads](https://ffmpeg.org/download.html)
 
 Cine3 provisions Python with NumPy and OpenImageIO, `oiiotool` and Graphviz `dot` for patch measurements, scopes and graph export. Set `CINE3_MEASUREMENT_DIR` to select an existing toolchain with those dependencies and Python 3.10 or newer with `venv`. Managed tool downloads and installations live in `cinescratch/.cine3/tools/`. Git ignores the project runtime directory.
+
+For container, stream and HDR metadata, Cine3 discovers the MediaInfo CLI or provisions version 26.10 in a separate project-local environment. Set `CINE3_MEDIAINFO_DIR` to the directory containing the CLI or its installation prefix. The resolved path is available under `mediainfo` in `.cine3/tools.json`. [MediaInfo](https://mediaarea.net/en/MediaInfo)
+
+For display checks, Cine3 discovers ArgyllCMS or provisions its 3.5.0 binaries on macOS Intel and Apple silicon, Windows x64 and ARM64, and Linux x64. On Linux ARM64, an existing ArgyllCMS installation supplies these tools. Set `CINE3_ARGYLL_DIR` to select a suite. Use `iccdump` to inspect a supplied monitor profile and `dispcal` with a compatible probe to measure the active screen. File inspection and encoding also work on headless machines. [ArgyllCMS](https://www.argyllcms.com/) · [Display setup and measurement](../.agents/skills/video-delivery/references/destinations-and-displays.md#set-up-a-reference-display)

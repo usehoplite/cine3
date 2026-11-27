@@ -16,6 +16,7 @@
     "AGENTS.md",
     ".agents/skills/artificial-look",
     ".agents/skills/colour",
+    ".agents/skills/video-delivery",
     ".agents/skills/you-can-see-everything-look"
   ]
 }
