@@ -1,5 +1,7 @@
 # Project guide
 
+The grading judgement field guide follows the picture from camera interpretation through the cut to the decoded delivery, with examples of when a lighter touch or a bolder choice serves the scene. [Read the field guide](../.agents/skills/colour/references/grading-judgement.md)
+
 ## Upgrade a project
 
 To pin the initializer to a version, replace `main` in the [setup command](../README.md#start-a-project) with a full commit SHA.

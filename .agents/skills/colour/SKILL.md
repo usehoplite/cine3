@@ -5,6 +5,8 @@ description: Realism-first white balance, colour accuracy AND natural skin tones
 
 # Colour (white balance, colour accuracy and skin, realism first, in Blender nodes)
 
+The light on the person and the intent of the scene take priority over the suggested targets below. A face turning from a window towards a lamp may look right at two quite different balances. [Grading judgement field guide](references/grading-judgement.md)
+
 ## The result we're chasing
 
 When this is right, nobody notices it. White reads as white under the key light, grey reads

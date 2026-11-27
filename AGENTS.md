@@ -1,3 +1,9 @@
+## Cine3 grading judgement
+
+The first consideration on every grade is what the viewer should see or feel as the shot plays in the cut. That takes precedence over every Cine3 grading recipe, suggested setting and scope target. A bold treatment can earn its place just as readily as the photographed light. When a choice is close, it helps to watch the moment on a balanced baseline and on the proposed grade under the same display view. Which one carries the brief?
+
+The field guide offers ways to recognise a distracting treatment, trace a technical fault and judge a revision in motion. Its examples are advice to draw on as the footage warrants. [Grading judgement field guide](.agents/skills/colour/references/grading-judgement.md)
+
 ## Cine3 project layout
 
 In an initialized media project, use `cinescratch/` as the working directory for every shot. If you opened the project root, change into `cinescratch/` before running tools. The paths below are relative to this working directory.

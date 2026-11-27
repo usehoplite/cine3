@@ -5,7 +5,7 @@ description: Prepare and verify graded video for a client, streaming service or 
 
 # Video delivery
 
-Start with the destination and the approved frame. A phone and a grading monitor can show the same file differently. Establish what is in the master, what survived encoding and what the player sent to the screen before changing a grade.
+Start with the destination and the approved frame. A phone and a grading monitor can show the same file differently. Establish what is in the master, what survived encoding and what the player sent to the screen before changing a grade. [Judging exports, trims and revisions](../colour/references/grading-judgement.md#following-the-picture-into-delivery)
 
 1. **Choose the deliverable.** Get the client's spec or the intended upload route. Record raster, frame rate, framing, colour target, codec, bit depth and audio layout. For an unspecified SDR web copy, a practical starting point is a progressive H.264 MP4, 4:2:0 video range, Rec.709 and AAC-LC if there is sound. Retain the approved high-depth master in scratch. [Platform and display guide](references/destinations-and-displays.md)
 2. **Render the intended signal.** Confirm the source interpretation, Blender display/view, exposure, output colour override and the saved file's encoding. Use the same checkpoint for a short encode across a revealing shot. A neutral patch, a saturated colour, near-black detail and a bright textured area help locate different errors. [Signal and encode recipes](references/signal-and-encode.md)
