@@ -6,6 +6,9 @@ from session import current_session
 def serve(scratch):
     os.environ.setdefault("BLENDER_MCP_DISABLE_TELEMETRY", "1")
     from blender_mcp import server
+    from blender_mcp.addon_manager import get_bundled_addon_path
+
+    os.environ["BLENDERMCP_ADDONS_DIR"] = str(get_bundled_addon_path().parent)
 
     class ProjectConnection(server.BlenderConnection):
         session_id = None
@@ -14,6 +17,8 @@ def serve(scratch):
             active = current_session(scratch)
             if not active:
                 raise ConnectionError("Start this project's Blender session with cine3-mcp start")
+            if active["state"] != "running":
+                raise ConnectionError("The project listener is disconnected. Run cine3-mcp stop and cine3-mcp start.")
             self.host, self.port = active["host"], active["port"]
             if not super().connect():
                 return False
