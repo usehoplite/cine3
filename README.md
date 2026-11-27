@@ -4,7 +4,7 @@
 
 ![Raw and graded frames of a waterfront shot with a ColorChecker in the foreground](docs/assets/waterfront-grade.png)
 
-Cine3 lets agents grade footage efficiently and accurately.
+Cine3 gives agents a live Blender MCP session and Blender’s Python API to build editable, node-based colour grades.
 
 ## Start a project
 
@@ -15,3 +15,5 @@ npx --yes --allow-git=root "git+https://github.com/odinglyn0/cine3.git#main"
 ```
 
 Put your footage in `raws/`, open the project directory in Codex, Claude Code or another harness, and describe the look you want. The finished render goes in `output/` and the editable Blender scene stays in `cinescratch/progress/`. [Project guide](docs/project-guide.md)
+
+Agents can start, inspect and stop the project’s Blender session with `cine3-mcp start`, `cine3-mcp status` and `cine3-mcp stop` from the activated project shell. [Connect to Blender and grade a shot](docs/project-guide.md#work-in-blender)

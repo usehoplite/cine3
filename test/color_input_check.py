@@ -68,14 +68,21 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "OPEN_EXR"
 scene.render.image_settings.color_depth = "32"
 scene.render.filepath = "//ocio-camera.####"
-scene.use_nodes = True
-tree = scene.node_tree
-tree.nodes.clear()
+scene.render.use_compositing = True
+if hasattr(scene, "compositing_node_group"):
+    tree = bpy.data.node_groups.new("Camera Input", "CompositorNodeTree")
+    scene.compositing_node_group = tree
+    tree.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    composite = tree.nodes.new("NodeGroupOutput")
+else:
+    scene.use_nodes = True
+    tree = scene.node_tree
+    tree.nodes.clear()
+    composite = tree.nodes.new("CompositorNodeComposite")
 plate = tree.nodes.new("CompositorNodeImage")
 plate.image = bpy.data.images.load({str(first_plate)!r})
 plate.image.colorspace_settings.name = "Sony S-Log3 S-Gamut3.Cine"
 plate.image.pack()
-composite = tree.nodes.new("CompositorNodeComposite")
 tree.links.new(plate.outputs["Image"], composite.inputs["Image"])
 bpy.ops.wm.save_as_mainfile(filepath={str(checkpoint)!r}, relative_remap=False)
 """

@@ -1,6 +1,7 @@
 ---
 name: artificial-look
-description: Post-only approximation of the look of Artificial (2026, dir. Luca Guadagnino, DP Malik Hassan Sayeed) built entirely from Blender compositor nodes, on digital footage (typically Sony FX3/FX6 S-Log3) not shot for it. Use whenever the user wants warm, vibrant 35mm film on a cold glass-and-white tech world: creamy whites, soft roll-off, healthy skin, lively colour, visible grain. Always run after the colour skill (which includes the skin passes).
+description: >-
+  Post-only approximation of the look of Artificial (2026, dir. Luca Guadagnino, DP Malik Hassan Sayeed) built entirely from Blender compositor nodes, on digital footage (typically Sony FX3/FX6 S-Log3) not shot for it. Use whenever the user wants warm, vibrant 35mm film on a cold glass-and-white tech world: creamy whites, soft roll-off, healthy skin, lively colour, visible grain. Always run after the colour skill (which includes the skin passes).
 ---
 
 # Artificial Look (Blender nodes, post only)
