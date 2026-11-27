@@ -51,8 +51,11 @@ def exercise_proof(scratch, directory, tools):
 
     bars = subprocess.run([
         tools["ffmpeg"], "-v", "error", "-i", directory / "progress/control-709.mp4", "-frames:v", "1",
-        "-pix_fmt", "yuv420p", "-f", "rawvideo", "pipe:1",
+        "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-f", "rawvideo", "pipe:1",
     ], check=True, capture_output=True, timeout=60).stdout
     assert len(bars) == 1280 * 720 * 3 // 2
-    for x, code in ((240, 16), (500, 235), (782, 12), (874, 20), (966, 25)):
-        assert abs(bars[600 * 1280 + x] - code) <= 2, (x, code, bars[600 * 1280 + x])
+    patches = [(240, 600, 16), (500, 600, 235), (782, 600, 12), (874, 600, 20), (966, 600, 25)]
+    patches.extend([(1046, 510, 230), (1062, 510, 235), (1078, 510, 240)])
+    for x, y, code in patches:
+        sample = bars[y * 1280 + x]
+        assert abs(sample - code) <= 2, (x, y, code, sample)

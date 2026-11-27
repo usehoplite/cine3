@@ -33,10 +33,10 @@ python .cine3/delivery_inspect.py progress/proof.mp4 --expect rec709
 
 If the actual master is already video-range Y′CbCr, establish its matrix and range and preserve or convert it once. Applying the full-to-limited conversion twice raises black and lowers white. For the full encode, set the exact approved frame count. If the mix is a separate aligned file, add it as a second input, map `-map 0:v:0 -map 1:a:0`, and use the delivery codec and rate (for example `-c:a aac -ar 48000` for web). Remove `-an` when including sound. Verify the first sync mark and the end of the cut, especially when the source rate is 24000/1001 or a phone source has variable frame timing.
 
-For a playback-path control with known bars, make a separate short SDR clip. Play this exact file on both devices. If its dark patches also merge, investigate the range or monitor path before adjusting the shot.
+For a playback-path control, generate a short clip with HD colour bars. Label the generator's known Y′CbCr matrix and range inside the input graph so the encode preserves its near-black steps and near-white ramp. Play the same file on both devices. Nominal black is 16. Above-black patches 20 and 25 should remain distinguishable under reference conditions. The below-black patch at 12 can legitimately disappear into black on a correctly set display. [FFmpeg HD bars generator](https://github.com/FFmpeg/FFmpeg/blob/n9.1/libavfilter/vsrc_testsrc.c#L1650-L1723)
 
 ```sh
-ffmpeg -n -f lavfi -i "smptehdbars=size=1280x720:rate=24" -t 3 -vf "setparams=color_primaries=bt709:color_trc=bt709" -c:v libx264 -crf 12 -pix_fmt yuv420p -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +write_colr progress/control-709.mp4
+ffmpeg -n -f lavfi -i "smptehdbars=size=1280x720:rate=24,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709" -t 3 -c:v libx264 -crf 12 -pix_fmt yuv420p -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +write_colr progress/control-709.mp4
 ```
 
 ## Compare actual samples
