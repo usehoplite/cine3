@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 
-SKILLS = {"artificial-look", "colour", "you-can-see-everything-look"}
+SKILLS = {"artificial-look", "colour", "video-delivery", "you-can-see-everything-look"}
 SOURCE_SKILLS = Path(__file__).resolve().parents[1] / ".agents/skills"
 FIVE_SKILL_GUIDE = r"""## Cine3 project workflow
 
@@ -86,10 +86,7 @@ def exercise_fresh(project, tools):
     assert "cinescratch/AGENTS.md" in (project / "AGENTS.md").read_text(encoding="utf-8")
     guide = (scratch / "AGENTS.md").read_text(encoding="utf-8")
     assert guide.startswith("## Cine3 grading judgement\n")
-    reference = Path("colour/references/grading-judgement.md")
-    assert f"](../.agents/skills/{reference.as_posix()})" in guide
-    for home in (project / ".agents/skills", scratch / ".claude/skills"):
-        assert (home / reference).read_bytes() == (SOURCE_SKILLS / reference).read_bytes()
+    assert "](../.agents/skills/colour/references/grading-judgement.md)" in guide
     assert "## Cine3 initializer development" not in guide
     assert "@cinescratch/AGENTS.md" in (project / "CLAUDE.md").read_text(encoding="utf-8")
     server = json.loads((project / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["cine3_blender"]
@@ -101,9 +98,13 @@ def exercise_fresh(project, tools):
     for name in SKILLS:
         link = f"../.agents/skills/{name}/SKILL.md"
         assert f"]({link})" in guide
-        source = (SOURCE_SKILLS / name / "SKILL.md").read_bytes()
-        assert (scratch / link).read_bytes() == source
-        assert (scratch / ".claude/skills" / name / "SKILL.md").read_bytes() == source
+        for source in (SOURCE_SKILLS / name).rglob("*"):
+            if source.is_file():
+                relative = source.relative_to(SOURCE_SKILLS)
+                for home in (project / ".agents/skills", scratch / ".claude/skills"):
+                    assert (home / relative).read_bytes() == source.read_bytes()
+    inspector = scratch / ".cine3/delivery_inspect.py"
+    assert inspector.read_bytes() == (SOURCE_SKILLS.parents[1] / "lib/delivery_inspect.py").read_bytes()
     assert json.loads((scratch / ".cine3/tools.json").read_bytes()) == tools
     assert (scratch / ".cine3" / ("activate.ps1" if os.name == "nt" else "activate")).is_file()
     assert (scratch / "progress/status.md").is_file()
@@ -258,7 +259,7 @@ def exercise_scratch_skills_upgrade(project, tools):
 
 
 if __name__ == "__main__":
-    tools = dict.fromkeys(("blender", "ffmpeg", "ffprobe", "ffplay", "python", "oiiotool", "dot"), sys.executable)
+    tools = dict.fromkeys(("blender", "ffmpeg", "ffprobe", "ffplay", "python", "oiiotool", "dot", "mediainfo", "dispcal", "iccdump"), sys.executable)
     with tempfile.TemporaryDirectory(prefix="cine3 fresh ") as temporary:
         exercise_fresh(Path(temporary), tools)
     with tempfile.TemporaryDirectory(prefix="cine3 upgrade ") as temporary:
