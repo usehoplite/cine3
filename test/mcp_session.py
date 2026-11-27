@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -51,15 +52,18 @@ async def run_client(scratch, peer, server):
         try:
             stopped = await call("get_scene_info", {})
             assert "cine3-mcp start" in stopped, stopped
-            active = json.loads(cli(scratch, "start"))
+            with ThreadPoolExecutor(max_workers=2) as workers:
+                starts = [workers.submit(cli, scratch, "start") for _ in range(2)]
+                active, repeated = [json.loads(start.result()) for start in starts]
             assert active["state"] == "running" and active["host"] == "127.0.0.1" and active["port"] > 0
-            assert json.loads(cli(scratch, "start"))["session"] == active["session"]
+            assert repeated["session"] == active["session"]
             scene = await call("get_scene_info", {})
             assert "Cube" in scene, scene
 
             graph = """
 import bpy
 scene = bpy.context.scene
+assert scene.blendermcp_server_running and bpy.types.blendermcp_server.port > 0
 if hasattr(scene, "compositing_node_group"):
     tree = bpy.data.node_groups.new("Grade", "CompositorNodeTree")
     scene.compositing_node_group = tree

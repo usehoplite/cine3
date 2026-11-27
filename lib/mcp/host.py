@@ -49,6 +49,8 @@ def run():
     if not server.running:
         raise RuntimeError("Could not open the Blender MCP listener")
     port = server.socket.getsockname()[1]
+    server.port = port
+    bpy.context.scene.blendermcp_server_running = True
     record = {"state": "running", "project": project, "session": session_id,
               "host": server.host, "port": port, "pid": os.getpid(), "blend": bpy.data.filepath or None}
 
@@ -59,7 +61,13 @@ def run():
         write_record(runtime / "session.json", record)
 
     bpy.app.handlers.save_post.append(track_checkpoint)
-    bpy.app.handlers.load_post.append(track_checkpoint)
+
+    @persistent
+    def scene_loaded(filepath):
+        bpy.context.scene.blendermcp_server_running = server.running
+        track_checkpoint(filepath)
+
+    bpy.app.handlers.load_post.append(scene_loaded)
     handled = None
     published = False
 
