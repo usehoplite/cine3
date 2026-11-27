@@ -58,7 +58,7 @@ def exercise(scratch, directory, tools):
     marker = bytes.fromhex("636f6c726e636c7800010001000100")
     assert original.count(marker) == 1
     for name, replacement, finding in (
-        ("missing", b"free" + marker[4:], "Expected one colr"),
+        ("missing-colr", b"free" + marker[4:], "Expected one colr"),
         ("wrong-transfer", marker[:10] + bytes.fromhex("000d") + marker[12:], "Expected container primaries"),
         ("wrong-range", marker[:-1] + bytes([128]), "Expected limited range in nclx"),
     ):
@@ -130,7 +130,7 @@ def exercise(scratch, directory, tools):
     ], check=True, timeout=60)
     assert run_inspector(scratch, tools, raw)["container_color"]["status"] == "unsupported"
     assert not run_inspector(scratch, tools, raw, "--expect", "rec709", expected=1)["color_check"]["matched"]
-    assert "error" in run_inspector(scratch, tools, directory / "missing.mp4", expected=2)
+    assert "error" in run_inspector(scratch, tools, directory / "nonexistent.mp4", expected=2)
 
 
 if __name__ == "__main__":
