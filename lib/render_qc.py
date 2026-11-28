@@ -12,7 +12,7 @@ import bpy
 
 RUNTIME = Path(__file__).resolve().parent
 sys.path.insert(0, str(RUNTIME))
-from render_stream import remove_file_outputs
+from render_stream import add_compositor_device_argument, apply_compositor_device, remove_file_outputs
 
 
 PLATES = {"CompositorNodeImage", "CompositorNodeMovieClip"}
@@ -95,10 +95,12 @@ def main():
     parser.add_argument("frames", type=int, nargs="+")
     parser.add_argument("--scene-scaled", action="store_true",
                         help="Use native 50%% rendering for graphs authored to follow the scene resolution")
+    add_compositor_device_argument(parser)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     if not bpy.app.background or not bpy.data.filepath:
         parser.error("Open a saved checkpoint using blender -b")
     scene = bpy.context.scene
+    apply_compositor_device(scene, args.compositor_device)
     if scene.render.use_multiview:
         parser.error("Select a single view for the QC render")
     if any(not scene.frame_start <= frame <= scene.frame_end for frame in args.frames):

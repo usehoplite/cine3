@@ -67,6 +67,8 @@ python .cine3/delivery_inspect.py progress/proof.mp4 --expect rec709
 
 Inspect grain and edges at delivery size, compare the decoded picture with the approved frame and check dimensions, timing, audio and colour tags. If the native encoder cannot supply the required signal or range, stream a lossless high-depth movie and use FFmpeg for the delivery conversion. Once the proof passes, repeat the approved path with a fresh scratch movie name and omit `--start` and `--end` to render the full cut.
 
+If memory or swap grows across a proof, try `--compositor-device CPU` on both the QC and movie render. Check a representative passage on that device. For a long render that needs to resume after interruption, save a video-only checkpoint with H.264, HEVC or ProRes in MOV or MP4. From scratch run `python .cine3/render_chunks.py progress/shot-video.blend progress/picture.mov --batch-frames 48 --compositor-device CPU`, using the matching container extension. Each range runs in a fresh Blender process. Rerun the same command to resume verified ranges. Use a fresh output name after changing an external image sequence, LUT or simulation. Mux the continuous, cut-aligned audio mix once after picture assembly and check sync at both ends.
+
 ## Cine3 video delivery
 
 Use the [video delivery skill](.agents/skills/video-delivery/SKILL.md) when preparing a master or platform upload, or investigating a difference between screens. From `cinescratch/`, run `python .cine3/delivery_inspect.py progress/upload.mp4 --expect rec709` for a limited-range Rec.709 AVC or HEVC upload in MP4. Choose the expectation for the approved signal. Record the report, a decoded sample comparison and the viewing conditions alongside the checkpoint.
@@ -74,6 +76,8 @@ Use the [video delivery skill](.agents/skills/video-delivery/SKILL.md) when prep
 ## Cine3 skill index
 
 Codex discovers these skills in `.agents/skills/` at the project root. Claude’s copies live in `.claude/skills/` inside `cinescratch/`. Use `colour` first for white balance, colour accuracy and skin. Follow with a look skill when it serves the brief. The grading skills’ shared setup uses Blender 5.2 LTS or newer. On Intel Macs the managed build is 4.5 LTS. For a shot on 4.5, inspect the available nodes, sockets and colour spaces using `bpy` and build the graph for that version.
+
+If Claude Code cannot find a requested look by name, open its linked skill file below. If the file is missing too, check the project's installed Cine3 revision and upgrade from the intended revision before building the look.
 
 - [artificial-look](.agents/skills/artificial-look/SKILL.md)
 - [colour](.agents/skills/colour/SKILL.md)

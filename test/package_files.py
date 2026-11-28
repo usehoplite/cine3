@@ -8,12 +8,14 @@ if __name__ == "__main__":
     packed = {entry["path"] for entry in inventory[0]["files"]}
     assert {"AGENTS.md", "lib/argyll.mjs", "lib/delivery_inspect.py"} <= packed
     assert {"lib/render_qc.py", "lib/render_stream.py"} <= packed
+    assert {"lib/camera_metadata.py", "lib/patch_meter.py", "lib/render_chunks.py"} <= packed
     assert {"lib/mcp-install.mjs", "lib/mcp/cli.py", "lib/mcp/control.py", "lib/mcp/host.py",
             "lib/mcp/serve.py", "lib/mcp/session.py"} <= packed
     skills = {file for file in packed if file.startswith(".agents/skills/")}
     assert skills == {
         ".agents/skills/artificial-look/SKILL.md",
         ".agents/skills/colour/SKILL.md",
+        ".agents/skills/colour/references/camera-decode.md",
         ".agents/skills/colour/references/grading-casebook.md",
         ".agents/skills/colour/references/grading-judgement.md",
         ".agents/skills/video-delivery/SKILL.md",

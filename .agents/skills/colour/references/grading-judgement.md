@@ -19,6 +19,8 @@ Suppose a woman in a railway café slips a key across the table. The interesting
 
 A useful baseline is the shot with its camera input interpreted correctly, a plausible balance and exposure, and the chosen display view. A flat log comparison gives almost any finished treatment a spectacular advantage. Keeping the input and view fixed while switching just the creative nodes gives a more revealing comparison. A creative LUT can supply a palette you like, while exposure differences between angles, distracting colours and the timing of the reveal still deserve a look. Playing each version through the preceding cut gives the subtler grade a fair hearing. If the only improvement you can see comes during the toggle, what does the audience gain on a single viewing?
 
+For a requested before/after still, scrub for a moment where the subject is in focus and the expression reads. Compare adjacent frames at 1:1 on the eyes or another meaningful edge. On a noisy night shot, a sharpness score over the whole image can favour sensor noise or a crisp background behind a soft face. A slightly downsampled crop around the subject can narrow the search. Confirm the choice at native size and use the same timeline frame and crop for both pictures.
+
 A reference still can tell you where to look for the effect you admire. Maybe the green in a café scene comes from painted walls, a bottle and a fluorescent strip, while a broad warm source lights the actors. Tinting the whole shot green would also colour the white china and the window light on the hand. Borrowing the relationship between cool surroundings and a small warm focal point can work even when your café has blue walls. The actual set and lighting suggest how far the resemblance can go.
 
 ### Work out where the colour came from
@@ -58,6 +60,8 @@ An internally recorded log movie carries processed image samples. Its broad tona
 ### Where does the picture change?
 
 A quick way to investigate a harsh face is to trace one frame through Blender. Which input space is assigned to the clip? What encoding does each LUT expect and what does it return? Which view turns the result into the picture on the display? If Blender already decodes the camera input, a node performing the same camera conversion applies it twice. A LUT designed for a Rec.709 display signal expects a different input again. Some camera LUTs combine a look with a full display rendering. Bypassing one of those for a comparison takes an equivalent technical path on the other branch so both pictures reach the same view correctly. [OpenColorIO on a look’s process space](https://opencolorio.readthedocs.io/en/v2.5.0/guides/authoring/looks.html)
+
+If halation seems invisible, render the same frame with the group enabled and bypassed, with grain disabled on both. Measure a patch just outside a bright edge where the halo should extend. If the RGB values are identical, inspect the isolated glow and its alpha, then trace the connection back to the group output before increasing the effect strength. The same comparison on a cheek can reveal whether a hue correction is actually reaching the face.
 
 If a look feels heavy, blending the treated and untreated versions in a common space gives control over its creative strength. Lowering the opacity of a log-to-display conversion mixes values with different meanings. A fixed technical conversion and a separate creative adjustment make it possible to soften the cheek contrast without changing how the picture is decoded.
 

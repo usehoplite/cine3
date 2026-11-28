@@ -7,10 +7,27 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import bpy
+
+def add_compositor_device_argument(parser):
+    parser.add_argument("--compositor-device", choices=("CPU", "GPU"),
+                        help="Override the checkpoint's compositor device for this render")
+
+
+def apply_compositor_device(scene, device):
+    render = scene.render
+    if device is not None:
+        if not hasattr(render, "compositor_device"):
+            raise RuntimeError("This Blender version cannot select a compositor device")
+        render.compositor_device = device
+        if render.compositor_device != device:
+            raise RuntimeError(f"Blender selected {render.compositor_device} instead of {device}")
+    if hasattr(render, "compositor_device"):
+        print(f"Compositor device setting: {render.compositor_device}", flush=True)
 
 
 def remove_file_outputs():
+    import bpy
+
     trees = [
         getattr(scene, "compositing_node_group", None) or getattr(scene, "node_tree", None)
         for scene in bpy.data.scenes
@@ -63,10 +80,13 @@ def publish_movie(movie, destination):
 
 
 def main():
+    import bpy
+
     parser = argparse.ArgumentParser(description="Render the checkpoint's FFmpeg movie in scratch")
     parser.add_argument("output", type=Path)
     parser.add_argument("--start", type=int, help="First frame, inclusive")
     parser.add_argument("--end", type=int, help="Last frame, inclusive")
+    add_compositor_device_argument(parser)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     runtime = Path(__file__).resolve().parent
     destination = args.output.parent.resolve() / args.output.name
@@ -77,6 +97,7 @@ def main():
     if not bpy.app.background or not bpy.data.filepath:
         parser.error("Open a saved checkpoint using blender -b")
     scene = bpy.context.scene
+    apply_compositor_device(scene, args.compositor_device)
     render = scene.render
     if render.image_settings.file_format != "FFMPEG" or render.ffmpeg.codec == "NONE":
         parser.error("Choose FFmpeg Video, a video codec and the intended container in the checkpoint")
