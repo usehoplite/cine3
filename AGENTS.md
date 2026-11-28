@@ -54,7 +54,9 @@ Before rendering the full cut, choose frames that cover its distinct beats. For 
 blender -b progress/shot-v001.blend --python-exit-code 1 -P .cine3/render_qc.py -- 12 44 90
 ```
 
-For graphs with size-dependent effects, the helper renders just the selected frames at native size and downsamples them to preserve framing. Review those frames under the intended view. Compare skin or highlight patches across looks. Play a short passage across a pan, cut or tracked correction when timing matters. Fix any issues and repeat the affected samples. Record the checkpoint, frame numbers and decision in `progress/status.md`.
+If the checkpoint already scales its plates and effects with the scene resolution, add `--scene-scaled` before the frame numbers to render directly at 50%. For native-size plates, a Scale node set to Scene Size before the grade keeps the whole plate in frame. By default, the helper downsamples selected native-size stills when it cannot safely scale the graph.
+
+Review those frames under the intended view. Compare skin or highlight patches across looks. Play a short passage across a pan, cut or tracked correction when timing matters. Fix any issues and repeat the affected samples. Record the checkpoint, frame numbers and decision in `progress/status.md`.
 
 Use the requested full dimensions for the final. With the checkpoint configured for Blender’s FFmpeg movie output, stream a short proof at delivery settings. This example assumes a limited-range Rec.709 AVC or HEVC MP4.
 

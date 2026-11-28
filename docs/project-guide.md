@@ -81,6 +81,8 @@ Audit representative beats before rendering the full cut. For a whip into and ou
 blender -b progress/shot-v001.blend --python-exit-code 1 -P .cine3/render_qc.py -- 12 44 90
 ```
 
+For a checkpoint built to follow Blender’s render percentage, use `--scene-scaled 12 44 90` after the `--` separator. Blender then renders the existing graph at 50%. A Scale node set to Scene Size after each native-size plate input scales its image before grading. Scale pixel-based offsets and effect sizes with the resolution as well, so the framing and treatment carry through to the final.
+
 After the look passes, check the delivery raster, output view, FFmpeg container, codec, rate and audio mix in the checkpoint. Stream a short full-resolution proof using the same encoder as the final. For a checkpoint set to limited-range Rec.709 AVC or HEVC in MP4, this example renders frames 81 through 90 inclusive and checks the signal.
 
 ```sh

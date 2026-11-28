@@ -59,10 +59,10 @@ def prepare_half_resolution(scene):
     return True
 
 
-def render_frames(scene, frames, directory):
+def render_frames(scene, frames, directory, scene_scaled):
     render = scene.render
     remove_file_outputs()
-    half = prepare_half_resolution(scene)
+    half = scene_scaled or prepare_half_resolution(scene)
     if not half:
         print("Keeping native compositor framing for the selected stills and resizing each for QC", flush=True)
         oiiotool = json.loads((RUNTIME / "tools.json").read_bytes())["oiiotool"]
@@ -93,6 +93,8 @@ def render_frames(scene, frames, directory):
 def main():
     parser = argparse.ArgumentParser(description="Render selected timeline frames at half resolution for look review")
     parser.add_argument("frames", type=int, nargs="+")
+    parser.add_argument("--scene-scaled", action="store_true",
+                        help="Use native 50%% rendering for graphs authored to follow the scene resolution")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     if not bpy.app.background or not bpy.data.filepath:
         parser.error("Open a saved checkpoint using blender -b")
@@ -106,7 +108,7 @@ def main():
         parser.error("Choose a progress directory inside cinescratch")
     directory = Path(tempfile.mkdtemp(prefix="qc-", dir=progress))
     try:
-        render_frames(scene, dict.fromkeys(args.frames), directory)
+        render_frames(scene, dict.fromkeys(args.frames), directory, args.scene_scaled)
     except BaseException:
         shutil.rmtree(directory)
         raise

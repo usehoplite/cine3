@@ -113,13 +113,23 @@ if "Flip X" in flip.inputs:
 tree.links.new(source, flip.inputs["Image"])
 tree.links.new(flip.outputs["Image"], composite.inputs["Image"])
 """
-    before = set((scratch / "progress").iterdir())
-    run_render(tools, env, checkpoint, "--python-exit-code", "1", "--python-expr", flip_setup, "-P", qc, "--", "13")
-    spatial_review, = set((scratch / "progress").iterdir()) - before
-    flipped, = spatial_review.glob("*.png")
-    assert struct.unpack(">II", flipped.read_bytes()[16:24]) == (48, 32)
-    (white, center, black), = raster_samples(tools["ffmpeg"], flipped, 48, 32)
-    assert black < 5 and white > 250 and abs(center - 100) <= 4, (white, center, black)
+    scene_scale = """
+scale = tree.nodes.new("CompositorNodeScale")
+if "Type" in scale.inputs:
+    scale.inputs["Type"].default_value = "Scene Size"
+else:
+    scale.space = "SCENE_SIZE"
+tree.links.new(source, scale.inputs["Image"])
+tree.links.new(scale.outputs["Image"], flip.inputs["Image"])
+"""
+    for graph, options in ((flip_setup, []), (flip_setup + scene_scale, ["--scene-scaled"])):
+        before = set((scratch / "progress").iterdir())
+        run_render(tools, env, checkpoint, "--python-exit-code", "1", "--python-expr", graph, "-P", qc, "--", *options, "13")
+        spatial_review, = set((scratch / "progress").iterdir()) - before
+        flipped, = spatial_review.glob("*.png")
+        assert struct.unpack(">II", flipped.read_bytes()[16:24]) == (48, 32)
+        (white, center, black), = raster_samples(tools["ffmpeg"], flipped, 48, 32)
+        assert black < 5 and white > 250 and abs(center - 100) <= 4, (white, center, black)
 
     proof = fixture / "proof.mp4"
     run_render(tools, env, *command, stream, "--", proof, "--start", "12", "--end", "14")
