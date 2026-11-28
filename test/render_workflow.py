@@ -6,11 +6,14 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from render_chunks import exercise_chunks
+
 
 def run_render(tools, env, *args, success=True):
     command = [tools["blender"], "-b", *args]
     result = subprocess.run(command, capture_output=True, text=True, env=env, timeout=180)
     assert (result.returncode == 0) == success, (command, result.stdout, result.stderr)
+    return result.stdout
 
 
 def raster_samples(ffmpeg, path, width, height):
@@ -91,8 +94,12 @@ bpy.ops.wm.save_as_mainfile(filepath={str(checkpoint)!r})
     command = [checkpoint, "--python-exit-code", "1", "-P"]
     qc = scratch / ".cine3/render_qc.py"
     stream = scratch / ".cine3/render_stream.py"
+    gpu_scene = [checkpoint, "--python-exit-code", "1", "--python-expr",
+                 "import bpy; bpy.context.scene.render.compositor_device = 'GPU'", "-P"]
+    cpu = ["--compositor-device", "CPU"]
     before = set((scratch / "progress").iterdir())
-    run_render(tools, env, *command, qc, "--", "11", "13", "16")
+    qc_log = run_render(tools, env, *gpu_scene, qc, "--", *cpu, "11", "13", "16")
+    assert "Compositor device setting: CPU" in qc_log, qc_log
     review_dir, = set((scratch / "progress").iterdir()) - before
     images = sorted(review_dir.glob("*.png"))
     assert len(images) == 3, images
@@ -132,7 +139,8 @@ tree.links.new(scale.outputs["Image"], flip.inputs["Image"])
         assert black < 5 and white > 250 and abs(center - 100) <= 4, (white, center, black)
 
     proof = fixture / "proof.mp4"
-    run_render(tools, env, *command, stream, "--", proof, "--start", "12", "--end", "14")
+    proof_log = run_render(tools, env, *gpu_scene, stream, "--", proof, *cpu, "--start", "12", "--end", "14")
+    assert "Compositor device setting: CPU" in proof_log, proof_log
     run_render(tools, env, *command, stream, "--", output)
     decoded = {}
     for movie, source_levels in ((proof, centers[1:4]), (output, centers)):
@@ -154,6 +162,7 @@ tree.links.new(scale.outputs["Image"], flip.inputs["Image"])
     assert proof.read_bytes() == original
     assert hashlib.sha256(checkpoint.read_bytes()).digest() == checksum
     assert not list(fixture.rglob("*.tif*"))
+    exercise_chunks(scratch, fixture, checkpoint, tools, env, centers, raster_samples)
 
 
 if __name__ == "__main__":

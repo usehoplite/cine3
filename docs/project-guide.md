@@ -23,6 +23,9 @@ Use a fresh directory for each different project. Rerun the initializer from the
 | `cinescratch/.cine3/tools.json` | Absolute native executable paths for subprocesses |
 | `cinescratch/.cine3/render_qc.py` | Render selected timeline frames at half width and height for look review |
 | `cinescratch/.cine3/render_stream.py` | Stream a full-resolution proof or final from Blender to its configured movie encoder |
+| `cinescratch/.cine3/render_chunks.py` | Resume a video-only render in sequential Blender processes and verify the joined timeline |
+| `cinescratch/.cine3/camera_metadata.py` | Read a Sony XAVC original or its XML sidecar for the recorded gamma, primaries and coding matrix |
+| `cinescratch/.cine3/patch_meter.py` | Measure RGB patches in high-depth stills and float EXRs |
 | `cinescratch/.cine3/delivery_inspect.py` | Read-only JSON report on a delivery file and its colour signalling |
 | `cinescratch/.cine3/blender-env.json` | Project OCIO config path for launching the native Blender executable directly |
 | `cinescratch/.cine3/activate` or `cinescratch/.cine3/activate.ps1` | Add the project toolchain to the current shell |
@@ -97,6 +100,28 @@ blender -b progress/shot-v001.blend --python-exit-code 1 -P .cine3/render_stream
 ```
 
 Direct encoding skips writing and rereading a TIFF sequence. The estimated 1.5–2× gain applies to frame I/O. End-to-end time also includes compositing and encoding.
+
+### Recover a long render
+
+Watch memory and completed frames through several consecutive frames at delivery size. If swap keeps growing or the GPU compositor stalls, try `--compositor-device CPU` on the half-size samples and full-size proof. The helpers print the device setting. Compare the results before using that device on the whole shot.
+
+For a render that needs bounded batches or interruption recovery, save a separate checkpoint with audio set to None and H.264, HEVC or ProRes picture in MP4 or QuickTime. Choose the matching output extension. A range of 48 frames is a starting point. Size it to the memory observed during the proof. This example assumes a QuickTime checkpoint.
+
+```sh
+python .cine3/render_chunks.py progress/shot-video.blend progress/picture.mov --batch-frames 48 --compositor-device CPU
+```
+
+Rerun the same command to resume. Cine3 launches one Blender worker at a time and verifies each completed range. It stream-copies the ranges into a new movie and checks every presentation timestamp. The sibling `.picture.mov.chunks/` directory holds the resume data. Allow space for both the segments and the joined movie. After verifying the delivery, the segments can be removed.
+
+The resume manifest records the checkpoint, batch settings and the files Blender identifies. Choose a new scratch movie name whenever edits affect other sequence frames, external LUTs, simulation caches or script inputs. A shot that depends on simulation history needs a baked cache that renders correctly from a segment boundary. Check one join against a continuous proof.
+
+If the cut has sound, export the mix for that exact picture range as one continuous file. For example, mux a 48 kHz timeline-aligned WAV from the approved cut into a QuickTime master and verify the track durations and sync at the first and last marks. Keep the range’s intended timecode when the delivery calls for it.
+
+```sh
+ffmpeg -n -i progress/picture.mov -i progress/cut-mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a pcm_s24le progress/master-with-mix.mov
+```
+
+### Verify the delivery
 
 From the activated scratch shell, inspect a file before publishing it. Use the native `python` path from `.cine3/tools.json` if your system names that executable `python3`.
 

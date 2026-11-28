@@ -75,3 +75,25 @@ For example, these commands repair the first video track of an AVC MP4 **only af
 ffmpeg -n -i progress/mistagged.mp4 -map 0 -c copy -bsf:v:0 h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1 -color_range:v:0 tv -color_primaries:v:0 bt709 -color_trc:v:0 bt709 -colorspace:v:0 bt709 -movflags +write_colr progress/repaired.mp4
 python .cine3/delivery_inspect.py progress/repaired.mp4 --expect rec709
 ```
+
+## Review stills and headless scopes
+
+For a lossless review still from an opaque 16-bit display-referred RGB TIFF, keep the same precision and reopen the PNG. The second command compares every RGB sample. Check the exit status before publishing, and inspect the embedded profile for the intended viewer. For an intentional 16-to-8-bit round-to-nearest conversion of samples within 0–1, allow half an 8-bit code plus rounding tolerance with `--fail 0.00197 --warn 0.00197`.
+
+```sh
+oiiotool --no-clobber progress/master/frame.0085.tif -d uint16 -o progress/review.png
+oiiotool --fail 0.000001 progress/master/frame.0085.tif --ch R,G,B progress/review.png --ch R,G,B --diff
+```
+
+To make scopes from that full-range, display-referred Rec.709 RGB still in a headless session, run the following command in scratch. The panels show the RGB histogram, parade and BT.709 vectorscope from left to right. If the image has baked-in bars, crop to the active picture before the split so the bars do not dominate the black count. For a scene-linear EXR, render a still through the intended display view first.
+
+```sh
+ffmpeg -n -v error -i progress/review.png -filter_complex "
+[0:v]split=3[h][p][v];
+[h]format=gbrp10le,histogram=display_mode=stack:components=7,scale=512:512,format=rgb24[hist];
+[p]format=gbrp10le,waveform=display=parade:components=7:scale=digital,scale=512:512,format=rgb24[parade];
+[v]scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv444p10le,vectorscope=mode=color3:graticule=color:colorspace=709,scale=512:512,format=rgb24[vector];
+[hist][parade][vector]hstack=inputs=3" -frames:v 1 -update 1 progress/review-scopes.png
+```
+
+For a labelled comparison, use the same frame, crop and dimensions for both panels. OpenImageIO can draw the captions when the installed FFmpeg lacks `drawtext`. For example, `oiiotool --no-clobber progress/before.png --text:x=24:y=64:size=36 "RAW" progress/after.png --text:x=24:y=64:size=36 "GRADE" --mosaic 2x1 -o progress/comparison.png`. Use a viewable conversion of each panel when their encodings differ and label the camera-log view as such.

@@ -30,17 +30,34 @@ White Noise and others) have been available since 4.5.
 
 Render Properties > Color Management:
 - **Working Space: ACEScg.** Set it at the start of the project, before building anything.
+  In a fresh Blender 5.2 scene, call
+  `bpy.ops.wm.set_working_color_space(working_space="ACEScg", convert_colors=False)`
+  and read back `bpy.data.colorspace.working_space`. For an existing grade, check its
+  current space before changing how its colours are interpreted.
 - **Display: Rec.1886** for Rec.709 video delivery.
 - **View: Standard. Look: None. Exposure 0, Gamma 1, Curves off.** AgX, Filmic and the ACES
   views apply their own tone curve on top of the grade.
 - Don't add a **Convert to Display** node as well; that applies a display transform twice.
 
-Footage:
-- Load **16-bit TIFF or half-float EXR image sequences** (S-Log3 untouched, no LUT) with an
-  **Image** node set to Image Sequence. Sequences are frame-accurate and float.
-- Set the image colour space to the **Sony S-Log3 / S-Gamut3.Cine** input space (in the
-  Input/Sony group). Blender converts it into ACEScg.
-- **Levels check (do once per batch):** record a few frames with the lens cap on. In a test
+**Footage.** Identify the recording gamma, primaries, Y′CbCr matrix and range for each camera.
+For Sony XAVC, run this from the activated scratch shell. The same command accepts a matching
+Sony XML sidecar in place of the MP4.
+
+```sh
+python .cine3/camera_metadata.py "../raws/clip.MP4"
+```
+
+`CaptureGammaEquation` and `CaptureColorPrimaries` describe the camera input to OCIO.
+`CodingEquations` describes the Y′CbCr matrix. A clip can record S-Log3 / S-Gamut3.Cine
+with a Rec.709 matrix. Check range separately. Empty lists mean the field or record was
+absent. Where values are missing or disagree, check the camera settings or a known
+reference and record the evidence in `progress/status.md`. [Verify the camera decode](references/camera-decode.md)
+
+- Use a verified movie decode or load **16-bit TIFF or half-float EXR sequences** containing
+  the original camera RGB encoding into an **Image** node set to Image Sequence.
+- Assign the verified input space. For S-Log3 / S-Gamut3.Cine, select the matching Sony
+  space from the active OCIO config. Blender then converts that input to the working space.
+- **S-Log3 levels check (once per batch):** record a few frames with the lens cap on. In a test
   branch, set a copy of the Image node's colour space to **Non-Color** and read the cap frame
   with a **Levels** node (Mean). Sony's S-Log3 black sits at 10-bit code 95, i.e. ≈ 0.093. If you
   read ≈ 0.035 instead, the transcode expanded video range to full range and every value is
@@ -175,7 +192,8 @@ firelight still feels warm, deep dusk still feels blue.
 
 ## Part A danger zones (be extremely careful)
 
-1. **Old Blender.** Without 5.2+ the Sony input space and Levels Min/Max aren't there.
+1. **Earlier Blender.** On managed 4.5, inspect the Sony input spaces supplied by the
+   project OCIO config. Check the active working space and the available Levels outputs.
 2. **Video/full range mismatch** in the transcode; do the lens-cap Levels check.
 3. **Wrong view transform** (AgX/Filmic/ACES) or a Convert to Display node on top of it.
 4. **Wrong image colour space** on either Image node.
@@ -195,7 +213,8 @@ firelight still feels warm, deep dusk still feels blue.
 ## Part A QC
 
 - [ ] Blender 5.2+; Working Space ACEScg; Display Rec.1886; View Standard; Look None.
-- [ ] Image colour space Sony S-Log3 / S-Gamut3.Cine; lens-cap black ≈ 0.093 in Non-Color.
+- [ ] Image colour space matches the recording gamma and gamut. For S-Log3, lens-cap
+      black ≈ 0.093 in Non-Color.
 - [ ] Both card moments found or fallbacks documented.
 - [ ] WB from the grey patch with Levels; Max unclipped; Std Dev low; frames agree; white card
       agrees.
@@ -248,6 +267,11 @@ Image Editor (Viewer) > Scopes, Full Sample on.
   light: R > G > B, with G roughly between them. G close to R = yellow/green; G close to B =
   magenta; B close to G = grey; R far above G = orange or red. These are relationships, not
   targets; never force a fixed level.
+
+For a repeatable measurement from a rendered still, run
+`python .cine3/patch_meter.py progress/frame.tif X Y WIDTH HEIGHT` on the same patch in
+both versions. Add `--rec709-signal` for display-referred Rec.709 RGB samples to report
+luma and chroma angle alongside the RGB statistics.
 
 ### SKIN_PASS_1 (node group, whole frame, printer-light thinking)
 

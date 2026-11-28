@@ -5,6 +5,19 @@ import struct
 import subprocess
 
 
+def check_review_still(guide, directory, tools):
+    recipes = guide.split("## Review stills and headless scopes")[1]
+    still, scopes = re.findall(r"^```sh\n(.+?)^```", recipes, flags=re.MULTILINE | re.DOTALL)
+    for command in [*still.strip().splitlines(), scopes]:
+        tool, *args = shlex.split(command)
+        subprocess.run([tools[tool], *args], cwd=directory, check=True, timeout=60)
+    shape = subprocess.check_output([
+        tools["ffprobe"], "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+        "-of", "csv=p=0", directory / "progress/review-scopes.png",
+    ], timeout=30)
+    assert shape.strip() == b"1536,512", shape
+
+
 def exercise_proof(scratch, directory, tools):
     master = directory / "progress/master"
     master.mkdir(parents=True)
@@ -20,7 +33,9 @@ def exercise_proof(scratch, directory, tools):
     ], input=frames, check=True, timeout=60)
 
     guide = scratch.parent / ".agents/skills/video-delivery/references/signal-and-encode.md"
-    examples = guide.read_text(encoding="utf-8").split("## Investigate missing or conflicting metadata")[0]
+    recipes = guide.read_text(encoding="utf-8")
+    check_review_still(recipes, directory, tools)
+    examples = recipes.split("## Investigate missing or conflicting metadata")[0]
     means = []
     proof_stream = None
     for block in re.findall(r"^```sh\n(.+?)^```", examples, flags=re.MULTILINE | re.DOTALL):

@@ -67,6 +67,8 @@ python .cine3/delivery_inspect.py progress/proof.mp4 --expect rec709
 
 Inspect grain and edges at delivery size, compare the decoded picture with the approved frame and check dimensions, timing, audio and colour tags. If the native encoder cannot supply the required signal or range, stream a lossless high-depth movie and use FFmpeg for the delivery conversion. Once the proof passes, repeat the approved path with a fresh scratch movie name and omit `--start` and `--end` to render the full cut.
 
+If memory or swap grows across a proof, try `--compositor-device CPU` on both the QC and movie render. Check a representative passage on that device. For a long render that needs to resume after interruption, save a video-only checkpoint with H.264, HEVC or ProRes in MOV or MP4. From scratch run `python .cine3/render_chunks.py progress/shot-video.blend progress/picture.mov --batch-frames 48 --compositor-device CPU`, using the matching container extension. Each range runs in a fresh Blender process. Rerun the same command to resume verified ranges. Use a fresh output name after changing an external image sequence, LUT or simulation. Mux the continuous, cut-aligned audio mix once after picture assembly and check sync at both ends.
+
 ## Cine3 video delivery
 
 Use the [video delivery skill](.agents/skills/video-delivery/SKILL.md) when preparing a master or platform upload, or investigating a difference between screens. From `cinescratch/`, run `python .cine3/delivery_inspect.py progress/upload.mp4 --expect rec709` for a limited-range Rec.709 AVC or HEVC upload in MP4. Choose the expectation for the approved signal. Record the report, a decoded sample comparison and the viewing conditions alongside the checkpoint.
