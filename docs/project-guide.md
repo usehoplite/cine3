@@ -113,7 +113,9 @@ python .cine3/render_chunks.py progress/shot-video.blend progress/picture.mov --
 
 Rerun the same command to resume. Cine3 launches one Blender worker at a time and verifies each completed range. It stream-copies the ranges into a new movie and checks every presentation timestamp. The sibling `.picture.mov.chunks/` directory holds the resume data. Allow space for both the segments and the joined movie. After verifying the delivery, the segments can be removed.
 
-The resume manifest records the checkpoint, batch settings and the files Blender identifies. Choose a new scratch movie name whenever edits affect other sequence frames, external LUTs, simulation caches or script inputs. A shot that depends on simulation history needs a baked cache that renders correctly from a segment boundary. Check one join against a continuous proof.
+The resume manifest records the checkpoint, batch settings, numbered plate sequence members and the files Blender identifies. A changed plate invalidates the cache. Choose a new scratch movie name when edits affect external LUTs, simulation caches or other inputs loaded by a script. A shot that depends on simulation history needs a baked cache that renders correctly from a segment boundary. Check one join against a continuous proof.
+
+When the encoder needs exact RGB samples, a checkpoint configured to write numbered 16-bit TIFFs or float EXRs can also render in short native ranges. For example, `blender -b progress/shot-stills.blend -s 81 -e 128 -a` renders those inclusive timeline frames. Point the checkpoint at its own scratch sequence directory. After interruption, decode the last file, verify the frame numbering and resume at the first incomplete frame. Encode the verified sequence at the cut's exact rate.
 
 If the cut has sound, export the mix for that exact picture range as one continuous file. For example, mux a 48 kHz timeline-aligned WAV from the approved cut into a QuickTime master and verify the track durations and sync at the first and last marks. Keep the range’s intended timecode when the delivery calls for it.
 

@@ -77,6 +77,8 @@ Use the [video delivery skill](.agents/skills/video-delivery/SKILL.md) when prep
 
 Codex discovers these skills in `.agents/skills/` at the project root. Claude’s copies live in `.claude/skills/` inside `cinescratch/`. Use `colour` first for white balance, colour accuracy and skin. Follow with a look skill when it serves the brief. The grading skills’ shared setup uses Blender 5.2 LTS or newer. On Intel Macs the managed build is 4.5 LTS. For a shot on 4.5, inspect the available nodes, sockets and colour spaces using `bpy` and build the graph for that version.
 
+If Claude Code cannot find a requested look by name, open its linked skill file below. If the file is missing too, check the project's installed Cine3 revision and upgrade from the intended revision before building the look.
+
 - [artificial-look](.agents/skills/artificial-look/SKILL.md)
 - [colour](.agents/skills/colour/SKILL.md)
 - [video-delivery](.agents/skills/video-delivery/SKILL.md)

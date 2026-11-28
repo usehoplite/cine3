@@ -2,12 +2,52 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import signal
 import subprocess
 import sys
 from contextlib import contextmanager
 from fractions import Fraction
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+
+stop_signal = None
+
+
+def request_stop(signum, frame):
+    global stop_signal
+    stop_signal = signum
+
+
+def check_cancelled():
+    if stop_signal is not None:
+        raise SystemExit(128 + stop_signal)
+
+
+def run_worker(command, *, env=None, capture=False):
+    check_cancelled()
+    with subprocess.Popen(command, env=env, stdout=subprocess.PIPE if capture else None) as process:
+        try:
+            while True:
+                check_cancelled()
+                try:
+                    output, _ = process.communicate(timeout=0.5)
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+        check_cancelled()
+        if process.returncode:
+            raise subprocess.CalledProcessError(process.returncode, command)
+        return output
 
 
 def inspect_checkpoint(path):
@@ -21,9 +61,20 @@ def inspect_checkpoint(path):
         raise ValueError("Choose H.264, HEVC or ProRes video in an MP4 or QuickTime container")
     if encoder.audio_codec != "NONE":
         raise ValueError("Choose No Audio in a separate video checkpoint, then mux one continuous audio mix")
-    sources = sorted({p for p in bpy.utils.blend_paths(absolute=True, packed=True) if Path(p).is_file()})
+    sources = {p for p in bpy.utils.blend_paths(absolute=True, packed=True) if Path(p).is_file()}
+    sequences = {bpy.path.abspath(image.filepath, library=image.library)
+                 for image in bpy.data.images if image.source == "SEQUENCE" and not image.packed_file}
+    for owner in bpy.data.scenes:
+        editor = owner.sequence_editor
+        if editor is None:
+            continue
+        strips = editor.strips_all if hasattr(editor, "strips_all") else editor.sequences_all
+        for strip in strips:
+            if strip.type == "IMAGE":
+                directory = Path(bpy.path.abspath(strip.directory, library=owner.library))
+                sources.update(str(directory / item.filename) for item in strip.elements)
     path.write_text(json.dumps({
-        "sources": sources, "start": scene.frame_start, "end": scene.frame_end,
+        "sources": sorted(sources), "sequences": sorted(sequences), "start": scene.frame_start, "end": scene.frame_end,
         "container": encoder.format, "version": bpy.app.version_string,
     }))
 
@@ -32,14 +83,31 @@ def digest(path):
     checksum = hashlib.sha256()
     with path.open("rb") as source:
         for block in iter(lambda: source.read(1048576), b""):
+            check_cancelled()
             checksum.update(block)
     return checksum.hexdigest()
 
 
-def fingerprints(paths):
+def sequence_files(seed):
+    path = Path(seed)
+    match = re.fullmatch(r"(.*?)([0-9]+|#+)", path.stem)
+    if not match:
+        raise ValueError(f"Cannot track this image sequence: {path}. Choose a numbered sequence for resumable rendering")
+    prefix, digits = match.groups()
+    frame_name = re.compile(re.escape(prefix) + r"[0-9]{" + str(len(digits)) + r",}" + re.escape(path.suffix))
+    matches = [entry for entry in path.parent.iterdir() if frame_name.fullmatch(entry.name) and entry.is_file()]
+    if not matches:
+        raise ValueError(f"No frames found for sequence {path}")
+    return matches
+
+
+def fingerprints(paths, sequences):
+    files = set(map(Path, paths))
+    for seed in sequences:
+        files.update(sequence_files(seed))
     result = {}
-    for item in paths:
-        path = Path(item)
+    for path in files:
+        check_cancelled()
         stat = path.stat()
         result[str(path)] = [stat.st_size, stat.st_mtime_ns]
     return result
@@ -71,10 +139,10 @@ def probe_segment(ffprobe, movie, expected):
     fields = ("codec_name,codec_tag_string,profile,level,width,height,pix_fmt,sample_aspect_ratio,"
               "color_range,color_space,color_transfer,color_primaries,chroma_location,field_order,"
               "time_base,avg_frame_rate,extradata_hash,start_pts,duration_ts,nb_read_packets")
-    report = json.loads(subprocess.check_output([
+    report = json.loads(run_worker([
         ffprobe, "-v", "error", "-count_packets", "-show_data_hash", "sha256",
         "-show_entries", f"stream={fields}", "-of", "json", movie,
-    ]))
+    ], capture=True))
     streams = report["streams"]
     if len(streams) != 1 or streams[0].get("codec_name") not in {"h264", "hevc", "prores"}:
         raise ValueError(f"Expected one video track in {movie}")
@@ -87,10 +155,10 @@ def probe_segment(ffprobe, movie, expected):
 
 
 def verify_timestamps(ffprobe, movie, rate, time_base, expected):
-    output = subprocess.check_output([
+    output = run_worker([
         ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts",
         "-of", "csv=p=0", movie,
-    ], text=True)
+    ], capture=True).decode("ascii")
     stamp = Fraction(1, 1) / (rate * time_base)
     if stamp.denominator != 1:
         raise ValueError("The movie timescale cannot represent the frame rate exactly")
@@ -99,17 +167,40 @@ def verify_timestamps(ffprobe, movie, rate, time_base, expected):
         raise ValueError("The joined movie contains missing, repeated or mistimed video frames")
 
 
-def render(args, destination, work, runtime):
+def join_segments(tools, destination, work, signature, concat, total):
     from render_stream import publish_movie
 
+    job = work.parent
+    rate = Fraction(signature["avg_frame_rate"])
+    playlist = job / "join.ffconcat"
+    playlist.write_text("\n".join(concat) + "\n", encoding="ascii")
+    joined = work / ("joined" + destination.suffix.lower())
+    run_worker([
+        tools["ffmpeg"], "-nostdin", "-n", "-v", "error", "-xerror", "-f", "concat",
+        "-auto_convert", "0", "-i", playlist, "-map", "0:v:0", "-c:v", "copy",
+        "-tag:v", signature["codec_tag_string"], "-video_track_timescale",
+        str(Fraction(signature["time_base"]).denominator), joined,
+    ])
+    joined_stream = probe_segment(tools["ffprobe"], joined, total)
+    if joined_stream != signature:
+        raise ValueError("The joined movie changed the video format or frame rate")
+    verify_timestamps(tools["ffprobe"], joined, rate, Fraction(joined_stream["time_base"]), total)
+    check_cancelled()
+    publish_movie(joined, destination)
+
+
+def render(args, destination, work, runtime):
     tools = json.loads((runtime / "tools.json").read_bytes())
     checkpoint = args.checkpoint.resolve(strict=True)
+    checkpoint_stamp = fingerprints([checkpoint], [])
+    checkpoint_digest = digest(checkpoint)
     command = [tools["blender"], "-b", checkpoint, "--python-exit-code", "1", "-P"]
     env = os.environ.copy()
-    if not env.get("OCIO"):
-        env["OCIO"] = json.loads((runtime / "blender-env.json").read_bytes())["OCIO"]
+    settings = runtime / "blender-env.json"
+    if not env.get("OCIO") and settings.is_file():
+        env["OCIO"] = json.loads(settings.read_bytes())["OCIO"]
     scene_path = work / "scene.json"
-    subprocess.run([*command, __file__, "--", "--inspect", scene_path], check=True, env=env)
+    run_worker([*command, __file__, "--", "--inspect", scene_path], env=env)
     scene = json.loads(scene_path.read_bytes())
     start = scene["start"] if args.start is None else args.start
     end = scene["end"] if args.end is None else args.end
@@ -117,15 +208,23 @@ def render(args, destination, work, runtime):
         raise ValueError(f"Choose frames inside {scene['start']} through {scene['end']}")
     if destination.suffix.lower() != {"MPEG4": ".mp4", "QUICKTIME": ".mov"}[scene["container"]]:
         raise ValueError("Choose the output extension for the checkpoint's movie container")
-    paths = [*scene["sources"], tools["blender"], tools["ffmpeg"], tools["ffprobe"]]
-    if Path(env["OCIO"]).is_file():
-        paths.append(env["OCIO"])
+    paths = [checkpoint, *scene["sources"], tools["blender"], tools["ffmpeg"], tools["ffprobe"]]
+    ocio = env.get("OCIO", "")
+    if Path(ocio).is_file():
+        paths.append(ocio)
+    files = fingerprints(paths, scene["sequences"])
+    if files[str(checkpoint)] != checkpoint_stamp[str(checkpoint)]:
+        raise ValueError("Checkpoint changed during inspection. Restart from a saved checkpoint")
     identity = {
-        "checkpoint": str(checkpoint), "sha256": digest(checkpoint), "files": fingerprints(paths),
-        "ocio": env["OCIO"], "version": scene["version"], "start": start, "end": end,
+        "checkpoint": str(checkpoint), "sha256": checkpoint_digest, "files": files,
+        "ocio": ocio, "version": scene["version"], "start": start, "end": end,
         "batch_frames": args.batch_frames, "device": args.compositor_device,
         "scripts": [digest(Path(__file__)), digest(runtime / "render_stream.py")],
     }
+    def check_inputs():
+        if fingerprints(paths, scene["sequences"]) != identity["files"]:
+            raise ValueError("Inputs changed during rendering. Start again with a fresh output name")
+
     job = work.parent
     manifest = job / "manifest.json"
     if manifest.exists():
@@ -149,13 +248,16 @@ def render(args, destination, work, runtime):
         else:
             print(f"Rendering frames {first} through {last}", flush=True)
             pending = work / segment.name
-            subprocess.run([
+            check_inputs()
+            run_worker([
                 *command, runtime / "render_stream.py", "--", pending, "--start", str(first),
                 "--end", str(last), *device,
-            ], check=True, env=env)
+            ], env=env)
             stream = probe_segment(tools["ffprobe"], pending, count)
+            checksum = digest(pending)
+            check_inputs()
             pending.replace(segment)
-            completed[segment.name] = digest(segment)
+            completed[segment.name] = checksum
             save_state(manifest, state)
         if signature is None:
             signature = stream
@@ -165,23 +267,10 @@ def render(args, destination, work, runtime):
         begin_us = round((first - start) * 1000000 / rate)
         end_us = round((last - start + 1) * 1000000 / rate)
         concat.extend([f"file '{segment.name}'", f"duration {end_us - begin_us}us"])
-    if fingerprints(paths) != identity["files"] or digest(checkpoint) != identity["sha256"]:
+    check_inputs()
+    if digest(checkpoint) != identity["sha256"]:
         raise ValueError("Inputs changed during rendering. Start again with a fresh output name")
-    playlist = job / "join.ffconcat"
-    playlist.write_text("\n".join(concat) + "\n", encoding="ascii")
-    joined = work / ("joined" + destination.suffix.lower())
-    subprocess.run([
-        tools["ffmpeg"], "-nostdin", "-n", "-v", "error", "-xerror", "-f", "concat",
-        "-auto_convert", "0", "-i", playlist, "-map", "0:v:0", "-c:v", "copy",
-        "-tag:v", signature["codec_tag_string"], "-video_track_timescale",
-        str(Fraction(signature["time_base"]).denominator), joined,
-    ], check=True)
-    total = end - start + 1
-    joined_stream = probe_segment(tools["ffprobe"], joined, total)
-    if joined_stream != signature:
-        raise ValueError("The joined movie changed the video format or frame rate")
-    verify_timestamps(tools["ffprobe"], joined, rate, Fraction(joined_stream["time_base"]), total)
-    publish_movie(joined, destination)
+    join_segments(tools, destination, work, signature, concat, end - start + 1)
     print(destination)
 
 
@@ -216,4 +305,7 @@ if __name__ == "__main__":
     if "--" in sys.argv and sys.argv[sys.argv.index("--") + 1:-1] == ["--inspect"]:
         inspect_checkpoint(Path(sys.argv[-1]))
     else:
+        for name in ("SIGINT", "SIGTERM", "SIGBREAK"):
+            if hasattr(signal, name):
+                signal.signal(getattr(signal, name), request_stop)
         main()
