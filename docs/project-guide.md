@@ -21,6 +21,8 @@ Use a fresh directory for each different project. Rerun the initializer from the
 | `cinescratch/progress/status.md` | Chosen checkpoint, source and final paths, creative decisions, color settings and next action |
 | `cinescratch/progress/` | Editable Blender scenes, review frames, node comparisons and scopes |
 | `cinescratch/.cine3/tools.json` | Absolute native executable paths for subprocesses |
+| `cinescratch/.cine3/render_qc.py` | Render selected timeline frames at half width and height for look review |
+| `cinescratch/.cine3/render_stream.py` | Stream a full-resolution proof or final from Blender to its configured movie encoder |
 | `cinescratch/.cine3/delivery_inspect.py` | Read-only JSON report on a delivery file and its colour signalling |
 | `cinescratch/.cine3/blender-env.json` | Project OCIO config path for launching the native Blender executable directly |
 | `cinescratch/.cine3/activate` or `cinescratch/.cine3/activate.ps1` | Add the project toolchain to the current shell |
@@ -59,15 +61,13 @@ Use `bpy` through MCP to bring in the clip, assign its input colour space and bu
 
 On an open brief, test a treatment that could change how the viewer reads the shot. In a waterfront scene, try separating a face from bright water with a tracked correction. Watch across the turn to see whether the face stays believable as the light changes. Keep the version that serves the shot and record the deciding frame or passage. [Creative direction](../AGENTS.md#cine3-creative-direction)
 
-For longer scripts or renders, the saved checkpoint is also available to Blender’s native CLI. To run a shot script, render frame 81 to PNG, or render frames 81 through 144, use the appropriate command below. The `//` output paths resolve beside the checkpoint.
+For a longer shot script, the saved checkpoint is also available to Blender’s native CLI.
 
 ```sh
 blender -b progress/shot-v001.blend --python-exit-code 1 --python shot.py
-blender -b progress/shot-v001.blend -o //review/frame.#### -F PNG -f 81
-blender -b progress/shot-v001.blend -o //master/frame.#### -s 81 -e 144 -a
 ```
 
-Inspect the rendered picture at delivery size. Use FFmpeg for media I/O, scopes, audio and encoding. Save live edits, record the chosen checkpoint in `progress/status.md`, then run `cine3-mcp stop`. If the session had unsaved changes, check the recovery path printed by `stop`. The next agent can start Blender with the chosen checkpoint and reproduce the render.
+Use FFmpeg for media I/O, scopes, audio and encoding. Save live edits, record the chosen checkpoint in `progress/status.md`, then run `cine3-mcp stop`. If the session had unsaved changes, check the recovery path printed by `stop`. The next agent can start Blender with the chosen checkpoint and reproduce the render.
 
 Cine3 provisions a project OCIO config that combines Blender’s views with Sony S-Log3, Panasonic V-Log and ARRI LogC3 camera inputs. The project shell selects it when you activate. An explicit `OCIO` setting takes precedence.
 
@@ -75,11 +75,34 @@ Cine3 provisions a project OCIO config that combines Blender’s views with Sony
 
 Choose the intended destination before rendering. A Rec.709 social upload, an HDR stream and a broadcaster's master can need different signal levels, metadata, codecs and audio. The installed handbook covers the Blender output transform, a worked SDR encode, decoded patch measurements and playback checks for phones, desktops and TVs. [Video signal and encode recipes](../.agents/skills/video-delivery/references/signal-and-encode.md) · [Destination and display guide](../.agents/skills/video-delivery/references/destinations-and-displays.md)
 
+Audit representative beats before rendering the full cut. For a whip into and out of an interview, choose a frame during each whip and one on the settled face. Substitute those numbers in the command below. Judge the look under the intended view and replay a short passage when a transition needs a motion check. The QC render uses half the width and height, or one quarter of the pixels. Pixel-bound work can run about 4× faster. Source decoding and other fixed costs still contribute to elapsed time. If the helper cannot safely scale the compositor graph, it renders only the selected frames at native size and downsamples them for review.
+
+```sh
+blender -b progress/shot-v001.blend --python-exit-code 1 -P .cine3/render_qc.py -- 12 44 90
+```
+
+For a checkpoint built to follow Blender’s render percentage, use `--scene-scaled 12 44 90` after the `--` separator. Blender then renders the existing graph at 50%. A Scale node set to Scene Size after each native-size plate input scales its image before grading. Scale pixel-based offsets and effect sizes with the resolution as well, so the framing and treatment carry through to the final.
+
+After the look passes, check the delivery raster, output view, FFmpeg container, codec, rate and audio mix in the checkpoint. Stream a short full-resolution proof using the same encoder as the final. For a checkpoint set to limited-range Rec.709 AVC or HEVC in MP4, this example renders frames 81 through 90 inclusive and checks the signal.
+
+```sh
+blender -b progress/shot-v001.blend --python-exit-code 1 -P .cine3/render_stream.py -- progress/proof.mp4 --start 81 --end 90
+python .cine3/delivery_inspect.py progress/proof.mp4 --expect rec709
+```
+
+Check the decoded proof at delivery size for grain, edges, colour and any expected sound. If the movie encoder cannot produce the required signal, stream a high-depth lossless movie, use it as the source for the delivery encode and check that proof. Record the inspected frames and result in `progress/status.md`. Once the direct encode passes, stream the checkpoint’s full frame range to a fresh scratch movie.
+
+```sh
+blender -b progress/shot-v001.blend --python-exit-code 1 -P .cine3/render_stream.py -- progress/master.mp4
+```
+
+Direct encoding skips writing and rereading a TIFF sequence. The estimated 1.5–2× gain applies to frame I/O. End-to-end time also includes compositing and encoding.
+
 From the activated scratch shell, inspect a file before publishing it. Use the native `python` path from `.cine3/tools.json` if your system names that executable `python3`.
 
 ```sh
-python .cine3/delivery_inspect.py progress/upload.mp4 --expect rec709
-mediainfo --Output=JSON progress/upload.mp4
+python .cine3/delivery_inspect.py progress/master.mp4 --expect rec709
+mediainfo --Output=JSON progress/master.mp4
 ```
 
 The inspector reads the selected track's MOV/MP4 colour box and re-probes an opening AVC/HEVC sample without its container. This catches disagreement that a single FFprobe stream summary can hide. Record the result alongside the decoded frame comparison. Platform acceptance and the appearance of a physical display each need their own observation.

@@ -103,8 +103,8 @@ def exercise_fresh(project, tools):
                 relative = source.relative_to(SOURCE_SKILLS)
                 for home in (project / ".agents/skills", scratch / ".claude/skills"):
                     assert (home / relative).read_bytes() == source.read_bytes()
-    inspector = scratch / ".cine3/delivery_inspect.py"
-    assert inspector.read_bytes() == (SOURCE_SKILLS.parents[1] / "lib/delivery_inspect.py").read_bytes()
+    for name in ("delivery_inspect.py", "render_qc.py", "render_stream.py"):
+        assert (scratch / ".cine3" / name).read_bytes() == (SOURCE_SKILLS.parents[1] / "lib" / name).read_bytes()
     assert json.loads((scratch / ".cine3/tools.json").read_bytes()) == tools
     assert (scratch / ".cine3" / ("activate.ps1" if os.name == "nt" else "activate")).is_file()
     assert (scratch / "progress/status.md").is_file()
