@@ -1,3 +1,9 @@
+## Cine3 resource limits
+
+Keep all Cine3 agents and their child processes together within **90% of available RAM, 95% of available CPU capacity and 50% of available disk space** on each volume used. Exceed a limit only when the user explicitly authorizes it for the task.
+
+Measure available resources before starting work. Share that budget across concurrent jobs and the whole cut. Count caches, temporary files, intermediates and delivery copies toward peak disk use. Before launching a render or encode, bound its peak memory and disk needs and limit threads or CPU time to fit the remaining budget. Monitor headroom as work proceeds and reduce concurrency or pause before crossing a limit. If the work cannot be bounded within budget, ask the user before starting it.
+
 ## Cine3 grading judgement
 
 The first consideration on every grade is what the viewer should see or feel as the shot plays in the cut. That takes precedence over every Cine3 grading recipe, suggested setting and scope target. A bold treatment can earn its place just as readily as the photographed light. When a choice is close, it helps to watch the moment on a balanced baseline and on the proposed grade under the same display view. Which one carries the brief?
