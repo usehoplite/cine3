@@ -4,7 +4,7 @@
 
 ![Raw and graded frames of a waterfront shot with a ColorChecker in the foreground](docs/assets/waterfront-grade.png)
 
-Cine3 gives agents a live Blender MCP session and Blender’s Python API to build editable, node-based colour grades.
+Cine3 gives agents an editable cinema post-production workspace from rushes to archive. Cut picture and sound in Blender’s Video Sequencer, build VFX and grades in its compositor, exchange timelines with OpenTimelineIO, process audio with SoundFile and SciPy, and verify archive copies with BagIt. Agents can use the full native APIs or write their own project tools.
 
 ## Start a project
 
@@ -14,7 +14,7 @@ Run this in a fresh project directory with Node.js 22 or later and Git access to
 npx --yes --allow-git=root "git+https://github.com/odinglyn0/cine3.git#main"
 ```
 
-Put your footage in `raws/`, open the project directory in Codex, Claude Code or another harness, and describe the look you want. The finished render goes in `output/` and the editable Blender scene stays in `cinescratch/progress/`. [Project guide](docs/project-guide.md)
+Put your footage in `raws/`, open the project directory in Codex, Claude Code or another harness, and describe the cut, mix or finish you want. The finished render goes in `output/` and the editable project stays in `cinescratch/progress/`. [Project guide](docs/project-guide.md)
 
 Agents can start, inspect and stop the project’s Blender session with `cine3-mcp start`, `cine3-mcp status` and `cine3-mcp stop` from the activated project shell. [Connect to Blender and grade a shot](docs/project-guide.md#work-in-blender)
 

@@ -1,5 +1,9 @@
 # Project guide
 
+Start with the requested work and pick the tools that fit. The installed agent guide includes a two-shot assembly in Blender and guidance for each bay. [Post-production bays](../AGENTS.md#cine3-post-production)
+
+Run `cine3-post script.py` from the activated scratch shell for editorial interchange, audio DSP or archival packaging. Set `CINE3_POST_DIR` to reuse an interpreter with all four libraries. [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/) · [SoundFile](https://github.com/bastibe/python-soundfile) · [SciPy signal](https://docs.scipy.org/doc/scipy/reference/signal.html) · [BagIt](https://github.com/LibraryOfCongress/bagit-python)
+
 The grading judgement field guide follows the picture from camera interpretation through the cut to the decoded delivery. Its companion works through seven grading decisions, including how to interpret “warm it up”, find where a highlight loses detail and preserve a performance through a late recut. [Read the field guide](../.agents/skills/colour/references/grading-judgement.md) · [Explore the worked cases](../.agents/skills/colour/references/grading-casebook.md)
 
 ## Upgrade a project
@@ -12,14 +16,14 @@ Use a fresh directory for each different project. Rerun the initializer from the
 
 | Path | Purpose |
 | --- | --- |
-| `raws/` | Camera originals supplied by you |
+| `raws/` | Picture, sound and associated source media |
 | `output/` | Completed, numbered final renders |
 | `AGENTS.md` | Points agents opening the project root to the workspace instructions |
 | `CLAUDE.md` | Loads the scratch workspace instructions in Claude Code |
 | `cinescratch/` | Working directory for all project tools, scripts and intermediate files |
 | `cinescratch/AGENTS.md` | Project workflow, skill index and render preflight |
 | `cinescratch/progress/status.md` | Chosen checkpoint, source and final paths, creative decisions, color settings and next action |
-| `cinescratch/progress/` | Editable Blender scenes, review frames, node comparisons and scopes |
+| `cinescratch/progress/` | Editable cuts, VFX shots, mix sessions, review frames and scopes |
 | `cinescratch/.cine3/tools.json` | Absolute native executable paths for subprocesses |
 | `cinescratch/.cine3/render_qc.py` | Render selected timeline frames at half width and height for look review |
 | `cinescratch/.cine3/render_stream.py` | Stream a full-resolution proof or final from Blender to its configured movie encoder |
