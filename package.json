@@ -2,7 +2,7 @@
   "name": "cine3-init",
   "version": "0.1.0",
   "private": true,
-  "description": "Initialize an agent workspace with native Blender grading and FFmpeg media tools",
+  "description": "Initialize an agent workspace with open-source cinema editorial, VFX, colour, sound, mastering and archive tools",
   "type": "module",
   "bin": {
     "cine3-init": "bin/init.mjs"

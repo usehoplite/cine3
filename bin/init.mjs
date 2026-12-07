@@ -3,7 +3,7 @@ import path from 'node:path'
 import { ensureArgyll } from '../lib/argyll.mjs'
 import { ensureBlender } from '../lib/blender.mjs'
 import { ensureFFmpeg } from '../lib/ffmpeg.mjs'
-import { ensureMeasurement, ensureMediaInfo } from '../lib/measurement.mjs'
+import { ensureMeasurement, ensureMediaInfo, ensurePost } from '../lib/measurement.mjs'
 import { ensureBlenderMcp } from '../lib/mcp-install.mjs'
 import { ensureProjectOCIO } from '../lib/ocio.mjs'
 import { initializeProject, prepareProject } from '../lib/project.mjs'
@@ -18,9 +18,10 @@ try {
   const [ocio, mcp, mediaInfo] = await Promise.all([
     ensureProjectOCIO(scratch, blender.blender), ensureBlenderMcp(tools, measurement.python), ensureMediaInfo(tools),
   ])
-  const skills = await initializeProject(scratch, { ...blender, ...ffmpeg, ...measurement, ...mediaInfo, ...display }, ocio, mcp)
+  const post = await ensurePost(tools)
+  const skills = await initializeProject(scratch, { ...blender, ...ffmpeg, ...measurement, ...mediaInfo, ...display, ...post }, ocio, mcp)
   console.log('Open this project in Codex: ' + path.dirname(scratch))
-  console.log('Place source footage in raws/. Final renders go in output/ as final_<number>.<format>.')
+  console.log('Place picture and sound originals in raws/. Deliverables go in output/ as final_<number>.<format>.')
   console.log('Work in cinescratch/. Checkpoints: cinescratch/progress/status.md')
   console.log('Native executable paths: cinescratch/.cine3/tools.json')
   console.log('Activate the project shell in cinescratch/, then run cine3-mcp start or cine3-mcp start progress/shot.blend.')

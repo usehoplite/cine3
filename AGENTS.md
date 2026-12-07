@@ -4,6 +4,44 @@ Keep all Cine3 agents and their child processes together within **90% of availab
 
 Measure available resources before starting work. Share that budget across concurrent jobs and the whole cut. Count caches, temporary files, intermediates and delivery copies toward peak disk use. Before launching a render or encode, bound its peak memory and disk needs and limit threads or CPU time to fit the remaining budget. Monitor headroom as work proceeds and reduce concurrency or pause before crossing a limit. If the work cannot be bounded within budget, ask the user before starting it.
 
+## Cine3 post-production
+
+Work from the brief. Agents can make editorial decisions, build effects, design and mix sound, choose a finishing workflow and write their own tools. Use any available editor, library, native API or combination that serves the cut. The bays below are starting points. Enter at the stage the project needs and move between them as the work develops.
+
+| Bay | Working approach |
+| --- | --- |
+| Ingest and dailies | Inventory picture, production audio and sidecars with FFprobe and MediaInfo. Keep card-relative paths when cameras reuse filenames. Hash source copies, log reel, timecode, frame rate and audio layout, and make lightweight proxies when they help. Carry the source identifier through proxy and conform. |
+| Editorial | Build an editable multitrack timeline in Blender’s Video Sequencer. Select takes, trim, reorder, ripple, overlap dialogue across cuts, add titles and audition alternate scenes. Save the chosen cut as a numbered blend. OpenTimelineIO can read and write clips, source ranges, tracks, transitions and markers for editorial exchange. Record the timeline rate and verify edit points after interchange. |
+| VFX and compositing | Pull plates with handles from the cut. Use Blender tracking, masks, keying, 3D and compositor nodes or process EXR sequences with OpenImageIO. Return the shot to its timeline position and review edges, motion and continuity across both cuts. |
+| Colour | Choose the working space and display view for the intended finish. Match shots in sequence, shape the look and check the rendered picture. The colour and look skills provide editable Blender recipes when useful. |
+| Sound editorial and mix | Sync production recordings against a slate or waveform. Build dialogue, ambience, effects and music tracks. Use sequencer gain automation, FFmpeg filters, or read PCM in blocks with SoundFile and process it with SciPy. Audition transitions and print requested stems from a common start. Check channel order, sync and loudness against the delivery brief. |
+| QC and mastering | Conform proxies to originals, compare cut duration and transition frames, and watch and listen to the decoded master. Use MediaInfo, FFprobe, scopes and the delivery inspector for the requested format. Check credits, subtitles and audio layout when present. |
+| Archive | Stage copies of the editable cut, audio session, referenced assets, fonts, LUTs, master and a short restore note. Record external media identifiers and checksums for anything stored separately. Reopen from the staged paths. BagIt can build and validate a checksum manifest over the staged package. |
+
+The activated shell exposes `cine3-post`, a Python interpreter with OpenTimelineIO, SoundFile, SciPy and BagIt. Use `cine3-post script.py` for a project script or the absolute `postPython` path in `.cine3/tools.json`. Blender’s `bpy` runs in the live session or its native executable.
+
+For a first assembly, this example places two trimmed movie strips back to back in a fresh Blender scene. Replace the filenames and ranges with selects from the rushes. The offsets are zero-based frames at the project rate and the end is exclusive. Set the scene rate to match these sources before adding them. Add production audio independently when the sound edit needs different boundaries.
+
+```python
+import bpy
+from pathlib import Path
+
+scene = bpy.context.scene
+editor = scene.sequence_editor_create()
+scratch = Path.cwd()
+cursor = 1
+for filename, first, end in [("wide.mov", 24, 96), ("close.mov", 12, 60)]:
+    source = scratch.parent / "raws" / filename
+    strip = editor.strips.new_movie(source.stem, str(source), 2, cursor - first)
+    strip.frame_offset_start = first
+    strip.frame_final_end = cursor + end - first
+    cursor = strip.frame_final_end
+scene.frame_start = 1
+scene.frame_end = cursor - 1
+```
+
+Run assembly scripts from scratch through the native Blender CLI or use the absolute scratch path in a live MCP script. Save the timeline in `progress/`. For archive creation, point `bagit.make_bag(staging_directory, checksums=["sha256"])` at a dedicated directory of copies. It rearranges its contents into a bag. After transfer, `bagit.Bag(restored_directory).validate()` reads the payload and checks it against the manifest.
+
 ## Cine3 grading judgement
 
 The first consideration on every grade is what the viewer should see or feel as the shot plays in the cut. That takes precedence over every Cine3 grading recipe, suggested setting and scope target. A bold treatment can earn its place just as readily as the photographed light. When a choice is close, it helps to watch the moment on a balanced baseline and on the proposed grade under the same display view. Which one carries the brief?
@@ -12,19 +50,18 @@ The field guide offers ways to recognise a distracting treatment, trace a techni
 
 ## Cine3 project layout
 
-In an initialized media project, use `cinescratch/` as the working directory for every shot. If you opened the project root, change into `cinescratch/` before running tools. The paths below are relative to this working directory.
+In an initialized media project, use `cinescratch/` as the working directory for the whole project. If you opened the project root, change into `cinescratch/` before running tools. The paths below are relative to this working directory.
 
-- Read camera originals from `../raws/` and leave them untouched.
-- Keep scripts, caches, proxies, intermediate renders and review encodes inside this working directory. Save editable Blender checkpoints, review frames and scope captures in `progress/`.
+- Read picture and sound originals from `../raws/` and leave them untouched.
+- Keep scripts, caches, proxies, intermediate renders and review encodes inside this working directory. Save editable timeline, mix and shot checkpoints, review frames and scope captures in `progress/`.
 - Finish and verify each render in scratch, then publish it to `../output/` as `final_<number>.<format>`. Publish one delivery at a time. Start at 1, or use one more than the highest existing final number across all extensions, for example `final_1.mov` and then `final_2.mp4`. Use an operation that fails if the destination exists. On collision, check the numbers again and retry. Record each final path in `progress/status.md`.
 
 ## Cine3 project workflow
 
 1. Read `progress/status.md`. Identify the requested cut, the source in `../raws/`, the current checkpoint and the next action. If the checkpoint lives in a legacy workspace, open it in place and use Save As with relative paths remapped to save a new checkpoint in `progress/`.
 2. Activate the project tools with `. ./.cine3/activate` in a POSIX shell or `. .\.cine3\activate.ps1` in Windows PowerShell. Find absolute executable paths in `.cine3/tools.json`. Probe the source streams with FFprobe and watch representative footage with FFplay.
-3. Start Blender MCP using the commands below. Confirm the live checkpoint, then use Blender’s Python SDK (`bpy`) in that session.
-4. Build every colour grade in Blender’s node-based Compositor. Use `bpy` to load footage, wire and label node groups, animate corrections and save a numbered `.blend` in `progress/`. Connect the graded image to the compositor’s render output and inspect a rendered frame. Use FFmpeg for media I/O, scopes, audio and encoding. Use OpenImageIO and NumPy for pixel measurements.
-5. Record the checkpoint, source paths, frame range and rate, input space, view transform, output encoding, measurements and next action in `progress/status.md`. Save live edits before running `cine3-mcp stop`. Resume from the recorded checkpoint.
+3. Open the relevant timeline, shot or mix. For Blender work, start MCP with the selected checkpoint and use the full Python SDK. For shell work, invoke project tools directly with the script or arguments the task calls for.
+4. Save the editable work in `progress/`. Record the cut version, source references, timeline range and rate, sound or picture settings that affect reproduction, and the next action in `progress/status.md`. Save live edits before closing the session.
 
 ## Cine3 Blender MCP
 
@@ -38,7 +75,7 @@ In an initialized media project, use `cinescratch/` as the working directory for
 | Connect another MCP client | `cine3-mcp config` prints the stdio command and arguments |
 | Close the project session | Save a numbered checkpoint, then run `cine3-mcp stop` |
 
-Read `bpy.data.filepath` and `bpy.app.version_string` in the live scene before editing. Colour work belongs in the scene’s compositor node graph. On Linux without a display, the launcher uses `xvfb-run` and `xauth`. Check `.cine3/mcp/blender.log` if Blender fails to start.
+Read `bpy.data.filepath` and `bpy.app.version_string` in the live scene before editing. On Linux without a display, the launcher uses `xvfb-run` and `xauth`. Check `.cine3/mcp/blender.log` if Blender fails to start.
 
 ## Cine3 creative direction
 

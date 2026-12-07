@@ -85,7 +85,7 @@ def exercise_fresh(project, tools):
     scratch = project / "cinescratch"
     assert "cinescratch/AGENTS.md" in (project / "AGENTS.md").read_text(encoding="utf-8")
     guide = (scratch / "AGENTS.md").read_text(encoding="utf-8")
-    assert guide.startswith("## Cine3 grading judgement\n")
+    assert guide.startswith("## Cine3 resource limits\n")
     assert "](../.agents/skills/colour/references/grading-judgement.md)" in guide
     assert "## Cine3 initializer development" not in guide
     assert "@cinescratch/AGENTS.md" in (project / "CLAUDE.md").read_text(encoding="utf-8")
@@ -107,6 +107,9 @@ def exercise_fresh(project, tools):
         assert (scratch / ".cine3" / name).read_bytes() == (SOURCE_SKILLS.parents[1] / "lib" / name).read_bytes()
     assert json.loads((scratch / ".cine3/tools.json").read_bytes()) == tools
     assert (scratch / ".cine3" / ("activate.ps1" if os.name == "nt" else "activate")).is_file()
+    post = scratch / ".cine3/bin" / ("cine3-post.cmd" if os.name == "nt" else "cine3-post")
+    actual = subprocess.check_output([str(post), "-c", "import sys; print(sys.argv[1])", "scene one"], text=True)
+    assert actual.strip() == "scene one"
     assert (scratch / "progress/status.md").is_file()
     for name in ("raws", "output"):
         assert list((project / name).iterdir()) == []
@@ -172,7 +175,7 @@ def exercise_upgrade(project, tools):
     initialize(project, tools)
     guide = scratch / "AGENTS.md"
     updated = guide.read_bytes()
-    assert updated.startswith((prefix + "## Cine3 grading judgement\r\n").encode()) and suffix.encode() in updated
+    assert updated.startswith((prefix + "## Cine3 resource limits\r\n").encode()) and suffix.encode() in updated
     assert b"Natron" not in updated and b"Blender" in updated
     for skill in SKILLS:
         assert f"](../.agents/skills/{skill}/SKILL.md)".encode() in updated
@@ -259,7 +262,7 @@ def exercise_scratch_skills_upgrade(project, tools):
 
 
 if __name__ == "__main__":
-    tools = dict.fromkeys(("blender", "ffmpeg", "ffprobe", "ffplay", "python", "oiiotool", "dot", "mediainfo", "dispcal", "iccdump"), sys.executable)
+    tools = dict.fromkeys(("blender", "ffmpeg", "ffprobe", "ffplay", "python", "oiiotool", "dot", "mediainfo", "dispcal", "iccdump", "postPython"), sys.executable)
     with tempfile.TemporaryDirectory(prefix="cine3 fresh ") as temporary:
         exercise_fresh(Path(temporary), tools)
     with tempfile.TemporaryDirectory(prefix="cine3 upgrade ") as temporary:
