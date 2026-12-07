@@ -2,6 +2,7 @@
   "name": "cine3-init",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Initialize an agent workspace with open-source cinema editorial, VFX, colour, sound, mastering and archive tools",
   "type": "module",
   "bin": {

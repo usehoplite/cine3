@@ -19,3 +19,7 @@ Put your footage in `raws/`, open the project directory in Codex, Claude Code or
 Agents can start, inspect and stop the project’s Blender session with `cine3-mcp start`, `cine3-mcp status` and `cine3-mcp stop` from the activated project shell. [Connect to Blender and grade a shot](docs/project-guide.md#work-in-blender)
 
 For delivery to phones, TVs and streaming platforms, Cine3 provides MediaInfo, ArgyllCMS display tools and a colour inspector that compares the container tags with the encoded video. [Video delivery handbook](.agents/skills/video-delivery/SKILL.md)
+
+## License
+
+Cine3 is licensed under the [MIT License](LICENSE).
