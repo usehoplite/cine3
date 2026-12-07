@@ -8,7 +8,11 @@ import tempfile
 from pathlib import Path
 
 
-SKILLS = {"artificial-look", "colour", "video-delivery", "you-can-see-everything-look"}
+SKILLS = {
+    "artificial-look", "colour", "video-delivery", "you-can-see-everything-look",
+    "export-twitter", "export-youtube", "export-instagram", "export-facebook",
+    "export-reddit", "export-web", "export-cinema",
+}
 SOURCE_SKILLS = Path(__file__).resolve().parents[1] / ".agents/skills"
 FIVE_SKILL_GUIDE = r"""## Cine3 project workflow
 

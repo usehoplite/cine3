@@ -124,6 +124,13 @@ If Claude Code cannot find a requested look by name, open its linked skill file 
 
 - [artificial-look](.agents/skills/artificial-look/SKILL.md)
 - [colour](.agents/skills/colour/SKILL.md)
+- [export-twitter](.agents/skills/export-twitter/SKILL.md)
+- [export-youtube](.agents/skills/export-youtube/SKILL.md)
+- [export-instagram](.agents/skills/export-instagram/SKILL.md)
+- [export-facebook](.agents/skills/export-facebook/SKILL.md)
+- [export-reddit](.agents/skills/export-reddit/SKILL.md)
+- [export-web](.agents/skills/export-web/SKILL.md)
+- [export-cinema](.agents/skills/export-cinema/SKILL.md)
 - [video-delivery](.agents/skills/video-delivery/SKILL.md)
 - [you-can-see-everything-look](.agents/skills/you-can-see-everything-look/SKILL.md)
 

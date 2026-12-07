@@ -17,6 +17,13 @@
     ".agents/skills/artificial-look",
     ".agents/skills/colour",
     ".agents/skills/video-delivery",
-    ".agents/skills/you-can-see-everything-look"
+    ".agents/skills/you-can-see-everything-look",
+    ".agents/skills/export-twitter",
+    ".agents/skills/export-youtube",
+    ".agents/skills/export-instagram",
+    ".agents/skills/export-facebook",
+    ".agents/skills/export-reddit",
+    ".agents/skills/export-web",
+    ".agents/skills/export-cinema"
   ]
 }
