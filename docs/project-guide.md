@@ -10,7 +10,7 @@ The grading judgement field guide follows the picture from camera interpretation
 
 To pin the initializer to a version, replace `main` in the [setup command](../README.md#start-a-project) with a full commit SHA.
 
-Use a fresh directory for each different project. Rerun the initializer from the project root or its initialized `cinescratch/` to upgrade. On an older project, it keeps the original `progress/` directory in place so existing scenes can still find their footage. To resume, follow `cinescratch/progress/status.md`, open the original checkpoint in Blender and use Save As with relative paths remapped to save it under `cinescratch/progress/`. To continue an old Natron grade in Blender, rebuild it from the source media, reference frames and measurements.
+Use a fresh directory for each different project. Rerun the initializer from the project root or its initialized `cinescratch/` to upgrade. On an older project, it keeps the original `progress/` directory in place so existing scenes can still find their footage. To resume, follow `cinescratch/progress/status.md`, open the original checkpoint in Blender and use Save As with relative paths remapped to save it under `cinescratch/progress/`.
 
 ## Project files
 
@@ -156,9 +156,13 @@ Start with `colour` for camera balance and skin, then use a look skill when the 
 
 ## Tool installation
 
+On macOS install Homebrew before running the initializer. Each run refreshes the package index and installs or upgrades Cine3’s formulae and casks, including GIMP, Kdenlive, Git, Node 24, FFmpeg, MediaInfo, ArgyllCMS, Graphviz and OpenImageIO. Apple silicon also uses the Blender LTS cask and a project-local Python environment for the measurement and editorial libraries. The executable inventory lives in `cinescratch/.cine3/tools.json`. [Homebrew](https://brew.sh/)
+
+On Windows the initializer installs or upgrades GIMP and Kdenlive with WinGet. On Debian and Ubuntu it uses APT, and on Fedora it uses DNF. Linux package installation requires root or sudo access. Other Linux distributions can supply both native executables on PATH. Run the initializer in the project directory on each machine to regenerate the executable paths and shell activation for that host. Transfer the media and editable checkpoints with the same relative layout.
+
 Cine3 discovers Blender 5.2 LTS or installs the pinned 5.2.5 distribution on Apple silicon, Windows x64 and ARM64, and Linux x64. Intel Macs use Blender 4.5 LTS with a pinned 4.5.17 download. Set `CINE3_BLENDER_DIR` to select your own installed Blender, including on Linux ARM64. [Blender 5.2 downloads](https://download.blender.org/release/Blender5.2/) · [Blender 4.5 downloads](https://download.blender.org/release/Blender4.5/)
 
-The project uses the MCP for Blender 2.3.3 server and its matching Blender add-on. The initializer provisions a project-local Python environment, and `cine3-mcp start` loads the add-on into the project’s Blender session. [MCP for Blender package](https://pypi.org/project/mcp-for-blender/2.3.3/)
+The project uses the MCP for Blender 2.5.0 server and its matching Blender add-on. The initializer provisions a project-local Python environment, and `cine3-mcp start` loads the add-on into the project’s Blender session. [MCP for Blender package](https://pypi.org/project/mcp-for-blender/2.5.0/)
 
 FFmpeg discovery requires `ffmpeg`, `ffprobe` and `ffplay`. Managed distributions cover macOS Intel and Apple silicon, Linux x64 and ARM64, and Windows x64 and ARM64. Set `CINE3_FFMPEG_DIR` to select an installation. Managed Linux installation uses curl, tar with XZ support and unzip. [FFmpeg downloads](https://ffmpeg.org/download.html)
 

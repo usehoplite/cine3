@@ -44,7 +44,7 @@ Run assembly scripts from scratch through the native Blender CLI or use the abso
 
 ## Cine3 object removal, rotoscoping and tracking
 
-Use the project’s Blender for tracking. GIMP and Natron are optional open-source applications available from their respective projects. Keep the plate’s resolution, first frame and frame rate consistent across tools. Save editable shot files and their referenced patches or mattes together in `progress/`.
+Use the project’s Blender for tracking. Use GIMP for clean plates and Kdenlive for rotoscoping. The initializer records both executable paths in `.cine3/tools.json`. Keep the plate’s resolution, first frame and frame rate consistent across tools. Save editable shot files and their referenced patches or mattes together in `progress/`.
 
 ### Remove an object with GIMP
 
@@ -52,9 +52,9 @@ For a sign, wire or blemish against a stable surface, pull a full-resolution ref
 
 Composite the patch over the shot in Blender. A locked camera can use the patch in place. For a moving camera, pin it to the background plane using the tracking workflow below. If someone passes in front of the repair, use their roto matte to restore them above it. Play the crossing and check for slipping texture, a visible seam or frozen grain.
 
-### Rotoscope a subject with Natron
+### Rotoscope a subject with Kdenlive
 
-Read the plate into Natron as a visual reference. In a Roto node, draw closed Bézier shapes on a frame with a clear silhouette. Give independently moving parts their own shapes. Key the outlines at pose changes and occlusions, then scrub between keys and adjust where the contour drifts. Match feather to the photographed edge. Save the editable `.ntp` and write a numbered EXR matte with the isolated subject in alpha. Check the alpha channel and composite over a contrasting background at playback speed to catch holes and edge chatter. [Natron project and downloads](https://github.com/NatronGitHub/Natron) · [Roto node](https://natron.readthedocs.io/en/rb-2.5/plugins/fr.inria.built-in.Roto.html)
+Match the project profile to the plate and add the **Rotoscoping** effect to the clip. On its first frame, draw around the subject in the Project Monitor and right-click a point to close the outline. Choose Alpha mode and set Invert so the subject stays opaque. Key the outline at pose changes and occlusions, then check the interpolated frames and match feather to the photographed edge. Save the editable `.kdenlive` file. Disable the reference background before rendering with an alpha-capable preset. Reimport the result over a contrasting background and play it through to check holes and edge chatter. [Kdenlive rotoscoping manual](https://docs.kdenlive.org/en/effects_and_filters/video_effects/alpha_mask_keying/rotoscoping.html)
 
 ### Track a surface or solve a camera with Blender
 

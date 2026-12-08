@@ -8,7 +8,7 @@ Cine3 gives agents an editable cinema post-production workspace from rushes to a
 
 ## Start a project
 
-Run this in a fresh project directory with Node.js 22 or later and Git access to this repository.
+Run this in a fresh project directory with Node.js 22 or later and Git access to this repository. On macOS the initializer also uses Homebrew to install and update the workstation tools.
 
 ```sh
 npx --yes --allow-git=root "git+https://github.com/odinglyn0/cine3.git#main"
