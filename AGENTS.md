@@ -103,6 +103,10 @@ In an initialized media project, use `cinescratch/` as the working directory for
 3. Open the relevant timeline, shot or mix. For Blender work, start MCP with the selected checkpoint and use the full Python SDK. For shell work, invoke project tools directly with the script or arguments the task calls for.
 4. Save the editable work in `progress/`. Record the cut version, source references, timeline range and rate, sound or picture settings that affect reproduction, and the next action in `progress/status.md`. Save live edits before closing the session.
 
+## Cine3 Blender renderer
+
+Use EEVEE for Blender renders by default, including previews and final frames. Check the render engine on each scene you render, especially when reopening a checkpoint or importing a scene. Use another engine only when the shot requires a feature EEVEE cannot deliver or the brief explicitly calls for that engine. Record the reason in `progress/status.md` when you make an exception.
+
 ## Cine3 Blender MCP
 
 | Task | Command or tool |

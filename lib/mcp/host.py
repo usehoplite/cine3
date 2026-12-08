@@ -10,6 +10,7 @@ import bpy
 from bpy.app.handlers import persistent
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eevee import select_eevee
 from session import exclusive, read_record, write_record
 
 
@@ -22,6 +23,8 @@ def run():
     atexit.register(lifetime.__exit__, None, None, None)
     if read_record(runtime / "launch.json") != session_id:
         raise RuntimeError("This Blender MCP launch was cancelled")
+    if not bpy.data.filepath:
+        select_eevee(bpy.context.scene)
     spec = importlib.util.spec_from_file_location("cine3_blender_addon", addon_path)
     addon = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = addon
