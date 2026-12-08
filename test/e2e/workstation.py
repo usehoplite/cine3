@@ -9,6 +9,9 @@ for name, executable in tools.items():
     path = Path(executable)
     assert path.is_absolute() and path.is_file() and os.access(path, os.X_OK), (name, path)
 
+node = subprocess.check_output(["node", "-p", "process.versions.node"], text=True).strip()
+assert node.split(".")[0] == "24", node
+
 for command in (["gimp", "--version"], ["kdenlive", "--version"], ["whisper", "--help"],
                 ["ffplay", "-version"], ["colordx", "convert", "#ad7257", "--to", "oklch", "--json"]):
     result = subprocess.run(command, capture_output=True, text=True, check=True, timeout=60)
