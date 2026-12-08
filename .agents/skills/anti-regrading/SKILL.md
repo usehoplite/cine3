@@ -30,3 +30,10 @@ Spawn a **fresh subagent with no inherited conversation**. Supply only the anony
 Collect the verdict before revealing the key. A protected copy qualifies only when the reviewer could inspect motion, found it visually appealing and on brief, and identified no loss of quality against the clean version. Record the exact candidate, clips, label key and verdict. Attribute the viewing judgment to the subagent.
 
 Use the protected delivery only if both the blind viewing and regrade comparisons pass. If a revision can resolve a problem, adjust it in scratch and repeat both checks with new labels and a fresh reviewer. If quality, blind playback or a useful reveal remains unverified, use the approved clean delivery and tell the user why. Report protection only for moves and delivery formats that actually showed the effect.
+
+## Research references
+
+- To choose a tonal or chromatic pattern, consult [Blender methods](references/blender-methods.md)
+- To design a control, pick stress grades or interpret a quality measurement, consult [quality and regrade trials](references/quality-and-regrade-trials.md)
+- To trace a claim to a paper or manual, consult the [annotated bibliography](references/literature.md)
+- For the supplied text, figures as pasted, tables, equations and proposed roadmap, use the [complete original report](references/original-report.txt) or its [section index](references/report-guide.md)
