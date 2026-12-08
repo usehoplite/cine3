@@ -1,0 +1,994 @@
+# **Anti-regrading: Perceptually invisible colour protection in Blender**
+
+*Technical research report — Digital compositing, colour science, perceptual watermarking and image protection*
+
+## **Abstract**
+
+This report investigates the feasibility of protecting a completed video edit or image composite against unauthorised colour grading without perceptibly compromising the quality of the original work.
+
+The proposed system aims to embed visually concealed information into a finished composite that becomes apparent when a third party attempts to modify its colour properties, including:
+
+- White balance and colour temperature
+- Green–magenta tint
+- Lift, gamma and gain
+- Colour wheels
+- RGB and luminance curves
+- Exposure, saturation and contrast
+
+Blender is used as the primary compositing and experimental environment.
+
+The research identifies an established academic field known as **Unseen Visible Watermarking (UVW)**, which closely resembles the requested behaviour. Published research demonstrates that concealed patterns can become visible following certain image-enhancement operations, including gamma correction and contrast manipulation.
+
+Extending these techniques to white balance, tint and colour wheels is a plausible research direction, although universal anti-regrading protection has not been established.
+
+### **Proposed protection behaviour**
+
+Conceptual illustration of the research objective, not an experimentally generated result.
+
+## **1. Research objectives**
+
+The ideal anti-regrading system would satisfy six requirements.
+
+| Requirement              | Objective                                             |
+| ------------------------ | ----------------------------------------------------- |
+| Visual transparency      | No noticeable difference in the finished composite    |
+| Colour sensitivity       | Reveal artefacts following colour manipulation        |
+| Compression resistance   | Survive ordinary video encoding                       |
+| Temporal stability       | No visible flickering during normal playback          |
+| Software independence    | Work without requiring a specific player              |
+| Non-destructive workflow | Preserve an untouched master for the original creator |
+
+The priority throughout this report is **preserving the original composite**, rather than deliberately degrading its quality to reduce grading flexibility.
+
+Consequently, conventional techniques such as crushing blacks, clipping highlights, reducing bit depth and excessive compression are excluded as primary protection methods.
+
+## **2. Review of academic literature**
+
+There is considerably more research related to this concept than the term *anti-regrading* would suggest.
+
+### **2.1 Unseen Visible Watermarking — 2009**
+
+**Paper:** [Unseen Visible Watermarking: A Novel Methodology for Auxiliary Information Delivery via Visual Contents](https://doi.org/10.1109/TIFS.2009.2020778?utm_source=chatgpt.com)
+
+**Authors:** Huang, Chuang, Huang and Wu
+
+**Publication:** IEEE Transactions on Information Forensics and Security, 2009.
+
+This paper introduces a technique that embeds concealed visual information into images. The information becomes visible when certain display or image-processing operations are performed.
+
+The researchers specifically investigate gamma correction and changes in LCD viewing conditions as mechanisms for revealing the embedded information. No dedicated watermark extraction application is required for the visual reveal.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://scholars.lib.ntu.edu.tw\&sz=32)
+
+scholars.lib.ntu.edu.tw
+
+
+
+**Relevance to anti-regrading: Very high.**
+
+Instead of embedding an ownership logo, the same principle could potentially be adapted to embed disruptive geometric patterns, colour patches or a message indicating that the original colour grade has been altered.
+
+### **2.2 Watermarking of HDR images — 2020**
+
+**Paper:** [Watermarking of HDR Images in the Spatial Domain With HVS-Imperceptibility](https://doi.org/10.1109/ACCESS.2020.3019517?utm_source=chatgpt.com)
+
+**Authors:** Karina Ruby Perez-Daniel, Francisco Garcia-Ugalde and Victor Sanchez
+
+**Publication:** IEEE Access, 2020.
+
+This is arguably the most directly relevant paper for a high-quality compositing workflow.
+
+The researchers introduce a Luma Variation Tolerance (LVT) curve to determine how much encoded luminance can be modified before the changes become perceptible to the human visual system.
+
+The paper explicitly discusses colour-grading software as a mechanism for making hidden watermarks visible through modifications to gamma.
+
+The researchers evaluated their methodology using 51 HDR images drawn from video sequences covering indoor, outdoor, daytime, night-time and textured scenes.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://wrap.warwick.ac.uk\&sz=32)
+
+wrap.warwick.ac.uk+1
+
+
+
+**Relevance to anti-regrading: Very high.**
+
+This establishes a genuine scientific basis for embedding manipulation-sensitive information into high-quality imagery.
+
+### **2.3 Improved unseen-visible watermarking — 2021**
+
+**Paper:** [Additional Information Delivery to Image Content via Improved Unseen–Visible Watermarking](https://www.mdpi.com/2079-9292/10/18/2186?utm_source=chatgpt.com)
+
+**Publication:** Electronics, 2021.
+
+This study improves earlier UVW methods by reducing histogram distortions and improving the balance between watermark concealment and visibility following image enhancement.
+
+It investigates embedding information in relatively uniform regions of high or low intensity, as well as revealing the information through gamma, brightness and contrast operations.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI
+
+
+
+**Relevance to anti-regrading: Very high.**
+
+It suggests that embedding strength should be determined dynamically according to the content of the composite, rather than applying a fixed pattern over every frame.
+
+### **2.4 Just Noticeable Distortion — 2009**
+
+**Paper:** [Just Noticeable Distortion Model and Its Application in Color Image Watermarking](https://doi.org/10.1587/transfun.E92.A.563?utm_source=chatgpt.com)
+
+**Author:** Kuo-Cheng Liu
+
+This study investigates perceptually adaptive watermarking using luminance, chrominance, texture and visual masking.
+
+The objective is to maximise embedded watermark strength while maintaining perceptual transparency.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://globals.ieice.org\&sz=32)
+
+Transactions Online
+
+
+
+**Relevance to anti-regrading: High.**
+
+A Just Noticeable Difference or Distortion model could determine the maximum safe amplitude of hidden anti-regrading patterns.
+
+### **2.5 Psychovisual colour watermarking — 2020**
+
+**Paper:** [A New Blind Color Watermarking Based on a Psychovisual Model](https://pmc.ncbi.nlm.nih.gov/articles/PMC7584723/?utm_source=chatgpt.com)
+
+This study models human colour discrimination to determine how colour pixels can be modified while minimising perceptible differences.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://pmc.ncbi.nlm.nih.gov\&sz=32)
+
+PubMed Central (PMC)
+
+
+
+**Relevance to anti-regrading: High.**
+
+The technique is particularly relevant to developing protection against white balance, tint and individual RGB-channel adjustments.
+
+### **2.6 Summary of existing research**
+
+| Research field                  | Application                                | Relevance    |
+| ------------------------------- | ------------------------------------------ | ------------ |
+| Unseen visible watermarking     | Revealing concealed patterns               | Very high    |
+| HDR watermarking                | Protecting high-quality imagery            | Very high    |
+| Just Noticeable Difference      | Maintaining perceptual quality             | Very high    |
+| Psychovisual colour modelling   | Concealing chromatic information           | High         |
+| Fragile watermarking            | Detecting unauthorised modifications       | Moderate     |
+| Adversarial image perturbations | Optimising manipulation-specific responses | Experimental |
+
+**Literature review finding:** There is published evidence supporting concealed patterns that reveal themselves after certain tonal changes. However, none of the reviewed studies establishes a universal system that catastrophically destroys a normal video whenever any colour control is adjusted.
+
+## **3. The science behind anti-regrading**
+
+### **3.1 Human visual perception**
+
+The human visual system does not respond equally to all variations in colour, brightness or spatial detail.
+
+A perturbation that is noticeable in one region of an image may be nearly impossible to distinguish in another.
+
+Factors affecting visibility include:
+
+- Local luminance and contrast.
+- Colour and saturation.
+- Spatial frequency.
+- Surrounding colours.
+- Texture and visual complexity.
+- Display brightness and calibration.
+- Viewing distance.
+
+Anti-regrading would exploit these perceptual limitations rather than removing information from the original image.
+
+### **3.2 Opponent colour channels**
+
+Human colour perception can approximately be described using luminance and opposing chromatic signals.
+
+**Luminance**
+
+DarkBright
+
+**Red–green opposition**
+
+RedGreen
+
+**Blue–yellow opposition**
+
+BlueYellow
+
+These colour dimensions provide possible directions for embedding concealed perturbations.
+
+For linear RGB using Rec.709 primaries, relative luminance is calculated as:
+
+\\[ Y=0.2126R+0.7152G+0.0722B \\]
+
+Therefore, it is possible to modify RGB channels in opposing directions while preserving their combined luminance.
+
+For example:
+
+\\[ \Delta R=a \\]
+
+\\[ \Delta G=-0.2973a \\]
+
+\\[ \Delta B=0 \\]
+
+The resulting luminance variation is approximately zero.
+
+This does **not** make the colour variation invisible, but it removes the corresponding luminance variation, potentially making sufficiently small patterns less noticeable.
+
+If a third party modifies the relative weighting of the red and green channels, that luminance cancellation may no longer hold.
+
+### **3.3 Interactive channel-cancellation model**
+
+The following simulation demonstrates how a concealed, approximately luminance-neutral perturbation responds to changes in individual RGB gains.
+
+Red–greenBlue–red
+
+Protected original
+
+Regraded output
+
+Embedded pattern strength
+
+0.50%
+
+Red gain
+
+1.00
+
+Green gain
+
+1.00
+
+Blue gain
+
+1.00
+
+Resulting peak-to-peak linear luminance difference
+
+# **0.0000%**
+
+Reset simulationMathematical demonstration using simplified display encoding. It deliberately does not exaggerate the resulting artefacts.
+
+The simulation also reveals the main weakness of this approach: if the original perturbation is extremely small, ordinary colour adjustments will generally produce only small changes in the perturbation.
+
+Luminance cancellation alone is therefore insufficient for catastrophic anti-regrading.
+
+## **4. Proposed anti-regrading architecture**
+
+For the purposes of this report, the proposed experimental system will be referred to as **Perceptually Adaptive Anti-Regrading (PAAR)**.
+
+This is a proposed architecture, not an existing commercial technology.
+
+Rather than using one hidden pattern, PAAR would combine multiple independently controlled protection layers.
+
+**Finished Blender composite**
+
+Full-quality original
+
+**Perceptual image analysis**
+
+Luminance · Colour · Texture · Gamut
+
+01
+
+**Chromatic**
+
+White balance and tint
+
+02
+
+**Tonal**
+
+Gamma and exposure
+
+03
+
+**Channel-specific**
+
+RGB curves
+
+04
+
+**Regional**
+
+Colour wheels
+
+**Adaptive perturbation synthesis**
+
+Constrained by perceptual quality
+
+**Simulated regrading tests**
+
+Optimise strength and visibility
+
+**Protected export**
+
+High-quality flattened video or image
+
+### **4.1 Chromatic protection layer**
+
+**Target:** White balance, colour temperature and tint.
+
+This layer would introduce low-amplitude perturbations along selected chromatic directions.
+
+Potential patterns include blue–yellow variations, green–magenta variations, opposing RGB-channel structures and low-amplitude colour mottling.
+
+The objective is to maintain the original perceptual appearance while increasing the visibility of these patterns following unequal channel gains or chromatic adaptation.
+
+**Expected effectiveness:** Limited under mild adjustments; potentially more noticeable under aggressive adjustments or nonlinear gamut mapping.
+
+### **4.2 Tonal protection layer**
+
+**Target:** Exposure, gamma, contrast and luminance curves.
+
+This layer would be based more directly on published unseen-visible watermarking research.
+
+A concealed pattern would be embedded within selected luminance regions.
+
+Different patterns would be assigned to shadows, midtones and highlights.
+
+For example, an embedded shadow pattern could become visible when a third party raises the shadows or applies a steep curve to near-black pixels.
+
+**Expected effectiveness:** The strongest academically supported approach.
+
+### **4.3 Channel-specific curve protection**
+
+**Target:** RGB curves and individual channel adjustments.
+
+A curve changes the spacing between neighbouring pixel values.
+
+Where a curve is steep, small numerical differences become larger.
+
+### **Curve amplification of concealed differences**
+
+Modified curve
+
+Original
+
+Curve exponent
+
+0.35
+
+Original difference
+
+## **0.015**
+
+Modified difference
+
+## **0.0754**
+
+5.03× amplification
+
+This mechanism is particularly promising in dark tonal regions where some brightening curves have a large slope.
+
+However, flattening curves can also suppress the embedded pattern. The system cannot assume that every possible curve increases visibility.
+
+### **4.4 Colour wheel protection**
+
+**Target:** Lift, gamma, gain and selective tonal grading.
+
+A composite could contain separately masked chromatic patterns within different luminance regions.
+
+| Protection region | Targeted operation          |
+| ----------------- | --------------------------- |
+| Deep shadows      | Lift                        |
+| Lower midtones    | Shadow colour correction    |
+| Midtones          | Gamma                       |
+| Upper midtones    | Highlight colour correction |
+| Highlights        | Gain                        |
+
+Each region would contain an independently optimised perturbation, rather than a single global noise overlay.
+
+## **5. Implementation in Blender**
+
+### **5.1 Software environment**
+
+The proposed workflow uses **Blender 4.5 LTS** as a documented reference version.
+
+Blender provides most of the fundamental components necessary to construct an experimental anti-regrading system:
+
+- Compositor node groups.
+- Separate Color and Combine Color nodes.
+- RGB Curves.
+- Color Balance.
+- Color Correction.
+- Math and masking operations.
+- Python scripting.
+- OpenColorIO colour management.
+- High-precision image-sequence exports.
+
+Blender's Color Balance node supports lift/gamma/gain, ASC-CDL and white-point adjustment, while its Color Correction node supports independent tonal-range manipulation.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.blender.org\&sz=32)
+
+Blender 4.5 LTS Manual+1
+
+
+
+### **5.2 Colour management**
+
+Colour management is one of the most important considerations in this system.
+
+An embedded pattern that is imperceptible in Blender's viewer may become visible following export if an unintended colour-space or display transformation occurs.
+
+Blender normally performs compositing in scene-linear colour space and applies a view transform for display. AgX maps high-dynamic-range imagery into a suitable viewing range.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.blender.org\&sz=32)
+
+Blender 4.5 LTS Manual
+
+
+
+For an SDR anti-regrading prototype, the recommended workflow is:
+
+| Stage                | Configuration                                             |
+| -------------------- | --------------------------------------------------------- |
+| Original composition | Existing colour management, including AgX if used         |
+| Clean archive        | High-precision OpenEXR and finished reference export      |
+| Protection input     | Finished display-referred image sequence                  |
+| Protection project   | Standard view transform, correctly interpreted sRGB input |
+| Exposure             | 0                                                         |
+| Gamma                | 1                                                         |
+| White balance        | Neutral                                                   |
+| Additional look      | None                                                      |
+| Experimental export  | 16-bit PNG sequence                                       |
+| Delivery export      | High-quality video encode                                 |
+
+The reason for separating the protection stage from the original composition is to avoid unintended interactions between the perturbations and the original project's tone mapping.
+
+Render the finished grade first, then import that result into a dedicated protection project. For an sRGB reference, use normal sRGB decoding to linear values and the corresponding Standard display transform to return to the intended appearance.
+
+Do not apply AgX a second time to an already tone-mapped image.
+
+### **5.3 Compositor node group**
+
+A basic node group could be named:
+
+`PAAR — Anti Regrade v0.1`
+
+Proposed Blender compositor node architecture. This is a schematic, not a screenshot of an implemented node group.
+
+The node group should expose controls for:
+
+| Input               | Function                                   |
+| ------------------- | ------------------------------------------ |
+| Image               | Original finished composite                |
+| Protection Strength | Overall perturbation amplitude             |
+| Chromatic Strength  | White balance and tint protection          |
+| Shadow Strength     | Shadow-region pattern                      |
+| Midtone Strength    | Midtone-region pattern                     |
+| Highlight Strength  | Highlight-region pattern                   |
+| Pattern Scale       | Spatial frequency                          |
+| Skin Protection     | Reduce embedding in sensitive skin regions |
+| Temporal Stability  | Control continuity between frames          |
+| Bypass              | Compare against the untouched image        |
+
+### **5.4 Constructing the first prototype**
+
+A simple proof of concept can be assembled entirely within the Blender compositor.
+
+1. Import a finished, high-quality image.
+2. Import a greyscale pattern as Non-Color data.
+3. Use Math nodes to remap the pattern from zero-to-one into minus-one-to-one.
+4. Multiply the signed pattern by a small strength value.
+5. Split the finished image using Separate Color in RGB mode.
+6. Add the pattern to the red channel.
+7. Add an opposing, weighted version to the green channel.
+8. Recombine the channels using Combine Color, preserving alpha.
+9. Connect the result to the compositor output.
+10. Add Color Balance and RGB Curves nodes in a separate testing branch.
+
+Blender provides native nodes for splitting and recombining RGB and other colour models.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.blender.org\&sz=32)
+
+Blender 4.5 LTS Manual+1
+
+
+
+Start with several perturbation strengths rather than assuming a single universal strength.
+
+### **Prototype node parameter calculator**
+
+Linear RGB values for a red–green luminance-neutral pattern
+
+Pattern strength
+
+0.0010
+
+| Red multiplier   | 0.001000  |
+| ---------------- | --------- |
+| Green multiplier | -0.000297 |
+| Blue multiplier  | 0.000000  |
+
+These are experimental starting values, not validated imperceptibility thresholds.Copy node values
+
+An additional gamut mask should reduce the perturbation amplitude near channel boundaries to prevent new clipping.
+
+For gamma-sensitive protection, construct a second independent layer that embeds a pattern within a selected dark luminance region.
+
+The two methods can then be evaluated separately before combining them.
+
+## **6. Advanced implementation using numerical optimisation**
+
+A fixed RGB pattern is unlikely to achieve a sufficiently strong response across different regrading operations.
+
+A more sophisticated implementation would use numerical optimisation to determine the perturbation for each image or shot.
+
+### **6.1 Mathematical formulation**
+
+Let:
+
+- \\(I\\) represent the original composite.
+- \\(\delta\\) represent the hidden perturbation.
+- \\(P\\) represent the protected composite.
+- \\(T_i\\) represent a particular regrading transformation.
+
+The protected composite is:
+
+\\[ P=I+\delta \\]
+
+The objective is to minimise perceptual differences between \\(I\\) and \\(P\\), while maximising the artefacts introduced after a transformation.
+
+A simplified optimisation objective is:
+
+\\[ \max\_{\delta} \sum\_{i=1}^{N}w_i D(T_i(I+\delta),T_i(I)) \\]
+
+Subject to:
+
+\\[ D(I+\delta,I)\leq\varepsilon \\]
+
+Where:
+
+- \\(D\\) is a perceptual difference metric.
+- \\(w_i\\) represents the importance of a regrading operation.
+- \\(\varepsilon\\) is the maximum permitted difference in the original composite.
+
+Importantly, the regraded protected image is compared with an **equally regraded unprotected image**.
+
+Otherwise, the optimiser may incorrectly attribute the natural effects of colour correction to the protection system.
+
+### **6.2 Optimisation pipeline**
+
+The system would generate many simulated grading operations, evaluate the resulting differences, modify the embedded pattern, and repeat the process.
+
+Blender would serve as the compositing, playback and verification environment. An external Python process using NumPy or a differentiable framework such as PyTorch could perform the optimisation.
+
+```
+# Conceptual optimisation procedureoriginal = load_finished_composite()delta = initialise_pattern()for iteration in range(iterations):    protected = original + delta    original_distortion = perceptual_distance(        protected, original    )    reveal_score = 0    for grade in simulated_colour_grades:        graded_original = grade(original)        graded_protected = grade(protected)        reveal_score += perceptual_distance(            graded_protected,            graded_original        )    loss = (        quality_weight * original_distortion        - reveal_weight * reveal_score        + temporal_penalty(delta)    )    delta = optimise(loss, delta)    delta = enforce_gamut_limits(original, delta)    delta = enforce_visibility_budget(delta)export_pattern(delta)
+```
+
+This is pseudocode describing the optimisation logic, not a complete runnable implementation.
+
+In practice, the optimiser should favour perceptually structured and coherent patterns over arbitrary pixel differences.
+
+It should also include codec simulation so that it does not generate perturbations that vanish during video compression.
+
+### **6.3 Simulated regrading operations**
+
+The optimiser should be trained against a broad selection of adjustments.
+
+| Operation             | Proposed initial test range                    |
+| --------------------- | ---------------------------------------------- |
+| Exposure              | ±0.1 to ±2 stops                               |
+| White balance         | ±250 to ±2,000 K around the reference          |
+| Tint                  | Small to aggressive green–magenta shifts       |
+| Individual RGB gain   | 0.8–1.2                                        |
+| Gamma exponent        | 0.5–1.5                                        |
+| Saturation multiplier | 0.5–2.0                                        |
+| Contrast              | Mild and aggressive adjustments                |
+| Colour wheels         | Independent tonal-range adjustments            |
+| RGB curves            | Multiple S-curves and selective channel curves |
+| LUTs                  | Representative creative colour transformations |
+
+These are proposed experimental ranges, not industry-standard protection thresholds.
+
+A portion of the grading transformations should be withheld from optimisation and used exclusively for evaluation. This tests whether the system generalises to previously unseen adjustments.
+
+## **7. Preserving composite quality**
+
+If quality is the primary requirement, the protection system must be adaptive rather than applying a uniform overlay.
+
+### **7.1 Just Noticeable Difference masking**
+
+A JND mask estimates how much modification a region can tolerate before a viewer notices the difference.
+
+Original scene
+
+Example tolerance mask
+
+Dark: lower toleranceBright: higher tolerance
+
+Conceptual texture-masking example. Actual tolerance must be measured and also depends on luminance, colour and viewing conditions.
+
+Textured regions may tolerate more perturbation than smooth gradients. Conversely, some unseen-visible watermarking techniques specifically benefit from uniform dark regions because they provide favourable reveal conditions.
+
+The correct embedding region must therefore balance concealment against reveal potential.
+
+### **7.2 Sensitive regions**
+
+The system should pay special attention to:
+
+- Faces and skin tones.
+- Smooth sky gradients.
+- Defocused backgrounds.
+- Typography.
+- Motion-blurred edges.
+- Near-black cinematic scenes.
+- Highly saturated objects.
+
+Even a numerically small perturbation can be objectionable in these regions.
+
+### **7.3 Quality measurement**
+
+The protected composite should undergo several independent quality tests.
+
+| Metric                    | Purpose                              | Proposed target                 |
+| ------------------------- | ------------------------------------ | ------------------------------- |
+| PSNR                      | Numerical image fidelity             | ≥ 50 dB                         |
+| SSIM                      | Structural similarity                | ≥ 0.995                         |
+| Mean CIEDE2000            | Average perceptual colour difference | ≤ 0.5                           |
+| 95th percentile CIEDE2000 | Detect local colour changes          | ≤ 1.0                           |
+| HDR-VDP                   | Predict visible differences          | Low predicted visibility        |
+| Blind A/B comparison      | Human evaluation                     | No reliable visible distinction |
+| Temporal inspection       | Detect flickering                    | No noticeable instability       |
+
+These values are strict proposed engineering targets, not proof of invisibility.
+
+CIEDE2000 is an established colour-difference formula. HDR-VDP-2 is a published visual metric for evaluating perceptual differences and image quality across luminance conditions.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://onlinelibrary.wiley.com\&sz=32)
+
+Wiley Online Library+1
+
+
+
+The final quality decision should rely on human inspection as well as numerical measurements.
+
+## **8. Video-specific considerations**
+
+### **8.1 Temporal coherence**
+
+Protecting a still image is significantly easier than protecting a moving composite.
+
+If the perturbation changes randomly every frame, it may create visible chromatic flickering or increase compression demands.
+
+A better system would use patterns that remain coherent between frames, track objects where appropriate, and change at shot boundaries.
+
+A more advanced implementation could use optical flow to propagate the perturbation through motion.
+
+### **8.2 Video compression**
+
+Compression is a significant obstacle to anti-regrading.
+
+A codec may interpret concealed patterns as unnecessary detail and remove them.
+
+This is especially problematic for subtle chromatic patterns when using 4:2:0 chroma subsampling.
+
+| Format                     | Experimental suitability                   |
+| -------------------------- | ------------------------------------------ |
+| OpenEXR                    | Excellent for internal processing          |
+| 16-bit PNG sequence        | Excellent for lossless SDR experiments     |
+| ProRes 4444                | Strong candidate for high-quality delivery |
+| ProRes 422 HQ              | Useful, but reduced chromatic precision    |
+| H.265 10-bit 4:2:0         | Requires testing after compression         |
+| H.264 8-bit 4:2:0          | Challenging for subtle chromatic patterns  |
+| Social media recompression | Highly unpredictable                       |
+
+Blender supports 16-bit PNG and both 16-bit and 32-bit floating-point OpenEXR.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.blender.org\&sz=32)
+
+Blender 4.5 LTS Manual
+
+
+
+For initial research, avoid lossy compression entirely. Introduce delivery compression only after the method demonstrates measurable effectiveness in lossless conditions.
+
+Do not sacrifice bitrate, resolution or colour precision simply to make the footage harder to grade.
+
+## **9. Experimental testing methodology**
+
+A proper experiment requires four versions of each test image or video.
+
+# **A**
+
+**Original composite**
+
+Unmodified reference
+
+# **B**
+
+**Protected composite**
+
+Quality comparison
+
+# **C**
+
+**Regraded original**
+
+Normal regrading baseline
+
+# **D**
+
+**Regraded protected**
+
+Protection effectiveness
+
+Compare A with B to evaluate original quality.
+
+Compare C with D to measure the additional degradation caused specifically by the protection system.
+
+### **9.1 Evaluation checklist**
+
+### **Experimental validation**
+
+0/15 completed
+
+Dark cinematic scene
+
+Bright outdoor scene
+
+Close-up skin tones
+
+Smooth colour gradients
+
+Highly saturated footage
+
+Fast-moving footage
+
+White balance adjustments
+
+Tint adjustments
+
+Lift, gamma and gain adjustments
+
+RGB curves and LUTs
+
+Exposure and contrast adjustments
+
+High-quality video encoding
+
+Social media recompression
+
+Playback on different displays
+
+Blind A/B perceptual quality test
+
+Copy testing checklist
+
+### **9.2 Protection amplification ratio**
+
+A useful experimental metric would be the ratio between perceptual distortion after regrading and perceptual distortion before regrading.
+
+\\[ A_T= \frac{D(T(P),T(I))} {D(P,I)+\epsilon} \\]
+
+A higher ratio indicates that the regrading operation amplifies the concealed perturbation.
+
+However, a high ratio alone is insufficient. A tiny original perturbation multiplied by ten could still be visually insignificant.
+
+The system must achieve both:
+
+- Low absolute distortion before regrading.
+- High enough absolute distortion after regrading to become noticeable.
+
+## **10. Fundamental limitations**
+
+### **10.1 Why perfect colour locking is mathematically impossible**
+
+Suppose an image is represented by:
+
+\\[ P=I+\delta \\]
+
+A third party applies a colour transformation \\(T\\).
+
+For a sufficiently small perturbation, the resulting difference can be approximated as:
+
+\\[ T(I+\delta)-T(I) \approx J_T(I)\delta \\]
+
+Where \\(J_T\\) is the Jacobian of the transformation, representing its local sensitivity to changes in input values.
+
+If the transformation is close to the identity transformation, its Jacobian is generally also close to the identity.
+
+Consequently, a very small colour adjustment cannot be guaranteed to produce an enormous visual distortion.
+
+Desired instant destruction
+
+Possible gradual reveal
+
+Conceptual response curves, not measured experimental data.
+
+The desired instant destruction would require a discontinuous response triggered specifically by an edit.
+
+A normal PNG or MP4 has no mechanism for executing such a response.
+
+### **10.2 Why white balance is particularly difficult**
+
+Many white balance implementations use channel multiplication or a colour adaptation matrix.
+
+These are relatively predictable transformations.
+
+If a hidden perturbation has an amplitude of 0.001 and a channel gain increases by 10%, the corresponding perturbation becomes approximately 0.0011 under simple multiplication.
+
+It does not suddenly become a massive artefact.
+
+Nonlinear processing, local contrast expansion or subsequent gamut clipping can produce stronger amplification, but those conditions cannot be guaranteed.
+
+### **10.3 Pixel-perfect versus perceptually identical**
+
+These are fundamentally different requirements.
+
+| Requirement                                           | Feasibility                                       |
+| ----------------------------------------------------- | ------------------------------------------------- |
+| Pixel-for-pixel identical original                    | Cannot embed a new pixel-based protection pattern |
+| Perceptually indistinguishable original               | Potentially possible                              |
+| Reveals a pattern under specific strong curves        | Supported by related academic research            |
+| Reveals patterns under ordinary white balance changes | Experimental and likely limited                   |
+| Completely destroys footage upon any colour change    | Not possible universally                          |
+| Detects any pixel modification through verification   | Possible with integrity checking                  |
+| Refuses edited playback in a controlled application   | Possible within that controlled application       |
+
+### **10.4 Removal and circumvention**
+
+Even a successful implementation could potentially be weakened through denoising, compression, resizing, chroma filtering, selective grading or manual reconstruction.
+
+Display calibration differences could also reveal a pattern unintentionally.
+
+Anti-regrading should therefore be treated as a deterrent, not as cryptographic protection.
+
+## **11. Alternative protection approaches**
+
+Several additional methods could complement the proposed system.
+
+| Method                          | Original quality      | Prevents regrading      | Detects changes         |
+| ------------------------------- | --------------------- | ----------------------- | ----------------------- |
+| Unseen visible watermarking     | Potentially excellent | Limited deterrence      | Certain changes         |
+| Fragile watermarking            | Potentially excellent | No                      | Yes, with verification  |
+| Cryptographic hash              | Identical             | No                      | Exact file modification |
+| Digitally signed reference      | Identical             | No                      | Integrity verification  |
+| Controlled playback application | Excellent             | Within that application | Yes                     |
+| Reduced bit depth               | Compromised           | Limited deterrence      | No                      |
+| Clipping or crushing            | Compromised           | Limited deterrence      | No                      |
+
+Fragile watermarking is a well-established research area for detecting manipulation, although it generally does not cause the media itself to deteriorate.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://doi.org\&sz=32)
+
+DOI
+
+
+
+If preserving quality is more important than visibly punishing regrading, integrity verification is technically more reliable.
+
+## **12. Proposed development roadmap**
+
+1. **Phase 1 — Blender proof of concept**
+
+   Construct a compositor node group using signed luminance and chromatic perturbations. Test individual frames against gamma, RGB curves and white balance.
+2. **Phase 2 — Perceptual masking**
+
+   Implement content-dependent strength masks, gamut limits, tonal-region selection and skin-tone protection.
+3. **Phase 3 — Numerical optimisation**
+
+   Develop an external Python-based optimisation process that searches for perturbations producing the strongest reveal under predefined regrading operations.
+4. **Phase 4 — Temporal coherence**
+
+   Adapt the system for video sequences using stable patterns, shot-level processing and motion tracking.
+5. **Phase 5 — Compression robustness**
+
+   Evaluate 10-bit and 8-bit delivery formats, chroma subsampling and social media recompression.
+6. **Phase 6 — Blender add-on**
+
+   Package the successful methods into a dedicated interface with protection controls, automatic quality measurement, regrading stress tests and export validation.
+
+### **Proposed add-on interface**
+
+**PAAR — Anti Regrade**
+
+v0.1 Concept
+
+Protection Mode
+
+Perceptual Adaptive
+
+Original Quality
+
+1.00
+
+Protection Strength
+
+0.35
+
+White Balance
+
+0.65
+
+Tint
+
+0.65
+
+RGB Curves
+
+0.85
+
+Shadow Protection
+
+0.75
+
+Midtone Protection
+
+0.40
+
+Highlight Protection
+
+0.30
+
+Preserve Skin Tones
+
+Adaptive Luminance Mask
+
+Temporal Coherence
+
+Compression Simulation
+
+Preserve Original Gamut
+
+Run Regrading Stress Test
+
+Compare Original / Protected
+
+Generate Protected Composite
+
+Proposed interface design — not an existing functional add-on. Values are illustrative.
+
+## **13. Overall feasibility assessment**
+
+| Technique                                  | Research feasibility | Quality preservation                   |
+| ------------------------------------------ | -------------------- | -------------------------------------- |
+| Gamma-triggered hidden patterns            | High                 | High potential                         |
+| Shadow-lift pattern revelation             | High                 | High potential                         |
+| Contrast-triggered patterns                | High                 | High potential                         |
+| Individual RGB curve sensitivity           | Moderate             | High potential                         |
+| White balance sensitivity                  | Low–moderate         | High potential                         |
+| Tint sensitivity                           | Low–moderate         | High potential                         |
+| Selective colour wheel sensitivity         | Moderate             | High potential                         |
+| Instant destruction from minor adjustments | Extremely low        | Incompatible with universal protection |
+
+The strongest research direction is **perceptually adaptive, transformation-sensitive watermarking**, combined with optimisation against multiple simulated colour-grading operations.
+
+Deliberately reducing the quality of a composite is neither necessary nor desirable as the starting point for this research.
+
+## **14. References and further reading**
+
+| Publication                                                                               | Year | Link                                                                                                                                                                       |
+| ----------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unseen Visible Watermarking                                                               | 2009 | [IEEE paper](https://doi.org/10.1109/TIFS.2009.2020778?utm_source=chatgpt.com)                                                                                             |
+| Watermarking of HDR Images in the Spatial Domain With HVS-Imperceptibility                | 2020 | [Full paper (PDF)](https://wrap.warwick.ac.uk/id/eprint/141683/7/WRAP-watermarking-HDR-images-spatial-domain-HVS-imperceptibility-Sanchez-2020.pdf?utm_source=chatgpt.com) |
+| Additional Information Delivery to Image Content via Improved Unseen–Visible Watermarking | 2021 | [Full paper](https://www.mdpi.com/2079-9292/10/18/2186?utm_source=chatgpt.com)                                                                                             |
+| Just Noticeable Distortion Model and Its Application in Color Image Watermarking          | 2009 | [Research paper](https://doi.org/10.1587/transfun.E92.A.563?utm_source=chatgpt.com)                                                                                        |
+| A New Blind Color Watermarking Based on a Psychovisual Model                              | 2020 | [Full paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC7584723/?utm_source=chatgpt.com)                                                                                     |
+| Imperceptible Visible Watermarking Based on Postcamera Histogram Operation                | 2014 | [Research paper](https://www.sciencedirect.com/science/article/pii/S0164121214001071?utm_source=chatgpt.com)                                                               |
+| HDR-VDP-2                                                                                 | 2011 | [Paper and implementation](https://www.cs.ubc.ca/labs/imager/tr/2011/Mantiuk_HDR-VDP-2/?utm_source=chatgpt.com)                                                            |
+| The CIEDE2000 Color-Difference Formula                                                    | 2005 | [Research paper](https://doi.org/10.1002/col.20070?utm_source=chatgpt.com)                                                                                                 |
+| A Review of Image Watermarking for Identity Protection and Verification                   | 2023 | [Review paper](https://doi.org/10.1007/s11042-023-16843-3?utm_source=chatgpt.com)                                                                                          |
+| Blender Colour Management                                                                 | —    | [Official documentation](https://docs.blender.org/manual/en/4.5/render/color_management.html?utm_source=chatgpt.com)                                                       |
+
+## **15. Conclusion**
+
+The concept of protecting a finished Blender composite against unauthorised regrading without visibly compromising its original quality has a legitimate scientific foundation.
+
+Unseen-visible watermarking research establishes that hidden patterns can become perceptible following certain changes in image processing and display conditions.
+
+The proposed extension is to develop a multi-channel, perceptually optimised protection system targeting white balance, tint, colour wheels, RGB curves and other grading operations.
+
+However, the distinction between **making regrading reveal unwanted artefacts** and **making regrading mathematically impossible** is essential.
+
+The former is a credible experimental project. The latter cannot be guaranteed for conventional image and video formats.
+
+The proposed PAAR architecture, node group, optimisation procedure and quality targets in this report are original research suggestions. They have not been implemented or experimentally validated in Blender, and no tested protection performance is being claimed.
+
+**The first paper I would use to develop an actual Blender anti-regrading add-on is the 2020 IEEE paper on HDR imperceptible watermarking, followed by the 2021 improved unseen-visible watermarking paper.** Together, they provide the closest published foundation for what you are trying to achieve without intentionally ruining your finished comp.
