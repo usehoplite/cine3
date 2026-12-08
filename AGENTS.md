@@ -14,7 +14,7 @@ Work from the brief. Agents can make editorial decisions, build effects, design 
 | Editorial | Build an editable multitrack timeline in Blender’s Video Sequencer. Select takes, trim, reorder, ripple, overlap dialogue across cuts, add titles and audition alternate scenes. Save the chosen cut as a numbered blend. OpenTimelineIO can read and write clips, source ranges, tracks, transitions and markers for editorial exchange. Record the timeline rate and verify edit points after interchange. |
 | VFX and compositing | Pull plates with handles from the cut. Use Blender tracking, masks, keying, 3D and compositor nodes or process EXR sequences with OpenImageIO. Return the shot to its timeline position and review edges, motion and continuity across both cuts. |
 | Colour | Choose the working space and display view for the intended finish. Match shots in sequence, shape the look and check the rendered picture. The colour and look skills provide editable Blender recipes when useful. |
-| Sound editorial and mix | Sync production recordings against a slate or waveform. Build dialogue, ambience, effects and music tracks. Use sequencer gain automation, FFmpeg filters, or read PCM in blocks with SoundFile and process it with SciPy. Audition transitions and print requested stems from a common start. Check channel order, sync and loudness against the delivery brief. |
+| Sound editorial and mix | Use ossia score for audio editing and mixing. Sync production sound to picture, edit dialogue, ambience, effects and music, then automate levels and crossfades in the editable session. See the [audio workflow](.agents/skills/music-supervision/SKILL.md). Audition transitions and print requested stems from a common start. Check channel order, sync and loudness against the delivery brief. |
 | QC and mastering | Conform proxies to originals, compare cut duration and transition frames, and watch and listen to the decoded master. Use MediaInfo, FFprobe, scopes and the delivery inspector for the requested format. Check credits, subtitles and audio layout when present. |
 | Archive | Stage copies of the editable cut, audio session, referenced assets, fonts, LUTs, master and a short restore note. Record external media identifiers and checksums for anything stored separately. Reopen from the staged paths. BagIt can build and validate a checksum manifest over the staged package. |
 
@@ -78,7 +78,7 @@ In an initialized media project, use `cinescratch/` as the working directory for
 ## Cine3 project workflow
 
 1. Read `progress/status.md`. Identify the requested cut, the source in `../raws/`, the current checkpoint and the next action. If the checkpoint lives in a legacy workspace, open it in place and use Save As with relative paths remapped to save a new checkpoint in `progress/`.
-2. Activate the project tools with `. ./.cine3/activate` in a POSIX shell or `. .\.cine3\activate.ps1` in Windows PowerShell. Find absolute executable paths in `.cine3/tools.json`. Probe the source streams with FFprobe and watch representative footage with FFplay.
+2. Activate the project tools with `. ./.cine3/activate` in a POSIX shell. Find absolute executable paths in `.cine3/tools.json`. Probe the source streams with FFprobe and watch representative footage with FFplay.
 3. Open the relevant timeline, shot or mix. For Blender work, start MCP with the selected checkpoint and use the full Python SDK. For shell work, invoke project tools directly with the script or arguments the task calls for.
 4. Save the editable work in `progress/`. Record the cut version, source references, timeline range and rate, sound or picture settings that affect reproduction, and the next action in `progress/status.md`. Save live edits before closing the session.
 
@@ -94,7 +94,7 @@ In an initialized media project, use `cinescratch/` as the working directory for
 | Connect another MCP client | `cine3-mcp config` prints the stdio command and arguments |
 | Close the project session | Save a numbered checkpoint, then run `cine3-mcp stop` |
 
-Read `bpy.data.filepath` and `bpy.app.version_string` in the live scene before editing. On Linux without a display, the launcher uses `xvfb-run` and `xauth`. Check `.cine3/mcp/blender.log` if Blender fails to start.
+Read `bpy.data.filepath` and `bpy.app.version_string` in the live scene before editing. Check `.cine3/mcp/blender.log` if Blender fails to start.
 
 ## Cine3 creative direction
 
@@ -137,7 +137,7 @@ Use the [video delivery skill](.agents/skills/video-delivery/SKILL.md) when prep
 
 ## Cine3 skill index
 
-Codex discovers these skills in `.agents/skills/` at the project root. Claude’s copies live in `.claude/skills/` inside `cinescratch/`. Use `colour` first for white balance, colour accuracy and skin. Follow with a look skill when it serves the brief. The grading skills’ shared setup uses Blender 5.2 LTS or newer. On Intel Macs the managed build is 4.5 LTS. For a shot on 4.5, inspect the available nodes, sockets and colour spaces using `bpy` and build the graph for that version.
+Codex discovers these skills in `.agents/skills/` at the project root. Claude’s copies live in `.claude/skills/` inside `cinescratch/`. Use `colour` first for white balance, colour accuracy and skin. Follow with a look skill when it serves the brief. The grading skills’ shared setup uses Blender 5.2 LTS or newer.
 
 If Claude Code cannot find a requested look by name, open its linked skill file below. If the file is missing too, check the project's installed Cine3 revision and upgrade from the intended revision before building the look.
 
@@ -160,6 +160,6 @@ Follow the [colour skill](.agents/skills/colour/SKILL.md) for Calibrite referenc
 
 ## Cine3 initializer development
 
-In the source checkout, `bin/init.mjs` installs the toolchain into a separate media project. `lib/project.mjs` writes its agent guides, shell activation, skills and MCP registrations. `lib/mcp-install.mjs` provisions the upstream server and add-on. `lib/mcp/` contains the project CLI, stdio adapter and Blender session lifecycle. Keep the CLI and its client registrations usable after the initializer exits the npm cache.
+In the source checkout, `bin/setup.sh` bootstraps the Apple silicon toolchain and `bin/project-init.mjs` installs it into a separate media project. `lib/project.mjs` writes its agent guides, shell activation, skills and MCP registrations. `lib/mcp-install.mjs` provisions the upstream server and add-on. `lib/mcp/` contains the project CLI, stdio adapter and Blender session lifecycle. Keep the CLI and its client registrations usable after the initializer exits the npm cache.
 
 The install and upgrade cases live in `test/project_upgrade.py`. The live MCP check in `test/mcp_session.py` runs from the root of an initialized disposable project and opens two Blender sessions. `test/color_input_check.py` renders a camera-space fixture against the project OCIO config. Keep source, guides and package inventory in sync when changing an entry point.

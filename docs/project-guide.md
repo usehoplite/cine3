@@ -2,6 +2,8 @@
 
 Start with the requested work and pick the tools that fit. The installed agent guide includes a two-shot assembly in Blender and guidance for each bay. [Post-production bays](../AGENTS.md#cine3-post-production)
 
+Use ossia score for audio editing and mixing against picture. [Sound editing workflow](../.agents/skills/music-supervision/SKILL.md)
+
 Run `cine3-post script.py` from the activated scratch shell for editorial interchange, audio DSP or archival packaging. Set `CINE3_POST_DIR` to reuse an interpreter with the post libraries including librosa, yt-dlp and its matching yt-dlp-ejs. [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/) · [SoundFile](https://github.com/bastibe/python-soundfile) · [SciPy signal](https://docs.scipy.org/doc/scipy/reference/signal.html) · [BagIt](https://github.com/LibraryOfCongress/bagit-python)
 
 The grading judgement field guide follows the picture from camera interpretation through the cut to the decoded delivery. Its companion works through seven grading decisions, including how to interpret “warm it up”, find where a highlight loses detail and preserve a performance through a late recut. [Read the field guide](../.agents/skills/colour/references/grading-judgement.md) · [Explore the worked cases](../.agents/skills/colour/references/grading-casebook.md)
@@ -32,14 +34,14 @@ Use a fresh directory for each different project. Rerun the initializer from the
 | `cinescratch/.cine3/patch_meter.py` | Measure RGB patches in high-depth stills and float EXRs |
 | `cinescratch/.cine3/delivery_inspect.py` | Read-only JSON report on a delivery file and its colour signalling |
 | `cinescratch/.cine3/blender-env.json` | Project OCIO config path for launching the native Blender executable directly |
-| `cinescratch/.cine3/activate` or `cinescratch/.cine3/activate.ps1` | Add the project toolchain to the current shell |
+| `cinescratch/.cine3/activate` | Add the project toolchain to the current shell |
 | `.codex/config.toml` and `.mcp.json` | Project MCP client registration on a fresh setup |
 | `.agents/skills/` | Cine3 skills discovered by agents from the project root |
 | `cinescratch/.claude/skills/` | Cine3 skills for Claude in the working directory |
 
 ## Work in Blender
 
-Read `cinescratch/progress/status.md` for the last checkpoint and the shot’s next action. In a POSIX shell, start a fresh scene with the following commands. In Windows PowerShell, use `. .\.cine3\activate.ps1` for activation.
+Read `cinescratch/progress/status.md` for the last checkpoint and the shot’s next action. In a POSIX shell, start a fresh scene with the following commands.
 
 ```sh
 cd cinescratch
@@ -48,7 +50,7 @@ cine3-mcp start
 cine3-mcp status
 ```
 
-The start command launches a dedicated Blender window. To resume a saved shot, use `cine3-mcp start progress/shot-v001.blend` with its actual path. On Linux workers without a display, install `xvfb-run` and `xauth` so the launcher can start Blender under a virtual display. Read `.cine3/mcp/blender.log` for Blender’s startup diagnostics.
+The start command launches a dedicated Blender window. To resume a saved shot, use `cine3-mcp start progress/shot-v001.blend` with its actual path. Read `.cine3/mcp/blender.log` for Blender’s startup diagnostics.
 
 On fresh projects, Codex and Claude Code have a project entry named `cine3_blender`. Its stdio command runs `cine3-mcp serve` to connect the client to Blender. For an existing client configuration or another MCP harness, run `cine3-mcp config` to obtain this project’s command and arguments. Use them to register a stdio server and reload the client’s tools.
 
@@ -140,7 +142,7 @@ The inspector reads the selected track's MOV/MP4 colour box and re-probes an ope
 
 ## Skills
 
-Start with `colour` for camera balance and skin, then use a look skill when the brief calls for it. The grading skills use Blender 5.2 LTS or newer. On Intel Macs, build the graph using the compositor nodes, render output and OCIO spaces available in the managed 4.5 LTS runtime.
+Start with `colour` for camera balance and skin, then use a look skill when the brief calls for it. The grading skills use Blender 5.2 LTS or newer.
 
 - [artificial-look](../.agents/skills/artificial-look/SKILL.md)
 - [colour](../.agents/skills/colour/SKILL.md)
@@ -156,18 +158,10 @@ Start with `colour` for camera balance and skin, then use a look skill when the 
 
 ## Tool installation
 
-On macOS install Homebrew before running the initializer. Each run refreshes the package index and installs or upgrades Cine3’s formulae and casks, including GIMP, Kdenlive, Git, Node 24, FFmpeg, MediaInfo, ArgyllCMS, Graphviz and OpenImageIO. Apple silicon also uses the Blender LTS cask and a project-local Python environment for the measurement and editorial libraries. The executable inventory lives in `cinescratch/.cine3/tools.json`. [Homebrew](https://brew.sh/)
+Run the setup script on each Apple silicon Mac. It checks the hardware before writing project files, installs native Homebrew if needed, and refreshes the packages listed in the Brewfile. Homebrew manages Node.js 24, Git, Blender LTS, GIMP, Kdenlive, ossia score, FFmpeg (including FFprobe and FFplay), MediaInfo, ArgyllCMS, Graphviz, OpenImageIO and uv. [Setup instructions](../README.md#start-a-project) · [Package list](../lib/Brewfile)
 
-On Windows the initializer installs or upgrades GIMP and Kdenlive with WinGet. On Debian and Ubuntu it uses APT, and on Fedora it uses DNF. Linux package installation requires root or sudo access. Other Linux distributions can supply both native executables on PATH. Run the initializer in the project directory on each machine to regenerate the executable paths and shell activation for that host. Transfer the media and editable checkpoints with the same relative layout.
+uv installs the current Python 3.13 patch and upgrades the project’s NumPy, OpenImageIO, OpenTimelineIO, SciPy, SoundFile and BagIt packages. Cine3 uses the latest compatible MCP for Blender 2.x release from 2.5 onward and locates the matching add-on in that installation. [MCP for Blender](https://pypi.org/project/mcp-for-blender/)
 
-Cine3 discovers Blender 5.2 LTS or installs the pinned 5.2.5 distribution on Apple silicon, Windows x64 and ARM64, and Linux x64. Intel Macs use Blender 4.5 LTS with a pinned 4.5.17 download. Set `CINE3_BLENDER_DIR` to select your own installed Blender, including on Linux ARM64. [Blender 5.2 downloads](https://download.blender.org/release/Blender5.2/) · [Blender 4.5 downloads](https://download.blender.org/release/Blender4.5/)
+When moving a shot, copy the media and editable checkpoints with their relative layout intact. Run setup in the destination project so its executable paths, shell activation and Blender connection use that Mac’s installations. Find the resulting inventory in `cinescratch/.cine3/tools.json`.
 
-The project uses the MCP for Blender 2.5.0 server and its matching Blender add-on. The initializer provisions a project-local Python environment, and `cine3-mcp start` loads the add-on into the project’s Blender session. [MCP for Blender package](https://pypi.org/project/mcp-for-blender/2.5.0/)
-
-FFmpeg discovery requires `ffmpeg`, `ffprobe` and `ffplay`. Managed distributions cover macOS Intel and Apple silicon, Linux x64 and ARM64, and Windows x64 and ARM64. Set `CINE3_FFMPEG_DIR` to select an installation. Managed Linux installation uses curl, tar with XZ support and unzip. [FFmpeg downloads](https://ffmpeg.org/download.html)
-
-Cine3 provisions Python with NumPy and OpenImageIO, `oiiotool` and Graphviz `dot` for patch measurements, scopes and graph export. Set `CINE3_MEASUREMENT_DIR` to select an existing toolchain with those dependencies and Python 3.10 or newer with `venv`. Managed tool downloads and installations live in `cinescratch/.cine3/tools/`. Git ignores the project runtime directory.
-
-For container, stream and HDR metadata, Cine3 discovers the MediaInfo CLI or provisions version 26.10 in a separate project-local environment. Set `CINE3_MEDIAINFO_DIR` to the directory containing the CLI or its installation prefix. The resolved path is available under `mediainfo` in `.cine3/tools.json`. [MediaInfo](https://mediaarea.net/en/MediaInfo)
-
-For display checks, Cine3 discovers ArgyllCMS or provisions its 3.5.0 binaries on macOS Intel and Apple silicon, Windows x64 and ARM64, and Linux x64. On Linux ARM64, an existing ArgyllCMS installation supplies these tools. Set `CINE3_ARGYLL_DIR` to select a suite. Use `iccdump` to inspect a supplied monitor profile and `dispcal` with a compatible probe to measure the active screen. File inspection and encoding also work on headless machines. [ArgyllCMS](https://www.argyllcms.com/) · [Display setup and measurement](../.agents/skills/video-delivery/references/destinations-and-displays.md#set-up-a-reference-display)
+To select a specific external installation, set `CINE3_BLENDER_DIR`, `CINE3_FFMPEG_DIR`, `CINE3_MEASUREMENT_DIR`, `CINE3_POST_DIR`, `CINE3_MEDIAINFO_DIR` or `CINE3_ARGYLL_DIR` before setup. Manage the versions in those directories yourself.

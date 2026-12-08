@@ -9,4 +9,4 @@ brew "uv"
 cask "ossia-score"
 cask "gimp"
 cask "kdenlive"
-cask "blender@lts" if Hardware::CPU.arm?
+cask "blender@lts"

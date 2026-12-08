@@ -8,6 +8,8 @@
   "bin": {
     "cine3-init": "bin/init.mjs"
   },
+  "os": ["darwin"],
+  "cpu": ["arm64"],
   "engines": {
     "node": ">=22"
   },
