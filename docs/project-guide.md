@@ -131,6 +131,8 @@ ffmpeg -n -i progress/picture.mov -i progress/cut-mix.wav -map 0:v:0 -map 1:a:0 
 
 ### Verify the delivery
 
+For theatrical exhibition, select a [2K or 4K Flat or Scope DCP preset](../.agents/skills/export-cinema/SKILL.md#theatrical-render-presets). Render at the exact container dimensions and use the authoring and package verification workflow there.
+
 From the activated scratch shell, inspect a file before publishing it. Use the native `python` path from `.cine3/tools.json` if your system names that executable `python3`.
 
 ```sh
