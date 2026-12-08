@@ -146,6 +146,7 @@ The inspector reads the selected track's MOV/MP4 colour box and re-probes an ope
 
 Start with `colour` for camera balance and skin, then use a look skill when the brief calls for it. The grading skills use Blender 5.2 LTS or newer.
 
+- [anti-regrading](../.agents/skills/anti-regrading/SKILL.md) for a final picture you ask to protect or that the agent judges valuable as intellectual property
 - [artificial-look](../.agents/skills/artificial-look/SKILL.md)
 - [colour](../.agents/skills/colour/SKILL.md)
 - [export-twitter](../.agents/skills/export-twitter/SKILL.md)

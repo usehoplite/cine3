@@ -13,6 +13,7 @@ if __name__ == "__main__":
             "lib/mcp/serve.py", "lib/mcp/session.py"} <= packed
     skills = {file for file in packed if file.startswith(".agents/skills/")}
     assert skills == {
+        ".agents/skills/anti-regrading/SKILL.md",
         ".agents/skills/music-supervision/SKILL.md",
         ".agents/skills/artificial-look/SKILL.md",
         ".agents/skills/colour/SKILL.md",

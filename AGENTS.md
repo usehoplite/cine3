@@ -170,6 +170,7 @@ Codex discovers these skills in `.agents/skills/` at the project root. Claude’
 
 If Claude Code cannot find a requested look by name, open its linked skill file below. If the file is missing too, check the project's installed Cine3 revision and upgrade from the intended revision before building the look.
 
+- [anti-regrading](.agents/skills/anti-regrading/SKILL.md) is the last picture adjustment on a finished video. Use it only when the user asks for it or when the agent can identify what makes this particular work valuable intellectual property. Require a fresh subagent’s blind viewing of the decoded proof before delivering the protected version.
 - [artificial-look](.agents/skills/artificial-look/SKILL.md)
 - [colour](.agents/skills/colour/SKILL.md)
 - [music-supervision](.agents/skills/music-supervision/SKILL.md) for spotting, sourcing and auditioning music against picture

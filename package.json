@@ -18,6 +18,7 @@
     "lib",
     "AGENTS.md",
     "ACKNOWLEDGMENTS.md",
+    ".agents/skills/anti-regrading",
     ".agents/skills/music-supervision",
     ".agents/skills/artificial-look",
     ".agents/skills/colour",
