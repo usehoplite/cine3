@@ -9,6 +9,7 @@ Cine3 thanks the following projects and contributors. The initializer installs o
 | Media conversion, probing and playback | [FFmpeg, FFprobe and FFplay](https://ffmpeg.org/), [MediaInfo by MediaArea](https://mediaarea.net/MediaInfo) |
 | Managed FFmpeg builds | [Martin Riedl](https://ffmpeg.martin-riedl.de/) |
 | Colour, measurement and graphs | [ArgyllCMS](https://www.argyllcms.com/), [OpenColorIO](https://opencolorio.org/), [OpenImageIO and oiiotool](https://openimageio.org/), [Graphviz and dot](https://graphviz.org/), [NumPy](https://numpy.org/) |
+| Speech transcription | [Whisper by OpenAI and its contributors](https://github.com/openai/whisper) |
 | Sound editing to picture on macOS | [ossia score and its contributors](https://ossia.io/score/) |
 | Music discovery, extraction and analysis | [yt-dlp](https://github.com/yt-dlp/yt-dlp), [yt-dlp EJS](https://github.com/yt-dlp/ejs), [librosa](https://librosa.org/) |
 | Audio, timeline interchange and archive | [SciPy](https://scipy.org/), [Python SoundFile](https://github.com/bastibe/python-soundfile), [libsndfile](https://libsndfile.github.io/libsndfile/), [OpenTimelineIO](https://opentimelineio.opentimeline.io/), [Library of Congress bagit-python](https://github.com/LibraryOfCongress/bagit-python) |
