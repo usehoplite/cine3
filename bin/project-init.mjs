@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import path from 'node:path'
+import { printInstallMessage } from '../lib/install-message.mjs'
 import { ensureMacTools } from '../lib/mac-tools.mjs'
 import { ensureArgyll } from '../lib/argyll.mjs'
 import { ensureBlender, verifyEevee } from '../lib/blender.mjs'
@@ -26,13 +27,8 @@ try {
     ensureProjectOCIO(scratch, blender.blender), ensureBlenderMcp(mac.measurement.python), ensureMediaInfo(tools),
   ])
   const post = process.env.CINE3_POST_DIR ? await ensurePost(tools) : mac.post
-  const skills = await initializeProject(scratch, { ...blender, ...ffmpeg, ...measurement, ...mediaInfo, ...display, ...post, ...mac.desktop }, ocio, mcp)
-  console.log('Open this project in Codex: ' + path.dirname(scratch))
-  console.log('Place picture and sound originals in raws/. Deliverables go in output/ as final_<number>.<format>.')
-  console.log('Work in cinescratch/. Checkpoints: cinescratch/progress/status.md')
-  console.log('Native executable paths: cinescratch/.cine3/tools.json')
-  console.log('Activate the project shell in cinescratch/, then run cine3-mcp start or cine3-mcp start progress/shot.blend.')
-  console.log('Codex skills in the project root under .agents/skills/: ' + skills.join(', '))
+  await initializeProject(scratch, { ...blender, ...ffmpeg, ...measurement, ...mediaInfo, ...display, ...post, ...mac.desktop }, ocio, mcp)
+  printInstallMessage()
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1
