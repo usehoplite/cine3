@@ -6,7 +6,6 @@ brew "argyll-cms"
 brew "graphviz"
 brew "openimageio"
 brew "uv"
-cask "audacity"
 cask "gimp"
 cask "kdenlive"
 cask "blender@lts" if Hardware::CPU.arm?

@@ -32,12 +32,4 @@ cine3-post -c "import librosa, sys; y, sr = librosa.load(sys.argv[1], offset=15,
 
 In Blender’s sequencer or Kdenlive, put alternatives on separate audio tracks at the same picture cue. Solo each music option in turn with dialogue and effects active and match perceived levels. Compare the first line, the dramatic turn and the exit against a pass with music muted. Pick the excerpt whose phrasing supports the turn and leaves speech intelligible. Save the source offset, trims, fades and volume automation in the editable checkpoint. Review the mixed passage through its tail. [Frame.io post-production workflow](https://workflow.frame.io/guide?ch=conform)
 
-## Build the mix
-
-On Linux, launch `qtractor` from the activated scratch shell with a running JACK-compatible audio service. Create a 48 kHz session in `progress/music/`. Import the cut-aligned dialogue guide, effects and chosen music on separate tracks. Mark the cue entrance, reveal and exit. Split or crossfade at phrase boundaries, automate music gain through dialogue and route music to its own bus. Save the editable .qtr session alongside its media. [Qtractor features and manual](https://qtractor.org/)
-
-On macOS, launch `audacity` from the activated scratch shell. Import the guide and cues into separate tracks, align the cue to the marked offset, shape transitions with clip fades and volume envelopes, and save the multitrack project under `progress/music/`. On Windows the initialized Kdenlive audio mixer supports track effects, gain and timeline playback against picture. [Audacity](https://www.audacityteam.org/) · [Kdenlive audio mixer](https://docs.kdenlive.org/en/user_interface/menu/view_menu/audio_mixer.html)
-
-Export a 48 kHz PCM music stem from the picture start, including leading silence and the agreed tail. Mute the guide during the stem export. Place the stem at the same timeline origin, restore production audio and play through the first sync point, the dialogue and the ending.
-
 Record title, artist, source URL, license evidence, credit line, source in/out, timeline in/out and the reason for the choice in the project cue sheet under progress/. Note any outstanding clearance before delivery.
