@@ -8,17 +8,13 @@ Cine3 gives agents an editable cinema post-production workspace from rushes to a
 
 ## Start a project
 
-Cine3 runs on Apple silicon Macs. Download and unpack the repository ZIP from GitHub. In Terminal, switch to a fresh media project directory and run the setup script from the unpacked copy. Homebrew’s installer may prompt for administrator access or Apple’s Command Line Tools on first use.
-
-```sh
-/bin/sh "/path/to/cine3/bin/setup.sh"
-```
-
-Setup installs Homebrew when needed, then installs or updates Blender LTS, GIMP, Kdenlive, Node.js, Git and the rest of the post-production toolchain. Rerun it from the media project to refresh the tools. If Node.js and Git are already available, the npm entry point runs the same setup.
+On an Apple silicon Mac with Node.js 22 or later, npm and Git available, open Terminal in a fresh media project directory and run
 
 ```sh
 npx --yes --allow-git=root "git+https://github.com/odinglyn0/cine3.git#main"
 ```
+
+This command installs Homebrew if needed, installs or updates the post-production tools, and initializes the current directory. Homebrew may prompt for administrator access or Apple’s Command Line Tools. Rerun the same command from the project directory to refresh it.
 
 Put your footage in `raws/`, open the project directory in Codex, Claude Code or another harness, and describe the cut, mix or finish you want. The finished render goes in `output/` and the editable project stays in `cinescratch/progress/`. [Project guide](docs/project-guide.md)
 
