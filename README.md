@@ -11,7 +11,7 @@ Cine3 gives agents an editable cinema post-production workspace from rushes to a
 On an Apple silicon Mac with Node.js 22 or later, npm and Git available, open Terminal in a fresh media project directory and run
 
 ```sh
-npx --yes --allow-git=root "git+https://github.com/odinglyn0/cine3.git#main"
+npx --yes --allow-git=root "git+https://github.com/usehoplite/cine3.git#main"
 ```
 
 This command installs Homebrew if needed, installs or updates the post-production tools, and initializes the current directory. Homebrew may prompt for administrator access or Apple’s Command Line Tools. Rerun the same command from the project directory to refresh it.
