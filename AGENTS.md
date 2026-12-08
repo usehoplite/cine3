@@ -15,7 +15,7 @@ Work from the brief. Agents can make editorial decisions, build effects, design 
 | VFX and compositing | Pull plates with handles from the cut. Use Blender tracking, masks, keying, 3D and compositor nodes or process EXR sequences with OpenImageIO. Return the shot to its timeline position and review edges, motion and continuity across both cuts. |
 | Colour | Choose the working space and display view for the intended finish. Match shots in sequence, shape the look and check the rendered picture. The colour and look skills provide editable Blender recipes when useful. |
 | Sound editorial and mix | From the activated scratch shell, transcribe dialogue with `whisper "../raws/take.wav" --model base --output_format srt --output_dir progress`. The first run downloads the selected model. Use ossia score for audio editing and mixing. Sync production sound to picture, edit dialogue, ambience, effects and music, then automate levels and crossfades in the editable session. See the [audio workflow](.agents/skills/music-supervision/SKILL.md). Audition transitions and print requested stems from a common start. Check channel order, sync and loudness against the delivery brief. |
-| QC and mastering | Conform proxies to originals, compare cut duration and transition frames, and watch and listen to the decoded master. Use MediaInfo, FFprobe, scopes and the delivery inspector for the requested format. Check credits, subtitles and audio layout when present. |
+| QC and mastering | Conform proxies to originals, compare cut duration and transition frames, and watch and listen to the decoded master. Use MediaInfo, FFprobe, scopes and the delivery inspector for the requested format. Check credits, caption playback and audio layout. |
 | Archive | Stage copies of the editable cut, audio session, referenced assets, fonts, LUTs, master and a short restore note. Record external media identifiers and checksums for anything stored separately. Reopen from the staged paths. BagIt can build and validate a checksum manifest over the staged package. |
 
 The activated shell exposes `cine3-post`, a Python interpreter with OpenTimelineIO, SoundFile, SciPy and BagIt. Use `cine3-post script.py` for a project script or the absolute `postPython` path in `.cine3/tools.json`. Blender’s `bpy` runs in the live session or its native executable.
@@ -159,6 +159,8 @@ If memory or swap grows across a proof, try `--compositor-device CPU` on both th
 ## Cine3 video delivery
 
 For theatrical exhibition, select a [2K or 4K Flat or Scope DCP preset](.agents/skills/export-cinema/SKILL.md#theatrical-render-presets). Render at the exact container dimensions and use the authoring and package verification workflow there.
+
+Embed selectable closed captions in each final video with dialogue or meaningful sound. Follow the user’s caption instructions or the destination’s required caption format when either calls for a different handoff.
 
 Use the [video delivery skill](.agents/skills/video-delivery/SKILL.md) when preparing a master or platform upload, or investigating a difference between screens. From `cinescratch/`, run `python .cine3/delivery_inspect.py progress/upload.mp4 --expect rec709` for a limited-range Rec.709 AVC or HEVC upload in MP4. Choose the expectation for the approved signal. Record the report, a decoded sample comparison and the viewing conditions alongside the checkpoint.
 

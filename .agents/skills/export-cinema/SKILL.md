@@ -30,7 +30,7 @@ ffmpeg -n -framerate 24 -start_number 1001 -i progress/theatrical/frame.%06d.tif
   -c:v ffv1 -level 3 -pix_fmt gbrp16le -color_range pc -c:a copy progress/theatrical.mkv
 ```
 
-**Create and review the composition.** Install DCP-o-matic 2.18 or later. Run this example from the activated scratch shell. It uses a preconformed, display-referred 4K Scope master and creates a fresh authoring project. Use the booked title and content type. The mix occupies a six-channel DCP carrier. Open the project and audition each output, including LFE and surrounds. For a stereo mix check that only L and R are active. Set the composition language, territory, accessibility assets, markers and reel boundaries required by the booking. For encrypted delivery, configure certificates, validity windows and KDMs for the booked servers.
+**Create and review the composition.** Install DCP-o-matic 2.18 or later. Run this example from the activated scratch shell. It uses a preconformed, display-referred 4K Scope master and creates a fresh authoring project. Use the booked title and content type. The mix occupies a six-channel DCP carrier. Open the project and audition each output, including LFE and surrounds. For a stereo mix check that only L and R are active. Import the approved closed-caption timed text for a captioned show and check its language, timing and track type in the CPL. Set the composition language, territory, accessibility assets, markers and reel boundaries required by the booking. For encrypted delivery, configure certificates, validity windows and KDMs for the booked servers.
 
 ```sh
 python .cine3/dcp_project.py 4k-scope progress/theatrical.mkv progress/scope-project \
