@@ -2,7 +2,7 @@
 import path from 'node:path'
 import { ensureMacTools } from '../lib/mac-tools.mjs'
 import { ensureArgyll } from '../lib/argyll.mjs'
-import { ensureBlender } from '../lib/blender.mjs'
+import { ensureBlender, verifyEevee } from '../lib/blender.mjs'
 import { ensureFFmpeg } from '../lib/ffmpeg.mjs'
 import { ensureMeasurement, ensureMediaInfo, ensurePost } from '../lib/measurement.mjs'
 import { ensureBlenderMcp } from '../lib/mcp-install.mjs'
@@ -21,6 +21,7 @@ try {
     process.env.CINE3_MEASUREMENT_DIR ? ensureMeasurement(tools) : mac.measurement,
     ensureArgyll(tools),
   ])
+  await verifyEevee(blender.blender)
   const [ocio, mcp, mediaInfo] = await Promise.all([
     ensureProjectOCIO(scratch, blender.blender), ensureBlenderMcp(mac.measurement.python), ensureMediaInfo(tools),
   ])
