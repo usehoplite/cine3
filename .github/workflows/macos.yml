@@ -34,6 +34,7 @@ jobs:
           npm install --global --prefix "$RUNNER_TEMP/cli" "$RUNNER_TEMP/$(jq -r '.[0].filename' "$RUNNER_TEMP/pack.json")"
           echo "$RUNNER_TEMP/cli/bin" >> "$GITHUB_PATH"
       - name: Initialize a media project
+        id: initialize
         run: |
           mkdir "$RUNNER_TEMP/Cine3 project"
           cd "$RUNNER_TEMP/Cine3 project"
@@ -45,28 +46,35 @@ jobs:
           done
       - name: Exercise the installed helpers
         run: |
+          cd "$RUNNER_TEMP/Cine3 project/cinescratch"
+          . ./.cine3/activate
+          failed=0
+          for scenario in workstation camera_metadata measurement argyll mediainfo delivery_inspect color_input_check render_workflow; do
+            echo "::group::$scenario"
+            python "$GITHUB_WORKSPACE/test/e2e/$scenario.py" || failed=1
+            echo "::endgroup::"
+          done
+          exit "$failed"
+      - name: Author a theatrical project
+        if: ${{ !cancelled() && steps.initialize.outcome == 'success' }}
+        run: |
           brew install --cask dcp-o-matic
           cd "$RUNNER_TEMP/Cine3 project/cinescratch"
           . ./.cine3/activate
-          python "$GITHUB_WORKSPACE/test/e2e/workstation.py"
-          python "$GITHUB_WORKSPACE/test/e2e/camera_metadata.py"
-          python "$GITHUB_WORKSPACE/test/e2e/measurement.py"
-          python "$GITHUB_WORKSPACE/test/e2e/argyll.py"
-          python "$GITHUB_WORKSPACE/test/e2e/mediainfo.py"
-          python "$GITHUB_WORKSPACE/test/e2e/delivery_inspect.py"
           python "$GITHUB_WORKSPACE/test/e2e/dcp_project.py"
-          python "$GITHUB_WORKSPACE/test/e2e/color_input_check.py"
-          python "$GITHUB_WORKSPACE/test/e2e/render_workflow.py"
       - name: Track a moving subject
+        if: ${{ !cancelled() && steps.initialize.outcome == 'success' }}
         run: |
           cd "$RUNNER_TEMP/Cine3 project/cinescratch"
           . ./.cine3/activate
           .cine3/tools/openroto/environments/cine3-openroto/bin/python "$GITHUB_WORKSPACE/test/e2e/openroto.py" "$(command -v cine3-openroto)"
       - name: Open and recover a Blender session
+        if: ${{ !cancelled() && steps.initialize.outcome == 'success' }}
         run: |
           cd "$RUNNER_TEMP/Cine3 project"
           python3 "$GITHUB_WORKSPACE/test/e2e/mcp_session.py"
       - name: Refresh and upgrade projects
+        if: ${{ !cancelled() && steps.initialize.outcome == 'success' }}
         run: python3 test/e2e/project_upgrade.py
 
   verify-target:
