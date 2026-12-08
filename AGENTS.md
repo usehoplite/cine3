@@ -44,13 +44,27 @@ Run assembly scripts from scratch through the native Blender CLI or use the abso
 
 ## Cine3 object removal, rotoscoping and tracking
 
-Use the project’s Blender for tracking. Use GIMP for clean plates and Kdenlive for rotoscoping. The initializer records both executable paths in `.cine3/tools.json`. Keep the plate’s resolution, first frame and frame rate consistent across tools. Save editable shot files and their referenced patches or mattes together in `progress/`.
+Use the project’s Blender for tracking. Use GIMP for clean plates. For a simple roto, use OpenRoto when prompting and correcting the track looks faster than keyframing an outline in Kdenlive. The initializer records the executable paths in `.cine3/tools.json`. Keep the plate’s resolution, first frame and frame rate consistent across tools. Save editable shot files and their referenced patches or mattes together in `progress/`.
 
 ### Remove an object with GIMP
 
 For a sign, wire or blemish against a stable surface, pull a full-resolution reference frame where the background is clear. Open it in GIMP and add a transparent repair layer. Enable **Sample merged** in Clone, sample nearby intact texture and paint across the object, matching lines and perspective. Use Heal to blend uneven seams. Save the layered XCF, then hide the source layer and export the repair at the original canvas size with alpha and the plate’s colour profile. [GIMP downloads](https://www.gimp.org/downloads/) · [Clone](https://docs.gimp.org/3.0/en/gimp-tool-clone.html) · [Heal](https://docs.gimp.org/3.0/en/gimp-tool-heal.html)
 
 Composite the patch over the shot in Blender. A locked camera can use the patch in place. For a moving camera, pin it to the background plane using the tracking workflow below. If someone passes in front of the repair, use their roto matte to restore them above it. Play the crossing and check for slipping texture, a visible seam or frozen grain.
+
+### Track a subject matte with OpenRoto
+
+Try a short passage with a distinct subject, including its hardest pose or crossing. Export the plate into a fresh scratch directory as consecutive PNGs starting at `00000000.png`. For example, from the activated shell, given a trimmed plate with its handles:
+
+```sh
+mkdir -p progress/shot-plate
+ffmpeg -i progress/shot-trim.mov -map 0:v:0 -fps_mode passthrough -start_number 0 progress/shot-plate/%08d.png
+cine3-openroto progress/shot-plate progress/shot-matte-v1 --include 0 0.52 0.41
+```
+
+Pick a point inside the subject. The arguments are the zero-based plate frame and fractional x and y measured from the top left. OpenRoto downloads the Fast model on first use and tracks on CPU on Mac. Load `mask_00000000.png` and its sequence as non-colour data in Blender. Use its grayscale value as the matte, and align frame zero with the first plate frame.
+
+Play the composite at delivery size. If the edge slips, add an `--include` point on the difficult frame and an `--exclude` point on nearby background if needed, then rerun into a new matte directory. Keep the chosen prompts with the shot so the matte can be regenerated. Use manual roto for sections where occlusion, blur or fine detail costs more to correct than to keyframe.
 
 ### Rotoscope a subject with Kdenlive
 
