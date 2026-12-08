@@ -1,6 +1,7 @@
 brew "git"
 brew "node@24"
 brew "ffmpeg"
+brew "openai-whisper"
 brew "media-info"
 brew "argyll-cms"
 brew "graphviz"
