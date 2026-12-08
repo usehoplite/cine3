@@ -61,6 +61,16 @@ Match the project profile to the plate and add the **Rotoscoping** effect to the
 - **Mocha-style screen or sign replacement.** In the Movie Clip Editor, track well-spaced features on the same rigid surface. Keep at least four common point tracks across each adjacent frame pair. Select the tracks, choose **Create Plane Track** and align the four plane corners to the insert on the reference frame. For a full-canvas repair made on that frame, align the plane corners to the reference image bounds. In the compositor, pass the insert through **Plane Track Deform**, select the clip and plane track, and composite over the plate. Play a grid through the track to spot corner drift. [Blender plane tracking](https://docs.blender.org/manual/en/4.5/movie_clip/tracking/clip/editing/track.html#create-plane-track)
 - **3D camera matchmove.** For a translating camera, track stationary scene features across foreground and background. Pick two solve keyframes with visible parallax and at least eight tracks common to both. Run **Solve Camera Motion**, inspect reprojection error and repair drifting tracks. Set the floor, origin and scale, then use **Setup Tracking Scene** and place a test object on a recognisable point. Play the solve through the shot and check that the object stays planted. Save the solved camera and tracks in a numbered `.blend`. [Blender camera solving](https://docs.blender.org/manual/en/4.5/movie_clip/tracking/clip/editing/track.html#solve-solution)
 
+## Cine3 palette and colour operations
+
+Use `colordx` in the activated scratch shell to choose a palette for the brief and to perform colour operations on swatches. Start with a colour sampled from a reference frame viewed in sRGB, or pass a tagged CSS colour such as `color(display-p3 ...)` for a P3 swatch. Use the actual sample in place of the examples below.
+
+- Explore nearby accent colours with `colordx harmonies '#ad7257' analogous --space oklch`. Choose accents that suit the subject and lighting.
+- Build a five-step palette between shadow and highlight references with `colordx palette '#283946' 5 '#e6c59c'`.
+- Convert a swatch with `colordx convert '#ad7257' --to oklch --json`, or mix two swatches with `colordx mix '#283946' '#e6c59c' --in oklab`.
+
+Use the chosen swatches as visual targets in the editable grade. Compare the rendered shot with those targets under the intended display view.
+
 ## Cine3 grading judgement
 
 The first consideration on every grade is what the viewer should see or feel as the shot plays in the cut. That takes precedence over every Cine3 grading recipe, suggested setting and scope target. A bold treatment can earn its place just as readily as the photographed light. When a choice is close, it helps to watch the moment on a balanced baseline and on the proposed grade under the same display view. Which one carries the brief?
