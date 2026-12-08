@@ -143,6 +143,7 @@ If Claude Code cannot find a requested look by name, open its linked skill file 
 
 - [artificial-look](.agents/skills/artificial-look/SKILL.md)
 - [colour](.agents/skills/colour/SKILL.md)
+- [music-supervision](.agents/skills/music-supervision/SKILL.md) for spotting, sourcing and auditioning music against picture
 - [export-twitter](.agents/skills/export-twitter/SKILL.md)
 - [export-youtube](.agents/skills/export-youtube/SKILL.md)
 - [export-instagram](.agents/skills/export-instagram/SKILL.md)

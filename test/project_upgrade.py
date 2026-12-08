@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 SKILLS = {
-    "artificial-look", "colour", "video-delivery", "you-can-see-everything-look",
+    "artificial-look", "music-supervision", "colour", "video-delivery", "you-can-see-everything-look",
     "export-twitter", "export-youtube", "export-instagram", "export-facebook",
     "export-reddit", "export-web", "export-cinema",
 }

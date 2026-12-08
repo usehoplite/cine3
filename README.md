@@ -20,6 +20,10 @@ Agents can start, inspect and stop the project’s Blender session with `cine3-m
 
 For delivery to phones, TVs and streaming platforms, Cine3 provides MediaInfo, ArgyllCMS display tools and a colour inspector that compares the container tags with the encoded video. [Video delivery handbook](.agents/skills/video-delivery/SKILL.md)
 
+For music, agents can search YouTube, extract audio, measure beats and audition cues against dialogue. [Music supervision](.agents/skills/music-supervision/SKILL.md)
+
 ## License
 
 Cine3 is licensed under the [MIT License](LICENSE).
+
+Third-party workstation tools and their maintainers are credited in [Acknowledgments](ACKNOWLEDGMENTS.md). Each initialized workspace includes a copy in `cinescratch/.cine3/`.
