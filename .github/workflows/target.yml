@@ -1,0 +1,49 @@
+name: Verify target branch checks
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_call:
+
+concurrency:
+  group: verify-target-${{ github.event_name }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+
+jobs:
+  verify:
+    name: Verify macOS results for this pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_REPO_ID: ${{ github.event.pull_request.head.repo.id }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Read the policy and workstation job results
+        shell: bash
+        run: |
+          endpoint="repos/$GH_REPO/actions/workflows/macos.yml/runs?event=pull_request&head_sha=$HEAD_SHA"
+          while true; do
+            run=$(gh api "$endpoint" | jq -r --argjson pr "$PR_NUMBER" --argjson repo "$HEAD_REPO_ID" --arg ref "$HEAD_REF" '
+              [.workflow_runs[] | select(any(.pull_requests[]; .number == $pr) or
+                (.pull_requests == [] and .head_repository.id == $repo and .head_branch == $ref))] | max_by(.id) | .id // empty')
+            if [[ -n "$run" ]]; then
+              jobs=$(gh api "repos/$GH_REPO/actions/runs/$run/jobs?filter=latest")
+              states=$(jq -c '[.jobs[] | select(.name == "Unit test policy" or .name == "Apple silicon workstation") | .conclusion]' <<< "$jobs")
+              if jq -e 'any(.[]; . != null and . != "success")' <<< "$states" >/dev/null; then
+                echo "A required job failed in run $run: $states"
+                exit 1
+              fi
+              if [[ "$states" == '["success","success"]' ]]; then
+                echo "Verified both required checks for $HEAD_SHA in run $run"
+                exit 0
+              fi
+            fi
+            sleep 30
+          done

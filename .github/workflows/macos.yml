@@ -68,3 +68,10 @@ jobs:
           python3 "$GITHUB_WORKSPACE/test/e2e/mcp_session.py"
       - name: Refresh and upgrade projects
         run: python3 test/e2e/project_upgrade.py
+
+  verify-target:
+    if: github.event_name == 'pull_request'
+    needs: [policy, workstation]
+    permissions:
+      actions: read
+    uses: ./.github/workflows/target.yml

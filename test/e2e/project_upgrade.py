@@ -101,7 +101,7 @@ def exercise_upgrade(project):
     scratch = project / "cinescratch"
     retired = {"Natron": sys.executable, "NatronRenderer": sys.executable}
     write(project, ".cine3/natron.json", json.dumps(retired))
-    write(project, ".cine3/tools.json", json.dumps(retired))
+    write(project, ".cine3/tools.json", json.dumps({"blender": sys.executable, **retired}))
     write(project, ".cine3/natron-env.json", "{}")
     wrapper = "NatronRenderer.cmd" if os.name == "nt" else "NatronRenderer"
     write(project, f".cine3/bin/{wrapper}", "old launcher")

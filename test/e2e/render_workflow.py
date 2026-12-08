@@ -7,7 +7,7 @@ import tempfile
 from fractions import Fraction
 from pathlib import Path
 
-from render_chunks import exercise_chunks
+from chunk_scenarios import exercise_chunks
 
 
 def run_render(tools, env, *args, success=True):
