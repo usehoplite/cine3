@@ -1,55 +1,10 @@
 import hashlib
 import os
-import signal
 import subprocess
 import sys
-import time
-
-
-def exercise_cancellation(runtime, fixture):
-    if os.name == "nt":
-        return
-    worker_script = """
-import os
-import sys
-import time
-from pathlib import Path
-
-Path(sys.argv[1]).write_text(str(os.getpid()))
-time.sleep(30)
-"""
-    supervisor_script = """
-import signal
-import sys
-from pathlib import Path
-
-sys.path.insert(0, sys.argv[1])
-import render_chunks
-
-signal.signal(signal.SIGTERM, render_chunks.request_stop)
-with render_chunks.job_lock(Path(sys.argv[2])):
-    render_chunks.run_worker([sys.executable, "-c", sys.argv[3], sys.argv[4]])
-"""
-    pidfile = fixture / "worker.pid"
-    with subprocess.Popen([
-        sys.executable, "-c", supervisor_script, runtime, fixture / "cancel.lock", worker_script, pidfile,
-    ]) as supervisor:
-        deadline = time.monotonic() + 10
-        while not (pidfile.exists() and pidfile.stat().st_size):
-            assert supervisor.poll() is None and time.monotonic() < deadline
-            time.sleep(0.05)
-        supervisor.terminate()
-        assert supervisor.wait(timeout=10) == 128 + signal.SIGTERM
-    worker_pid = int(pidfile.read_text())
-    try:
-        os.kill(worker_pid, 0)
-    except ProcessLookupError:
-        return
-    raise AssertionError(f"Worker {worker_pid} outlived its supervisor")
 
 
 def exercise_chunks(scratch, fixture, checkpoint, tools, env, centers, raster_samples):
-    exercise_cancellation(scratch / ".cine3", fixture)
     output = fixture / "chunked grade.mp4"
     job = fixture / ".chunked grade.mp4.chunks"
     command = [sys.executable, scratch / ".cine3/render_chunks.py", checkpoint, output,

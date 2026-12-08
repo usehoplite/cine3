@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "lib/camera_metadata.py"
+SCRIPT = Path.cwd() / ".cine3/camera_metadata.py"
 
 
 def box(kind, data):

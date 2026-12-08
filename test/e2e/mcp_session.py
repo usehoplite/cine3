@@ -14,22 +14,6 @@ def cli(scratch, *args):
     return result.stdout
 
 
-def initialize_peer(scratch, peer, server):
-    project_module = (Path(__file__).resolve().parents[1] / "lib/project.mjs").as_uri()
-    native = (scratch / ".cine3/tools.json").read_text(encoding="utf-8")
-    settings = json.loads((scratch / ".cine3/mcp/settings.json").read_text(encoding="utf-8"))
-    settings["python"] = server["command"]
-    ocio = json.loads((scratch / ".cine3/blender-env.json").read_text(encoding="utf-8"))["OCIO"]
-    setup = (
-        "const { prepareProject, initializeProject } = await import(process.argv[1]); "
-        "const scratch = await prepareProject(process.cwd()); "
-        "await initializeProject(scratch, JSON.parse(process.argv[2]), process.argv[3], JSON.parse(process.argv[4]))"
-    )
-    subprocess.run(["node", "--input-type=module", "-e", setup, project_module, native, ocio, json.dumps(settings)],
-                   cwd=peer, check=True)
-    return peer / "cinescratch"
-
-
 async def run_client(scratch, peer, server):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
@@ -128,7 +112,8 @@ if __name__ == "__main__":
     server = json.loads((root / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["cine3_blender"]
     if sys.argv[1:] == ["--client"]:
         with TemporaryDirectory(prefix="cine3 peer ") as directory:
-            peer = initialize_peer(scratch, Path(directory), server)
+            subprocess.run(["cine3-init"], cwd=directory, check=True)
+            peer = Path(directory) / "cinescratch"
             asyncio.run(run_client(scratch, peer, server))
     else:
         subprocess.run([server["command"], "-I", str(Path(__file__).resolve()), "--client"], check=True, timeout=600)
