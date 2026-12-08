@@ -17,6 +17,8 @@
     "bin",
     "lib",
     "AGENTS.md",
+    "ACKNOWLEDGMENTS.md",
+    ".agents/skills/music-supervision",
     ".agents/skills/artificial-look",
     ".agents/skills/colour",
     ".agents/skills/video-delivery",

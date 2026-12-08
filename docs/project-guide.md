@@ -2,7 +2,9 @@
 
 Start with the requested work and pick the tools that fit. The installed agent guide includes a two-shot assembly in Blender and guidance for each bay. [Post-production bays](../AGENTS.md#cine3-post-production)
 
-Run `cine3-post script.py` from the activated scratch shell for editorial interchange, audio DSP or archival packaging. Set `CINE3_POST_DIR` to reuse an interpreter with all four libraries. [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/) · [SoundFile](https://github.com/bastibe/python-soundfile) · [SciPy signal](https://docs.scipy.org/doc/scipy/reference/signal.html) · [BagIt](https://github.com/LibraryOfCongress/bagit-python)
+Use ossia score for audio editing and mixing against picture. [Sound editing workflow](../.agents/skills/music-supervision/SKILL.md)
+
+Run `cine3-post script.py` from the activated scratch shell for editorial interchange, audio DSP or archival packaging. Set `CINE3_POST_DIR` to reuse an interpreter with the post libraries including librosa, yt-dlp and its matching yt-dlp-ejs. [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/) · [SoundFile](https://github.com/bastibe/python-soundfile) · [SciPy signal](https://docs.scipy.org/doc/scipy/reference/signal.html) · [BagIt](https://github.com/LibraryOfCongress/bagit-python)
 
 The grading judgement field guide follows the picture from camera interpretation through the cut to the decoded delivery. Its companion works through seven grading decisions, including how to interpret “warm it up”, find where a highlight loses detail and preserve a performance through a late recut. [Read the field guide](../.agents/skills/colour/references/grading-judgement.md) · [Explore the worked cases](../.agents/skills/colour/references/grading-casebook.md)
 
@@ -156,7 +158,7 @@ Start with `colour` for camera balance and skin, then use a look skill when the 
 
 ## Tool installation
 
-Run the setup script on each Apple silicon Mac. It checks the hardware before writing project files, installs native Homebrew if needed, and refreshes the packages listed in the Brewfile. Homebrew manages Node.js 24, Git, Blender LTS, GIMP, Kdenlive, FFmpeg (including FFprobe and FFplay), MediaInfo, ArgyllCMS, Graphviz, OpenImageIO and uv. [Setup instructions](../README.md#start-a-project) · [Package list](../lib/Brewfile)
+Run the setup script on each Apple silicon Mac. It checks the hardware before writing project files, installs native Homebrew if needed, and refreshes the packages listed in the Brewfile. Homebrew manages Node.js 24, Git, Blender LTS, GIMP, Kdenlive, ossia score, FFmpeg (including FFprobe and FFplay), MediaInfo, ArgyllCMS, Graphviz, OpenImageIO and uv. [Setup instructions](../README.md#start-a-project) · [Package list](../lib/Brewfile)
 
 uv installs the current Python 3.13 patch and upgrades the project’s NumPy, OpenImageIO, OpenTimelineIO, SciPy, SoundFile and BagIt packages. Cine3 uses the latest compatible MCP for Blender 2.x release from 2.5 onward and locates the matching add-on in that installation. [MCP for Blender](https://pypi.org/project/mcp-for-blender/)
 

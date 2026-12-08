@@ -14,7 +14,7 @@ Work from the brief. Agents can make editorial decisions, build effects, design 
 | Editorial | Build an editable multitrack timeline in Blender’s Video Sequencer. Select takes, trim, reorder, ripple, overlap dialogue across cuts, add titles and audition alternate scenes. Save the chosen cut as a numbered blend. OpenTimelineIO can read and write clips, source ranges, tracks, transitions and markers for editorial exchange. Record the timeline rate and verify edit points after interchange. |
 | VFX and compositing | Pull plates with handles from the cut. Use Blender tracking, masks, keying, 3D and compositor nodes or process EXR sequences with OpenImageIO. Return the shot to its timeline position and review edges, motion and continuity across both cuts. |
 | Colour | Choose the working space and display view for the intended finish. Match shots in sequence, shape the look and check the rendered picture. The colour and look skills provide editable Blender recipes when useful. |
-| Sound editorial and mix | Sync production recordings against a slate or waveform. Build dialogue, ambience, effects and music tracks. Use sequencer gain automation, FFmpeg filters, or read PCM in blocks with SoundFile and process it with SciPy. Audition transitions and print requested stems from a common start. Check channel order, sync and loudness against the delivery brief. |
+| Sound editorial and mix | Use ossia score for audio editing and mixing. Sync production sound to picture, edit dialogue, ambience, effects and music, then automate levels and crossfades in the editable session. See the [audio workflow](.agents/skills/music-supervision/SKILL.md). Audition transitions and print requested stems from a common start. Check channel order, sync and loudness against the delivery brief. |
 | QC and mastering | Conform proxies to originals, compare cut duration and transition frames, and watch and listen to the decoded master. Use MediaInfo, FFprobe, scopes and the delivery inspector for the requested format. Check credits, subtitles and audio layout when present. |
 | Archive | Stage copies of the editable cut, audio session, referenced assets, fonts, LUTs, master and a short restore note. Record external media identifiers and checksums for anything stored separately. Reopen from the staged paths. BagIt can build and validate a checksum manifest over the staged package. |
 
@@ -143,6 +143,7 @@ If Claude Code cannot find a requested look by name, open its linked skill file 
 
 - [artificial-look](.agents/skills/artificial-look/SKILL.md)
 - [colour](.agents/skills/colour/SKILL.md)
+- [music-supervision](.agents/skills/music-supervision/SKILL.md) for spotting, sourcing and auditioning music against picture
 - [export-twitter](.agents/skills/export-twitter/SKILL.md)
 - [export-youtube](.agents/skills/export-youtube/SKILL.md)
 - [export-instagram](.agents/skills/export-instagram/SKILL.md)
