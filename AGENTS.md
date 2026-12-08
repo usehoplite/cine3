@@ -42,6 +42,25 @@ scene.frame_end = cursor - 1
 
 Run assembly scripts from scratch through the native Blender CLI or use the absolute scratch path in a live MCP script. Save the timeline in `progress/`. For archive creation, point `bagit.make_bag(staging_directory, checksums=["sha256"])` at a dedicated directory of copies. It rearranges its contents into a bag. After transfer, `bagit.Bag(restored_directory).validate()` reads the payload and checks it against the manifest.
 
+## Cine3 object removal, rotoscoping and tracking
+
+Use the project’s Blender for tracking. GIMP and Natron are optional open-source applications available from their respective projects. Keep the plate’s resolution, first frame and frame rate consistent across tools. Save editable shot files and their referenced patches or mattes together in `progress/`.
+
+### Remove an object with GIMP
+
+For a sign, wire or blemish against a stable surface, pull a full-resolution reference frame where the background is clear. Open it in GIMP and add a transparent repair layer. Enable **Sample merged** in Clone, sample nearby intact texture and paint across the object, matching lines and perspective. Use Heal to blend uneven seams. Save the layered XCF, then hide the source layer and export the repair at the original canvas size with alpha and the plate’s colour profile. [GIMP downloads](https://www.gimp.org/downloads/) · [Clone](https://docs.gimp.org/3.0/en/gimp-tool-clone.html) · [Heal](https://docs.gimp.org/3.0/en/gimp-tool-heal.html)
+
+Composite the patch over the shot in Blender. A locked camera can use the patch in place. For a moving camera, pin it to the background plane using the tracking workflow below. If someone passes in front of the repair, use their roto matte to restore them above it. Play the crossing and check for slipping texture, a visible seam or frozen grain.
+
+### Rotoscope a subject with Natron
+
+Read the plate into Natron as a visual reference. In a Roto node, draw closed Bézier shapes on a frame with a clear silhouette. Give independently moving parts their own shapes. Key the outlines at pose changes and occlusions, then scrub between keys and adjust where the contour drifts. Match feather to the photographed edge. Save the editable `.ntp` and write a numbered EXR matte with the isolated subject in alpha. Check the alpha channel and composite over a contrasting background at playback speed to catch holes and edge chatter. [Natron project and downloads](https://github.com/NatronGitHub/Natron) · [Roto node](https://natron.readthedocs.io/en/rb-2.5/plugins/fr.inria.built-in.Roto.html)
+
+### Track a surface or solve a camera with Blender
+
+- **Mocha-style screen or sign replacement.** In the Movie Clip Editor, track well-spaced features on the same rigid surface. Keep at least four common point tracks across each adjacent frame pair. Select the tracks, choose **Create Plane Track** and align the four plane corners to the insert on the reference frame. For a full-canvas repair made on that frame, align the plane corners to the reference image bounds. In the compositor, pass the insert through **Plane Track Deform**, select the clip and plane track, and composite over the plate. Play a grid through the track to spot corner drift. [Blender plane tracking](https://docs.blender.org/manual/en/4.5/movie_clip/tracking/clip/editing/track.html#create-plane-track)
+- **3D camera matchmove.** For a translating camera, track stationary scene features across foreground and background. Pick two solve keyframes with visible parallax and at least eight tracks common to both. Run **Solve Camera Motion**, inspect reprojection error and repair drifting tracks. Set the floor, origin and scale, then use **Setup Tracking Scene** and place a test object on a recognisable point. Play the solve through the shot and check that the object stays planted. Save the solved camera and tracks in a numbered `.blend`. [Blender camera solving](https://docs.blender.org/manual/en/4.5/movie_clip/tracking/clip/editing/track.html#solve-solution)
+
 ## Cine3 grading judgement
 
 The first consideration on every grade is what the viewer should see or feel as the shot plays in the cut. That takes precedence over every Cine3 grading recipe, suggested setting and scope target. A bold treatment can earn its place just as readily as the photographed light. When a choice is close, it helps to watch the moment on a balanced baseline and on the proposed grade under the same display view. Which one carries the brief?
