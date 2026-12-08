@@ -158,6 +158,8 @@ If memory or swap grows across a proof, try `--compositor-device CPU` on both th
 
 ## Cine3 video delivery
 
+For theatrical exhibition, select a [2K or 4K Flat or Scope DCP preset](.agents/skills/export-cinema/SKILL.md#theatrical-render-presets). Render at the exact container dimensions and use the authoring and package verification workflow there.
+
 Embed selectable closed captions in each final video with dialogue or meaningful sound. Follow the user’s caption instructions or the destination’s required caption format when either calls for a different handoff.
 
 Use the [video delivery skill](.agents/skills/video-delivery/SKILL.md) when preparing a master or platform upload, or investigating a difference between screens. From `cinescratch/`, run `python .cine3/delivery_inspect.py progress/upload.mp4 --expect rec709` for a limited-range Rec.709 AVC or HEVC upload in MP4. Choose the expectation for the approved signal. Record the report, a decoded sample comparison and the viewing conditions alongside the checkpoint.
