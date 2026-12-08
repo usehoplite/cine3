@@ -61,6 +61,17 @@ Match the project profile to the plate and add the **Rotoscoping** effect to the
 - **Mocha-style screen or sign replacement.** In the Movie Clip Editor, track well-spaced features on the same rigid surface. Keep at least four common point tracks across each adjacent frame pair. Select the tracks, choose **Create Plane Track** and align the four plane corners to the insert on the reference frame. For a full-canvas repair made on that frame, align the plane corners to the reference image bounds. In the compositor, pass the insert through **Plane Track Deform**, select the clip and plane track, and composite over the plate. Play a grid through the track to spot corner drift. [Blender plane tracking](https://docs.blender.org/manual/en/4.5/movie_clip/tracking/clip/editing/track.html#create-plane-track)
 - **3D camera matchmove.** For a translating camera, track stationary scene features across foreground and background. Pick two solve keyframes with visible parallax and at least eight tracks common to both. Run **Solve Camera Motion**, inspect reprojection error and repair drifting tracks. Set the floor, origin and scale, then use **Setup Tracking Scene** and place a test object on a recognisable point. Play the solve through the shot and check that the object stays planted. Save the solved camera and tracks in a numbered `.blend`. [Blender camera solving](https://docs.blender.org/manual/en/4.5/movie_clip/tracking/clip/editing/track.html#solve-solution)
 
+## Cine3 image upscaling
+
+Use Upscayl when the brief calls for enlarging a still or a plate. From the activated scratch shell, run the bundled CLI with the model directory beside its bin directory. For a fourfold enlargement of a still:
+
+```sh
+models="$(dirname "$(command -v upscayl-bin)")/../models"
+upscayl-bin -i "../raws/still.png" -o "progress/still-4x.png" -m "$models" -n upscayl-standard-4x -f png
+```
+
+Inspect fine detail, faces and lettering at delivery size before using the result. For a sequence, preview consecutive frames to check for flicker before processing the full plate.
+
 ## Cine3 palette and colour operations
 
 Use `colordx` in the activated scratch shell to choose a palette for the brief and to perform colour operations on swatches. Start with a colour sampled from a reference frame viewed in sRGB, or pass a tagged CSS colour such as `color(display-p3 ...)` for a P3 swatch. Use the actual sample in place of the examples below.
