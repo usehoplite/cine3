@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cine3-openroto"
+version = "0.1.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "openroto[inference] @ git+https://github.com/Operation-Flut/openRoto.git@c6359975261ad00a21fa79d3bb85db750bca8ac5",
+]
+
+[project.scripts]
+cine3-openroto = "cine3_openroto:main"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+only-include = ["cine3_openroto.py"]

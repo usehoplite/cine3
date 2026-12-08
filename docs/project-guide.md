@@ -165,6 +165,8 @@ Run the setup script on each Apple silicon Mac. It checks the hardware before wr
 
 uv installs the current Python 3.13 patch and upgrades the project’s NumPy, OpenImageIO, OpenTimelineIO, SciPy, SoundFile and BagIt packages. Cine3 uses the latest compatible MCP for Blender 2.x release from 2.5 onward and locates the matching add-on in that installation. [MCP for Blender](https://pypi.org/project/mcp-for-blender/)
 
+Setup installs OpenRoto’s Python tracker in an isolated project environment. The activated shell exposes `cine3-openroto`. The first track downloads the SAM 2.1 Tiny weights. [Subject matte workflow](../AGENTS.md#track-a-subject-matte-with-openroto)
+
 When moving a shot, copy the media and editable checkpoints with their relative layout intact. Run setup in the destination project so its executable paths, shell activation and Blender connection use that Mac’s installations. Find the resulting inventory in `cinescratch/.cine3/tools.json`.
 
 To select a specific external installation, set `CINE3_BLENDER_DIR`, `CINE3_FFMPEG_DIR`, `CINE3_MEASUREMENT_DIR`, `CINE3_POST_DIR`, `CINE3_MEDIAINFO_DIR` or `CINE3_ARGYLL_DIR` before setup. Manage the versions in those directories yourself.

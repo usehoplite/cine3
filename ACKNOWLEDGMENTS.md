@@ -4,7 +4,7 @@ Cine3 thanks the following projects and contributors. The initializer installs o
 
 | Workstation component | Projects |
 | --- | --- |
-| Picture editing, compositing and image work | [Blender](https://www.blender.org/), [Kdenlive and KDE](https://kdenlive.org/), [GIMP](https://www.gimp.org/), [Upscayl and its contributors](https://github.com/upscayl/upscayl) |
+| Picture editing, compositing and image work | [Blender](https://www.blender.org/), [OpenRoto](https://github.com/Operation-Flut/openRoto), [SAM 2 by Meta](https://github.com/facebookresearch/sam2), [Kdenlive and KDE](https://kdenlive.org/), [GIMP](https://www.gimp.org/), [Upscayl and its contributors](https://github.com/upscayl/upscayl) |
 | Agent control | [MCP for Blender, including its server and add-on](https://pypi.org/project/mcp-for-blender/) |
 | Media conversion, probing and playback | [FFmpeg, FFprobe and FFplay](https://ffmpeg.org/), [MediaInfo by MediaArea](https://mediaarea.net/MediaInfo) |
 | Managed FFmpeg builds | [Martin Riedl](https://ffmpeg.martin-riedl.de/) |
