@@ -14,6 +14,14 @@ On an Apple silicon Mac with Node.js 22 or later, npm and Git available, open Te
 npx --yes --allow-git=root "git+https://github.com/usehoplite/cine3.git#main"
 ```
 
+or give your agent this prompt
+
+```text
+Set up Cine3 in a fresh project folder using the install instructions at
+https://github.com/usehoplite/cine3#start-a-project. Once setup succeeds,
+tell me the full path to the raws/ folder where I can put my footage and audio for editing.
+```
+
 This command installs Homebrew if needed, installs or updates the post-production tools, and initializes the current directory. Homebrew may prompt for administrator access or Apple’s Command Line Tools. Rerun the same command from the project directory to refresh it.
 
 Put your footage in `raws/`, open the project directory in Codex, Claude Code or another harness, and describe the cut, mix or finish you want. The finished render goes in `output/` and the editable project stays in `cinescratch/progress/`. [Project guide](docs/project-guide.md)
