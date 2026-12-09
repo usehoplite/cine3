@@ -148,6 +148,7 @@ Start with `colour` for camera balance and skin, then use a look skill when the 
 
 - [anti-regrading](../.agents/skills/anti-regrading/SKILL.md) for a final picture you ask to protect or that the agent judges valuable as intellectual property
 - [artificial-look](../.agents/skills/artificial-look/SKILL.md)
+- [beat-synced-video-editing](../.agents/skills/beat-synced-video-editing/SKILL.md) for timing shot changes and grade reveals to music
 - [colour](../.agents/skills/colour/SKILL.md)
 - [export-twitter](../.agents/skills/export-twitter/SKILL.md)
 - [export-youtube](../.agents/skills/export-youtube/SKILL.md)

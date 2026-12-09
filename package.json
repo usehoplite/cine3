@@ -19,6 +19,7 @@
     "AGENTS.md",
     "ACKNOWLEDGMENTS.md",
     ".agents/skills/anti-regrading",
+    ".agents/skills/beat-synced-video-editing",
     ".agents/skills/music-supervision",
     ".agents/skills/artificial-look",
     ".agents/skills/colour",
