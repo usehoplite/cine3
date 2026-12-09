@@ -1,6 +1,6 @@
 # Project guide
 
-Start with the requested work and pick the tools that fit. The installed agent guide includes a two-shot assembly in Blender and guidance for each bay. [Post-production bays](../AGENTS.md#cine3-post-production)
+Start with the requested work and pick the tools that fit. Prefer Wave for dialogue cutdowns, caption editing, animated titles and social reframes. Use Blender for camera colour, tracked composites and 3D scenes. Continue an existing cut in its editable project. [Worked examples for choosing an editor](../AGENTS.md#cine3-wave-mcp)
 
 Use ossia score for audio editing and mixing against picture. [Sound editing workflow](../.agents/skills/music-supervision/SKILL.md)
 
