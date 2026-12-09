@@ -86,6 +86,18 @@ upscayl-bin -i "../raws/still.png" -o "progress/still-4x.png" -m "$models" -n up
 
 Inspect fine detail, faces and lettering at delivery size before using the result. For a sequence, preview consecutive frames to check for flicker before processing the full plate.
 
+## Cine3 film simulation
+
+Use Fotufilm for film-stock simulation. Start from a balanced shot, set the correct input encoding, and choose the stock and print or scan settings for the brief. Compare a short passage with the untreated picture at delivery size. Check skin, highlight separation and grain in motion. Keep the settings with the editable cut and avoid applying a second film curve or grain pass to the returned shot.
+
+Launch the installed editor with `fotufilm` from the activated scratch shell. For scripted edits, set `FOTUFILM_DRIVER_DIR` to a fresh absolute directory under `progress/` when launching it. Append one JSON object per line to its `commands` file. Use `open` with a list of absolute source paths, `stock` with the chosen stock ID, and `exportVideo` with an absolute scratch output path. Read the results in `log`, verify the decoded export and retain the commands to reproduce the look. [Fotufilm driver commands](https://github.com/DhaliwalX/fotufilm-engine/blob/v1.18/flutter/lib/debug/driver.dart) · [Video commands](https://github.com/DhaliwalX/fotufilm-engine/blob/v1.18/flutter/lib/debug/video_driver.dart)
+
+## Cine3 on-screen text
+
+For every text task, including titles, captions, lower thirds and credits, use the project’s `fontpool` MCP server. Search with `list_fonts` using the video’s mood, period and text role, then inspect candidates with `font_properties`. Honor a requested family. Choose a weight and character set that cover the actual copy and stay legible over the footage at delivery size.
+
+Use `install_font` with absolute `targetDir` and `cssPath` paths under `cinescratch/progress/fonts/`. Load the downloaded face in the edit. For a native editor that needs a desktop font, run `woff2_decompress path/to/face.woff2` in the activated shell and load the resulting sibling `.ttf`. Preview the actual text on a representative frame and keep the font asset with the editable project.
+
 ## Cine3 palette and colour operations
 
 Use `colordx` in the activated scratch shell to choose a palette for the brief and to perform colour operations on swatches. Start with a colour sampled from a reference frame viewed in sRGB, or pass a tagged CSS colour such as `color(display-p3 ...)` for a P3 swatch. Use the actual sample in place of the examples below.

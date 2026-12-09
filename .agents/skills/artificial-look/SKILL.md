@@ -1,7 +1,7 @@
 ---
 name: artificial-look
 description: >-
-  Post-only approximation of the look of Artificial (2026, dir. Luca Guadagnino, DP Malik Hassan Sayeed) built entirely from Blender compositor nodes, on digital footage (typically Sony FX3/FX6 S-Log3) not shot for it. Use whenever the user wants warm, vibrant 35mm film on a cold glass-and-white tech world: creamy whites, soft roll-off, healthy skin, lively colour, visible grain. Always run after the colour skill (which includes the skin passes).
+  Post-only approximation of the look of Artificial (2026, dir. Luca Guadagnino, DP Malik Hassan Sayeed) using Fotufilm for stock simulation and Blender for shot adjustments, on digital footage (typically Sony FX3/FX6 S-Log3) not shot for it. Use whenever the user wants warm, vibrant 35mm film on a cold glass-and-white tech world: creamy whites, soft roll-off, healthy skin, lively colour, visible grain. Always run after the colour skill (which includes the skin passes).
 ---
 
 # Artificial Look (Blender nodes, post only)
@@ -33,7 +33,7 @@ Clipped whites (only softened), real film optics, playful camera moves (only sug
 reframes). Report limits.
 
 ## Setup
-Colour skill's shared setup and master tree. This skill supplies [LOOK] and [GRAIN].
+Use the colour skill for camera interpretation and balance. Use Fotufilm for the stock, print response, grain and halation. Match its input encoding to the balanced plate. The Blender controls below describe adjustments for matching the reference. Bypass stages that Fotufilm already supplies.
 
 ## LOOK node group: ARTIFICIAL_LOOK (ACEScct in, ACEScg out)
 Exposed inputs: Strength, Warmth, Vibrance, Halation. All numbers below are starting points
