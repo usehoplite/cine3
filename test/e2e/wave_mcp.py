@@ -16,7 +16,11 @@ async def connect(server, env):
             result = await client.initialize()
             assert result.serverInfo.name == "wave"
             catalog = await client.list_tools()
-            assert {"list_projects", "start_session", "finish_session"} <= {tool.name for tool in catalog.tools}
+            expected = {
+                "list_projects", "open_project", "start_session", "finish_session", "save_project",
+                "transcribe_media", "edit_video", "generate_captions", "apply_commands", "render_frames",
+            }
+            assert expected <= {tool.name for tool in catalog.tools}
 
 
 async def main():
