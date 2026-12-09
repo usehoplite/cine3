@@ -24,9 +24,13 @@ jobs:
       OPENBLAS_NUM_THREADS: 2
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Use the checked-out Cine3 tap revision
+        run: git config --global url."file://$GITHUB_WORKSPACE".insteadOf https://github.com/usehoplite/cine3.git
       - name: Install the packed initializer
         run: |
           npm pack --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/pack.json"
@@ -49,7 +53,7 @@ jobs:
           cd "$RUNNER_TEMP/Cine3 project/cinescratch"
           . ./.cine3/activate
           failed=0
-          for scenario in workstation camera_metadata measurement argyll mediainfo delivery_inspect color_input_check render_workflow; do
+          for scenario in workstation wave_mcp camera_metadata measurement argyll mediainfo delivery_inspect color_input_check render_workflow; do
             echo "::group::$scenario"
             python "$GITHUB_WORKSPACE/test/e2e/$scenario.py" || failed=1
             echo "::endgroup::"

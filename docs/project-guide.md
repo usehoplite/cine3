@@ -162,7 +162,7 @@ Start with `colour` for camera balance and skin, then use a look skill when the 
 
 ## Tool installation
 
-Run the setup script on each Apple silicon Mac. It checks the hardware before writing project files, installs native Homebrew if needed, and refreshes the packages listed in the Brewfile. Homebrew manages Node.js 24, Git, Blender LTS, GIMP, Kdenlive, ossia score, FFmpeg (including FFprobe and FFplay), Whisper, MediaInfo, ArgyllCMS, Graphviz, OpenImageIO and uv. [Setup instructions](../README.md#start-a-project) · [Package list](../lib/Brewfile)
+Run the setup script on each Apple silicon Mac. It checks the hardware before writing project files, installs native Homebrew if needed, and refreshes the packages listed in the Brewfile. The Cine3 tap supplies the Wave video editor as `video-wave`. Open the app before connecting the project’s `wave` MCP server in Codex or Claude Code. Homebrew manages Node.js 24, Git, Blender LTS, GIMP, Kdenlive, ossia score, FFmpeg (including FFprobe and FFplay), Whisper, MediaInfo, ArgyllCMS, Graphviz, OpenImageIO and uv. [Setup instructions](../README.md#start-a-project) · [Package list](../lib/Brewfile)
 
 uv installs the current Python 3.13 patch and upgrades the project’s NumPy, OpenImageIO, OpenTimelineIO, SciPy, SoundFile and BagIt packages. Cine3 uses the latest compatible MCP for Blender 2.x release from 2.5 onward and locates the matching add-on in that installation. [MCP for Blender](https://pypi.org/project/mcp-for-blender/)
 

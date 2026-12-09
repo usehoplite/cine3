@@ -1,3 +1,4 @@
+tap "usehoplite/cine3", "https://github.com/usehoplite/cine3.git"
 brew "git"
 brew "node@24"
 brew "ffmpeg"
@@ -12,3 +13,4 @@ cask "gimp"
 cask "upscayl"
 cask "kdenlive"
 cask "blender@lts"
+cask "usehoplite/cine3/video-wave", trusted: true

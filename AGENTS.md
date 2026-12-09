@@ -121,6 +121,10 @@ In an initialized media project, use `cinescratch/` as the working directory for
 
 Use EEVEE for Blender renders by default, including previews and final frames. Check the render engine on each scene you render, especially when reopening a checkpoint or importing a scene. Use another engine only when the shot requires a feature EEVEE cannot deliver or the brief explicitly calls for that engine. Record the reason in `progress/status.md` when you make an exception.
 
+## Cine3 Wave MCP
+
+Open the Wave video editor with `open -b com.zellzoi.wave` before connecting the project’s `wave` MCP server in Codex or Claude Code. Keep Wave open while editing. Use `list_projects` to identify the intended project, then open it and start a session. Save the editable `.pmv` in `progress/` and call `finish_session` with `commit: true` to retain the edits.
+
 ## Cine3 Blender MCP
 
 | Task | Command or tool |
