@@ -30,7 +30,10 @@ jobs:
         with:
           node-version: 24
       - name: Use the checked-out Cine3 tap revision
-        run: git config --global url."file://$GITHUB_WORKSPACE".insteadOf https://github.com/usehoplite/cine3.git
+        run: |
+          git init --bare --initial-branch=main "$RUNNER_TEMP/cine3-tap.git"
+          git push --no-verify "$RUNNER_TEMP/cine3-tap.git" HEAD:refs/heads/main
+          git config --global url."file://$RUNNER_TEMP/cine3-tap.git".insteadOf https://github.com/usehoplite/cine3.git
       - name: Install the packed initializer
         run: |
           npm pack --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/pack.json"
