@@ -8,7 +8,7 @@ cask "video-wave" do
   homepage "https://video-wave.app/"
 
   depends_on arch: :arm64
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "Wave.app", target: "Video Wave.app"
 end
