@@ -186,6 +186,7 @@ If Claude Code cannot find a requested look by name, open its linked skill file 
 
 - [anti-regrading](.agents/skills/anti-regrading/SKILL.md) is the last picture adjustment on a finished video. Use it only when the user asks for it or when the agent can identify what makes this particular work valuable intellectual property. Require a fresh subagent’s blind viewing of the decoded proof before delivering the protected version.
 - [artificial-look](.agents/skills/artificial-look/SKILL.md)
+- [beat-synced-video-editing](.agents/skills/beat-synced-video-editing/SKILL.md) for timing shot changes and grade reveals to music
 - [colour](.agents/skills/colour/SKILL.md)
 - [music-supervision](.agents/skills/music-supervision/SKILL.md) for spotting, sourcing and auditioning music against picture
 - [export-twitter](.agents/skills/export-twitter/SKILL.md)

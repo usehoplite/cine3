@@ -9,6 +9,7 @@ from pathlib import Path
 
 SKILLS = {
     "anti-regrading",
+    "beat-synced-video-editing",
     "artificial-look", "music-supervision", "colour", "video-delivery", "you-can-see-everything-look",
     "export-twitter", "export-youtube", "export-instagram", "export-facebook",
     "export-reddit", "export-web", "export-cinema",
