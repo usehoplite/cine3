@@ -8,9 +8,11 @@ brew "argyll-cms"
 brew "graphviz"
 brew "openimageio"
 brew "uv"
+brew "woff2"
 cask "ossia-score"
 cask "gimp"
 cask "upscayl"
 cask "kdenlive"
 cask "blender@lts"
 cask "usehoplite/cine3/video-wave", trusted: true
+cask "usehoplite/cine3/fotufilm", trusted: true

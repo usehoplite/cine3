@@ -1,5 +1,7 @@
+import ctypes
 import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -8,6 +10,11 @@ tools = json.loads(Path(".cine3/tools.json").read_bytes())
 for name, executable in tools.items():
     path = Path(executable)
     assert path.is_absolute() and path.is_file() and os.access(path, os.X_OK), (name, path)
+
+assert Path(shutil.which("fotufilm")).is_file()
+fotufilm_contents = Path(tools["fotufilm"]).parents[1]
+engine = ctypes.CDLL(str(fotufilm_contents / "Frameworks/libfotufilm.dylib"))
+assert engine.fotufilm_api_version() == 1
 
 node = subprocess.check_output(["node", "-p", "process.versions.node"], text=True).strip()
 assert node.split(".")[0] == "24", node

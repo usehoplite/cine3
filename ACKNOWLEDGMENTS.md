@@ -9,6 +9,8 @@ Cine3 thanks the following projects and contributors. The initializer installs o
 | Media conversion, probing and playback | [FFmpeg, FFprobe and FFplay](https://ffmpeg.org/), [MediaInfo by MediaArea](https://mediaarea.net/MediaInfo) |
 | Managed FFmpeg builds | [Martin Riedl](https://ffmpeg.martin-riedl.de/) |
 | Colour, measurement and graphs | [ArgyllCMS](https://www.argyllcms.com/), [OpenColorIO](https://opencolorio.org/), [OpenImageIO and oiiotool](https://openimageio.org/), [Graphviz and dot](https://graphviz.org/), [NumPy](https://numpy.org/) |
+| Film simulation | [Fotufilm by DhaliwalX and contributors](https://github.com/DhaliwalX/fotufilm-engine) |
+| Typography | [Fontpool by Travis Valeri](https://github.com/travisvaleri/fontpool), [WOFF2 by Google and contributors](https://github.com/google/woff2) |
 | Palette and colour operations | [colordx by dkryaklin and its contributors](https://github.com/dkryaklin/colordx) |
 | Speech transcription | [Whisper by OpenAI and its contributors](https://github.com/openai/whisper) |
 | Sound editing to picture on macOS | [ossia score and its contributors](https://ossia.io/score/) |

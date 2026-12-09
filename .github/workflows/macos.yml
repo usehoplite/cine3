@@ -56,7 +56,7 @@ jobs:
           cd "$RUNNER_TEMP/Cine3 project/cinescratch"
           . ./.cine3/activate
           failed=0
-          for scenario in workstation wave_mcp camera_metadata measurement argyll mediainfo delivery_inspect color_input_check render_workflow; do
+          for scenario in workstation wave_mcp fontpool_mcp camera_metadata measurement argyll mediainfo delivery_inspect color_input_check render_workflow; do
             echo "::group::$scenario"
             python "$GITHUB_WORKSPACE/test/e2e/$scenario.py" || failed=1
             echo "::endgroup::"
