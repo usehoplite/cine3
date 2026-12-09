@@ -11,7 +11,7 @@ Work from the brief. Agents can make editorial decisions, build effects, design 
 | Bay | Working approach |
 | --- | --- |
 | Ingest and dailies | Inventory picture, production audio and sidecars with FFprobe and MediaInfo. Keep card-relative paths when cameras reuse filenames. Hash source copies, log reel, timecode, frame rate and audio layout, and make lightweight proxies when they help. Carry the source identifier through proxy and conform. |
-| Editorial | Build an editable multitrack timeline in Blender’s Video Sequencer. Select takes, trim, reorder, ripple, overlap dialogue across cuts, add titles and audition alternate scenes. Save the chosen cut as a numbered blend. OpenTimelineIO can read and write clips, source ranges, tracks, transitions and markers for editorial exchange. Record the timeline rate and verify edit points after interchange. |
+| Editorial | Start in Wave for a new dialogue cut, title sequence or social cutdown. Continue existing timelines in their native editor. Use Blender’s Video Sequencer when the cut needs live Blender scenes. Save a numbered editable timeline in `progress/`. OpenTimelineIO can read and write clips, source ranges, tracks, transitions and markers for editorial exchange. Record the timeline rate and verify edit points after interchange. |
 | VFX and compositing | Pull plates with handles from the cut. Use Blender tracking, masks, keying, 3D and compositor nodes or process EXR sequences with OpenImageIO. Return the shot to its timeline position and review edges, motion and continuity across both cuts. |
 | Colour | Choose the working space and display view for the intended finish. Match shots in sequence, shape the look and check the rendered picture. The colour and look skills provide editable Blender recipes when useful. |
 | Sound editorial and mix | From the activated scratch shell, transcribe dialogue with `whisper "../raws/take.wav" --model base --output_format srt --output_dir progress`. The first run downloads the selected model. Use ossia score for audio editing and mixing. Sync production sound to picture, edit dialogue, ambience, effects and music, then automate levels and crossfades in the editable session. See the [audio workflow](.agents/skills/music-supervision/SKILL.md). Audition transitions and print requested stems from a common start. Check channel order, sync and loudness against the delivery brief. |
@@ -20,7 +20,7 @@ Work from the brief. Agents can make editorial decisions, build effects, design 
 
 The activated shell exposes `cine3-post`, a Python interpreter with OpenTimelineIO, SoundFile, SciPy and BagIt. Use `cine3-post script.py` for a project script or the absolute `postPython` path in `.cine3/tools.json`. Blender’s `bpy` runs in the live session or its native executable.
 
-For a first assembly, this example places two trimmed movie strips back to back in a fresh Blender scene. Replace the filenames and ranges with selects from the rushes. The offsets are zero-based frames at the project rate and the end is exclusive. Set the scene rate to match these sources before adding them. Add production audio independently when the sound edit needs different boundaries.
+For a Blender assembly, this example places two trimmed movie strips back to back in a fresh Blender scene. Replace the filenames and ranges with selects from the rushes. The offsets are zero-based frames at the project rate and the end is exclusive. Set the scene rate to match these sources before adding them. Add production audio independently when the sound edit needs different boundaries.
 
 ```python
 import bpy
@@ -120,6 +120,19 @@ In an initialized media project, use `cinescratch/` as the working directory for
 ## Cine3 Blender renderer
 
 Use EEVEE for Blender renders by default, including previews and final frames. Check the render engine on each scene you render, especially when reopening a checkpoint or importing a scene. Use another engine only when the shot requires a feature EEVEE cannot deliver or the brief explicitly calls for that engine. Record the reason in `progress/status.md` when you make an exception.
+
+## Cine3 Wave MCP
+
+Prefer Wave when most revisions change words, timing or layout. Choose the editor from the brief and the existing editable checkpoint.
+
+| Brief | Where to start |
+| --- | --- |
+| Cut a spoken interview into a 30-second promo | In Wave, use `transcribe_media` to locate the line, audition the take in context and trim with `edit_video`. For several timestamp removals, preview the proposed ranges before applying them. Generate editable captions once the pacing works and review names, line breaks and sync. |
+| Animate a lower third, title card or product callout | In Wave, keep text, shapes and footage on separate layers. Keyframe position and opacity with `apply_commands`, adjust the easing and use `render_frames` to inspect the entrance, hold and exit. Play the passage to judge timing. |
+| Adapt an approved teaser from landscape to portrait | Make a Wave version at the target dimensions. Reframe the subject shot by shot, move captions and graphics inside the destination’s safe area, then review each cut at phone size. |
+| Match log-camera footage, replace a tracked screen or light a 3D product shot | Use Blender for the camera transform and shot match, planar track and composite, or model, materials and lighting. For a Wave edit, render that shot at the cut’s frame rate with the agreed colour encoding, check its first and last frames in the timeline and keep the source `.blend` alongside the edit. |
+
+Open the Wave video editor with `open -b com.zellzoi.wave` before connecting the project’s `wave` MCP server in Codex or Claude Code. Keep Wave open while editing. Use `list_projects` to identify the intended project, then open it and start a session. Save the editable `.pmv` in `progress/` and call `finish_session` with `commit: true` to retain the edits.
 
 ## Cine3 Blender MCP
 

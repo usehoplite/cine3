@@ -4,7 +4,7 @@
 
 ![Raw and graded frames of a waterfront shot with a ColorChecker in the foreground](docs/assets/waterfront-grade.png)
 
-Cine3 gives agents an editable cinema post-production workspace from rushes to archive. Cut picture and sound in Blender’s Video Sequencer, build VFX and grades in its compositor, exchange timelines with OpenTimelineIO, process audio with SoundFile and SciPy, and verify archive copies with BagIt. Agents can use the full native APIs or write their own project tools.
+Cine3 gives agents an editable cinema post-production workspace from rushes to archive. Cut dialogue, animate titles and reframe social versions in Wave. Build 3D shots, tracked composites and grades in Blender, exchange timelines with OpenTimelineIO, process audio with SoundFile and SciPy, and verify archive copies with BagIt. Agents can use the full native APIs or write their own project tools.
 
 ## Start a project
 

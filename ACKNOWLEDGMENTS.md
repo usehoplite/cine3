@@ -5,7 +5,7 @@ Cine3 thanks the following projects and contributors. The initializer installs o
 | Workstation component | Projects |
 | --- | --- |
 | Picture editing, compositing and image work | [Blender](https://www.blender.org/), [OpenRoto](https://github.com/Operation-Flut/openRoto), [SAM 2 by Meta](https://github.com/facebookresearch/sam2), [Kdenlive and KDE](https://kdenlive.org/), [GIMP](https://www.gimp.org/), [Upscayl and its contributors](https://github.com/upscayl/upscayl) |
-| Agent control | [MCP for Blender, including its server and add-on](https://pypi.org/project/mcp-for-blender/) |
+| Agent control | [Wave motion editor and MCP server](https://video-wave.app/), [MCP for Blender, including its server and add-on](https://pypi.org/project/mcp-for-blender/) |
 | Media conversion, probing and playback | [FFmpeg, FFprobe and FFplay](https://ffmpeg.org/), [MediaInfo by MediaArea](https://mediaarea.net/MediaInfo) |
 | Managed FFmpeg builds | [Martin Riedl](https://ffmpeg.martin-riedl.de/) |
 | Colour, measurement and graphs | [ArgyllCMS](https://www.argyllcms.com/), [OpenColorIO](https://opencolorio.org/), [OpenImageIO and oiiotool](https://openimageio.org/), [Graphviz and dot](https://graphviz.org/), [NumPy](https://numpy.org/) |
