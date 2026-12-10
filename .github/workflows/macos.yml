@@ -83,6 +83,9 @@ jobs:
       - name: Refresh and upgrade projects
         if: ${{ !cancelled() && steps.initialize.outcome == 'success' }}
         run: python3 test/e2e/project_upgrade.py
+      - name: Opt in to Kinema review
+        if: ${{ !cancelled() && steps.initialize.outcome == 'success' }}
+        run: python3 test/e2e/kinema_opt_in.py
 
   verify-target:
     if: github.event_name == 'pull_request'

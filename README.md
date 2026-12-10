@@ -34,6 +34,16 @@ Cine3 installs Fotufilm for film-stock simulation and registers the Fontpool MCP
 
 For music, agents can search YouTube, extract audio, measure beats and audition cues against dialogue. The macOS installer includes ossia score for editing cues, crossfades and automation against a reference movie. [Music supervision](.agents/skills/music-supervision/SKILL.md)
 
+## Kinema review
+
+Teams that review cuts in Kinema can let agents publish renders and answer review notes from the project. Set `CINE3_KINEMA=1` and `KINEMA_SERVER` to your Kinema server URL when you run the setup command. Cine3 then registers the `kinema` MCP server in Codex and Claude Code and installs the [Kinema skill](.agents/skills/kinema/SKILL.md).
+
+```sh
+CINE3_KINEMA=1 KINEMA_SERVER=https://kinema.example.com npx --yes --allow-git=root "git+https://github.com/usehoplite/cine3.git#main"
+```
+
+Codex and Claude Code send `KINEMA_API_KEY` from their environment. Claude Code also uses a key stored with `kinema login --key` for that server, and prefers it when both are set. Cine3 never writes the key into the project. Rerun setup without `CINE3_KINEMA` to remove the server and skill.
+
 ## License
 
 Cine3 is licensed under the [MIT License](LICENSE).

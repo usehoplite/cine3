@@ -13,6 +13,11 @@ if [ "$#" -ne 0 ]; then
   exit 1
 fi
 
+if [ "${CINE3_KINEMA:-}" = 1 ] && [ -z "${KINEMA_SERVER:-}" ]; then
+  echo 'CINE3_KINEMA=1 needs KINEMA_SERVER set to your Kinema server URL' >&2
+  exit 1
+fi
+
 source_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 brew=/opt/homebrew/bin/brew
 if [ ! -x "$brew" ]; then
