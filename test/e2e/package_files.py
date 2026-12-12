@@ -21,6 +21,7 @@ if __name__ == "__main__":
         ".agents/skills/anti-regrading/references/report-guide.md",
         ".agents/skills/beat-synced-video-editing/SKILL.md",
         ".agents/skills/music-supervision/SKILL.md",
+        ".agents/skills/kinema/SKILL.md",
         ".agents/skills/artificial-look/SKILL.md",
         ".agents/skills/colour/SKILL.md",
         ".agents/skills/colour/references/camera-decode.md",
